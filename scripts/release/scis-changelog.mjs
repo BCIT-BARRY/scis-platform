@@ -61,7 +61,7 @@ export function renderSection(version, date, changesets) {
   const groups = GROUPS.map((group) => {
     const items = entries
       .filter((entry) => entry.group === group)
-      .map((entry) => `- ${entry.text}`);
+      .map((entry) => `- ${entry.text[0].toUpperCase()}${entry.text.slice(1)}`);
     return items.length ? `### ${group}\n\n${items.join("\n")}\n` : "";
   }).filter(Boolean);
   return `## [${version}] - ${date}\n\n${groups.join("\n")}`;

@@ -78,7 +78,19 @@ describe("sections", () => {
 
   test("renders groups in Keep a Changelog order", () => {
     expect(section).toBe(
-      "## [0.2.0] - 2026-09-30\n\n### Added\n\n- a\n\n### Fixed\n\n- b\n",
+      "## [0.2.0] - 2026-09-30\n\n### Added\n\n- A\n\n### Fixed\n\n- B\n",
+    );
+  });
+
+  test("capitalizes the first letter of each entry", () => {
+    const entries = [
+      { group: "Added", text: "login page" },
+      { group: "Added", text: "`pnpm changeset` guidance" },
+    ];
+    expect(
+      renderSection("0.2.0", "2026-09-30", [{ bump: "minor", entries }]),
+    ).toBe(
+      "## [0.2.0] - 2026-09-30\n\n### Added\n\n- Login page\n- `pnpm changeset` guidance\n",
     );
   });
 
@@ -95,7 +107,7 @@ describe("sections", () => {
   test("extracts one section body without its heading", () => {
     const result = insertSection(changelog, section);
     expect(extractSection(result, "0.2.0")).toBe(
-      "### Added\n\n- a\n\n### Fixed\n\n- b",
+      "### Added\n\n- A\n\n### Fixed\n\n- B",
     );
     expect(extractSection(result, "0.1.0")).toBe("### Added\n\n- Foundation");
   });
