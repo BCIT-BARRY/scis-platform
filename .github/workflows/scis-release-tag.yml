@@ -32,3 +32,10 @@ jobs:
           fi
           node scripts/release/scis-changelog.mjs --section "$version" > notes.md
           gh release create "$version" --target "$GITHUB_SHA" --title "SCIS Platform $version" --notes-file notes.md
+
+      - name: Board to In Production
+        env:
+          SCIS_BOARD_TOKEN: ${{ secrets.SCIS_BOARD_TOKEN }}
+          SCIS_BOARD_OWNER: ${{ github.repository_owner }}
+          SCIS_BOARD_PROJECT: ${{ vars.SCIS_BOARD_PROJECT }}
+        run: node scripts/board/scis-board.mjs promote
