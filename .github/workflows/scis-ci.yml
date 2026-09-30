@@ -15,6 +15,8 @@ concurrency:
 jobs:
   format:
     name: Format
+    # Cut PR only changes CHANGELOG.md, package.json version and consumed changesets
+    if: ${{ !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,6 +35,7 @@ jobs:
 
   lint:
     name: Lint
+    if: ${{ !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -51,6 +54,7 @@ jobs:
 
   typecheck:
     name: Typecheck
+    if: ${{ !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -69,6 +73,7 @@ jobs:
 
   test:
     name: Test
+    if: ${{ !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -87,6 +92,7 @@ jobs:
 
   build:
     name: Build
+    if: ${{ !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -103,13 +109,42 @@ jobs:
       - name: Next.js build
         run: pnpm build
 
+  changeset:
+    name: Changeset
+    if: ${{ !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: pnpm and Node.js 24
+        uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
+        with:
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+
+      - name: Changeset status
+        if: github.actor != 'dependabot[bot]'
+        run: pnpm changeset status
+
+      - name: Changeset format
+        run: node scripts/release/scis-changelog.mjs --check
+
   validate:
     name: Validate
     if: always()
-    needs: [format, lint, typecheck, test, build]
+    needs: [format, lint, typecheck, test, build, changeset]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Gate result
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        if: >-
+          contains(needs.*.result, 'failure') ||
+          contains(needs.*.result, 'cancelled') ||
+          (contains(needs.*.result, 'skipped') &&
+          !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT))
         run: exit 1

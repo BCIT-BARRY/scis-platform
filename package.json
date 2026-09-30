@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:component": "vitest run --project component",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "changeset": "node scripts/release/scis-changeset.mjs",
+    "release:version": "node scripts/release/scis-changelog.mjs && changeset version && node scripts/release/scis-changelog.mjs --verify"
   },
   "dependencies": {
     "next": "16.3.6",
@@ -22,6 +24,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
+    "@changesets/cli": "^3.0.3",
     "@playwright/test": "^1.63.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
