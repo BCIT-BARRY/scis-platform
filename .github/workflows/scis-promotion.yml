@@ -1,0 +1,22 @@
+name: SCIS Promotion
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  source:
+    name: Promotion source
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Head branch dev
+        if: github.head_ref != 'dev'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          echo "::error::main accepts PRs from dev only, got $HEAD_REF"
+          exit 1
