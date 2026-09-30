@@ -129,7 +129,7 @@ jobs:
 
       - name: Changeset status
         if: github.actor != 'dependabot[bot]'
-        run: pnpm changeset status --since=origin/dev
+        run: pnpm changeset status
 
       - name: Changeset format
         run: node scripts/release/scis-changelog.mjs --check
