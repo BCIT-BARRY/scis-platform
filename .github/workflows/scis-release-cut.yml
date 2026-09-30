@@ -55,7 +55,8 @@ jobs:
           PR: ${{ steps.changesets.outputs.pr-number }}
         run: |
           git fetch origin changeset-release/dev
-          git checkout FETCH_HEAD
+          # changesets/action leaves the versioned files modified in this throwaway workspace
+          git checkout --force FETCH_HEAD
           version=$(node -p "require('./package.json').version")
           node scripts/release/scis-changelog.mjs --section "$version" > notes.md
-          gh pr edit "$PR" --title "chore(release): $version" --body-file notes.md
+          gh pr edit "$PR" --title "chore(release): cut $version to dev" --body-file notes.md
