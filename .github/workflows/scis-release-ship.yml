@@ -1,0 +1,50 @@
+name: SCIS Release Ship
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - package.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scis-release-ship
+  cancel-in-progress: false
+
+jobs:
+  ship:
+    name: Ship
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.SCIS_RELEASE_CLIENT_ID }}
+          private-key: ${{ secrets.SCIS_RELEASE_APP_KEY }}
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Ship PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          released=$(git show origin/main:package.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+          if [ "$version" = "$released" ]; then
+            echo "dev $version equals main, nothing to ship"
+            exit 0
+          fi
+          if [ -n "$(gh pr list --base main --head dev --state open --json number --jq '.[].number')" ]; then
+            echo "Ship PR already open"
+            exit 0
+          fi
+          node scripts/release/scis-changelog.mjs --section "$version" > notes.md
+          gh pr create --base main --head dev --title "chore(release): ship $version to production" --body-file notes.md
