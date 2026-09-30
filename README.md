@@ -70,3 +70,20 @@ pnpm dev
 - Changeset lines: one per change, starting with `Added:`, `Changed:`, `Deprecated:`, `Removed:`, `Fixed:` or `Security:`.
 - No release note: `pnpm changeset --empty`.
 - Dependabot PRs: no changeset required.
+
+## Issues and Board
+
+Board: [SCIS Platform](https://github.com/users/BCIT-BARRY/projects/8)
+
+| Status        | Moves when                                            |
+| ------------- | ----------------------------------------------------- |
+| Backlog       | Issue opened                                          |
+| In Progress   | Issue assigned, or a PR to `dev` with `Refs #N` opens |
+| In Staging    | That PR merges to `dev`                               |
+| In Production | Release tagged after ship to `main`                   |
+| Completed     | Maintainer drags the card, the issue closes           |
+
+- Issue forms: Bug report, Feature request, Task.
+- PR issue reference: `Refs #N`. `Closes #N` closes the issue on merge to `dev`.
+- Priority labels: `P0` critical, `P1` high, `P2` medium, `P3` low. Set at triage.
+- Area labels: `area:frontend`, `area:backend`, `area:infra`, `area:docs`.
