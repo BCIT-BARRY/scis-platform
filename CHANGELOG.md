@@ -10,7 +10,19 @@ Production: https://scis-platform-steel.vercel.app/
 
 ### Added
 
+- `Format` quality gate: Prettier
+- `Typecheck` quality gate: TypeScript
+- `Test` quality gate: Vitest unit and component tests
+- `SCIS E2E` workflow: `E2E` quality gate, Playwright with axe accessibility checks, on promotion to `main` and manual
+- `SCIS Promotion` workflow: `Promotion source` quality gate, `main` PRs from `dev` only
+- Dependabot for npm packages and GitHub Actions
+
 ### Changed
+
+- `SCIS CI` workflow: each quality gate as its own job behind the aggregate `Validate` quality gate
+- `SCIS CI` workflow: `dev` only
+- `SCIS CI`, `SCIS E2E` and `SCIS Promotion` workflows: actions pinned to commit SHAs, least-privilege permissions
+- Node.js pinned to 24 via `engines`
 
 ### Fixed
 
