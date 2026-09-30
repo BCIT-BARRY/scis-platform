@@ -1,0 +1,61 @@
+name: SCIS Release Cut
+
+on:
+  push:
+    branches:
+      - dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scis-release-cut
+  cancel-in-progress: true
+
+jobs:
+  cut:
+    name: Cut
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.SCIS_RELEASE_CLIENT_ID }}
+          private-key: ${{ secrets.SCIS_RELEASE_APP_KEY }}
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app.outputs.token }}
+
+      - name: pnpm and Node.js 24
+        uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
+        with:
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+
+      - name: Cut PR
+        id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          version-script: pnpm release:version
+          pr-title: "chore(release): cut version"
+          commit-message: "chore(release): cut version"
+          create-github-releases: false
+          push-git-tags: false
+
+      - name: Cut PR title and notes
+        if: steps.changesets.outputs.pr-number
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR: ${{ steps.changesets.outputs.pr-number }}
+        run: |
+          git fetch origin changeset-release/dev
+          git checkout FETCH_HEAD
+          version=$(node -p "require('./package.json').version")
+          node scripts/release/scis-changelog.mjs --section "$version" > notes.md
+          gh pr edit "$PR" --title "chore(release): $version" --body-file notes.md
