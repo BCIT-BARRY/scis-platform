@@ -1,0 +1,46 @@
+name: SCIS Board
+
+on:
+  issues:
+    types: [assigned]
+  pull_request:
+    types: [opened, reopened, edited, closed]
+    branches:
+      - dev
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  board:
+    name: Board
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SCIS_BOARD_TOKEN: ${{ secrets.SCIS_BOARD_TOKEN }}
+      SCIS_BOARD_OWNER: ${{ github.repository_owner }}
+      SCIS_BOARD_PROJECT: ${{ vars.SCIS_BOARD_PROJECT }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Assigned issue to In Progress
+        if: github.event_name == 'issues'
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: node scripts/board/scis-board.mjs issue "In Progress"
+
+      - name: Referenced issues to In Progress
+        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/board/scis-board.mjs refs "In Progress"
+
+      - name: Referenced issues to In Staging
+        if: github.event.action == 'closed' && github.event.pull_request.merged
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/board/scis-board.mjs refs "In Staging"
