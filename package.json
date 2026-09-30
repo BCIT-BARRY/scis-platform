@@ -14,7 +14,7 @@
     "test:unit": "vitest run --project unit",
     "test:component": "vitest run --project component",
     "test:e2e": "playwright test",
-    "changeset": "changeset",
+    "changeset": "node scripts/release/scis-changeset.mjs",
     "release:version": "node scripts/release/scis-changelog.mjs && changeset version && node scripts/release/scis-changelog.mjs --verify"
   },
   "dependencies": {

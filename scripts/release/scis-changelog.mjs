@@ -118,5 +118,11 @@ function main([flag, arg]) {
   console.log(next);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href)
-  main(process.argv.slice(2));
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    main(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+}
