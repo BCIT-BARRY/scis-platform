@@ -33,22 +33,24 @@ pnpm dev
 
 ## Branches
 
-- `dev`: default branch, PR target, `SCIS CI` quality gates.
-- `main`: production, PRs from `dev` only, `SCIS Promotion` and `SCIS E2E` quality gates.
+- `dev`: default branch, PR target, `Validate` quality gate.
+- `main`: production release, PRs from `dev` only, `Promotion source` and `E2E` quality gates.
+- Promotion merge method: "Create a merge commit" only.
 
 ## Quality Gates
 
-| Quality gate       | Workflow         | Runs on                           | Local command                    |
-| ------------------ | ---------------- | --------------------------------- | -------------------------------- |
-| `Format`           | `SCIS CI`        | PR and push to `dev`              | `pnpm format:check`              |
-| `Lint`             | `SCIS CI`        | PR and push to `dev`              | `pnpm lint`                      |
-| `Typecheck`        | `SCIS CI`        | PR and push to `dev`              | `pnpm typecheck`                 |
-| `Test`             | `SCIS CI`        | PR and push to `dev`              | `pnpm test`                      |
-| `Build`            | `SCIS CI`        | PR and push to `dev`              | `pnpm build`                     |
-| `Validate`         | `SCIS CI`        | PR and push to `dev`              | none, requires all gates above   |
-| `Promotion source` | `SCIS Promotion` | PR to `main`                      | none, requires head branch `dev` |
-| `E2E`              | `SCIS E2E`       | PR to `main`, manual from Actions | `pnpm build && pnpm test:e2e`    |
+| Quality gate       | Workflow         | Runs on      | Local command                    |
+| ------------------ | ---------------- | ------------ | -------------------------------- |
+| `Format`           | `SCIS CI`        | PR to `dev`  | `pnpm format:check`              |
+| `Lint`             | `SCIS CI`        | PR to `dev`  | `pnpm lint`                      |
+| `Typecheck`        | `SCIS CI`        | PR to `dev`  | `pnpm typecheck`                 |
+| `Test`             | `SCIS CI`        | PR to `dev`  | `pnpm test`                      |
+| `Build`            | `SCIS CI`        | PR to `dev`  | `pnpm build`                     |
+| `Validate`         | `SCIS CI`        | PR to `dev`  | none, requires all gates above   |
+| `Promotion source` | `SCIS Promotion` | PR to `main` | none, requires head branch `dev` |
+| `E2E`              | `SCIS E2E`       | PR to `main` | `pnpm build && pnpm test:e2e`    |
 
+- Manual run: Actions tab, `SCIS E2E`, "Run workflow".
 - Formatting fix: `pnpm format`.
 - Single suite: `pnpm test:unit`, `pnpm test:component`.
 - Unit tests: `*.unit.test.ts`.

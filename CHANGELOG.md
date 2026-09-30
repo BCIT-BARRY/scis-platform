@@ -20,8 +20,8 @@ Production: https://scis-platform-steel.vercel.app/
 ### Changed
 
 - `SCIS CI` workflow: each quality gate as its own job behind the aggregate `Validate` quality gate
-- `SCIS CI` workflow: `dev` only
-- `SCIS CI`, `SCIS E2E` and `SCIS Promotion` workflows: actions pinned to commit SHAs, least-privilege permissions
+- `SCIS CI` workflow: PRs to `dev` only, no push runs
+- `SCIS CI`, `SCIS E2E` and `SCIS Promotion` workflows: actions pinned to commit SHAs, minimal token permissions
 - Node.js pinned to 24 via `engines`
 
 ### Fixed
