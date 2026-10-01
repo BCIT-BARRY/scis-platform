@@ -13,17 +13,77 @@ Active development.
 - TypeScript
 - pnpm
 - ESLint
+- Prettier
+- Vitest
+- Playwright
 
 Additional infrastructure and service integrations will be added.
 
 ## Requirements
 
-- Node.js
+- Node.js 24
 - pnpm 12.6.0
 
 ## Local Development
 
-Install dependencies:
-
 ```bash
 pnpm install
+pnpm dev
+```
+
+## Branches
+
+- `dev`: default branch, PR target, `Validate` quality gate.
+- `main`: production release, PRs from `dev` only, `E2E` quality gate.
+- Ship PR merge method: "Create a merge commit" only.
+
+## Quality Gates
+
+| Quality gate | Workflow   | Runs on      | Local command                  |
+| ------------ | ---------- | ------------ | ------------------------------ |
+| `Format`     | `SCIS CI`  | PR to `dev`  | `pnpm format:check`            |
+| `Lint`       | `SCIS CI`  | PR to `dev`  | `pnpm lint`                    |
+| `Typecheck`  | `SCIS CI`  | PR to `dev`  | `pnpm typecheck`               |
+| `Test`       | `SCIS CI`  | PR to `dev`  | `pnpm test`                    |
+| `Build`      | `SCIS CI`  | PR to `dev`  | `pnpm build`                   |
+| `Changeset`  | `SCIS CI`  | PR to `dev`  | `pnpm changeset status`        |
+| `Validate`   | `SCIS CI`  | PR to `dev`  | none, requires all gates above |
+| `E2E`        | `SCIS E2E` | PR to `main` | `pnpm build && pnpm test:e2e`  |
+
+- Manual run: Actions tab, `SCIS E2E`, "Run workflow".
+- Formatting fix: `pnpm format`.
+- Single suite: `pnpm test:unit`, `pnpm test:component`.
+- Unit tests: `*.unit.test.ts`.
+- Component tests: `*.component.test.tsx`.
+- E2E tests: `e2e/`, run against a production build.
+- First E2E run: `pnpm exec playwright install chromium`.
+
+## Releases
+
+| Step         | Who        | Action                                                   |
+| ------------ | ---------- | -------------------------------------------------------- |
+| 1. Changeset | PR author  | Runs `pnpm changeset`, picks patch, minor or major       |
+| 2. Cut       | Maintainer | Merges the cut PR `SCIS Release Cut` keeps open on `dev` |
+| 3. Ship      | Maintainer | Merges the ship PR `SCIS Release Ship` opens to `main`   |
+| 4. Tag       | Automatic  | `SCIS Release Tag` creates the tag and GitHub Release    |
+
+- Changeset lines: one per change, starting with `Added:`, `Changed:`, `Deprecated:`, `Removed:`, `Fixed:` or `Security:`.
+- No release note: `pnpm changeset --empty`.
+- Dependabot PRs: no changeset required.
+
+## Issues and Board
+
+Board: [SCIS Platform](https://github.com/users/BCIT-BARRY/projects/8)
+
+| Status        | Moves when                                            |
+| ------------- | ----------------------------------------------------- |
+| Backlog       | Issue opened                                          |
+| In Progress   | Issue assigned, or a PR to `dev` with `Refs #N` opens |
+| In Staging    | That PR merges to `dev`                               |
+| In Production | Release tagged after ship to `main`                   |
+| Completed     | Maintainer drags the card, the issue closes           |
+
+- Issue forms: Bug report, Feature request, Task.
+- PR issue reference: `Refs #N`. `Closes #N` closes the issue on merge to `dev`.
+- Priority labels: `P0` critical, `P1` high, `P2` medium, `P3` low. Set at triage.
+- Area labels: `area:frontend`, `area:backend`, `area:infra`, `area:docs`.
