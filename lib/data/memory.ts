@@ -1,0 +1,293 @@
+import {
+  INITIATIVE_TYPE_LABEL,
+  RESOURCE_TYPE_LABEL,
+} from "@/lib/domain/catalog";
+import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/domain/stages";
+import {
+  byRecent,
+  matchesQuery,
+  type AuditEntry,
+  type ContactMessage,
+  type Contribution,
+  type Initiative,
+  type Notification,
+  type Offer,
+  type Repo,
+  type Resource,
+  type Support,
+  type Update,
+  type User,
+} from "./repo";
+
+export type MemoryDb = {
+  users: User[];
+  initiatives: Initiative[];
+  supports: Support[];
+  contributions: Contribution[];
+  offers: Offer[];
+  updates: Update[];
+  resources: Resource[];
+  notifications: Notification[];
+  audit: AuditEntry[];
+  messages: ContactMessage[];
+  thresholds: Thresholds;
+};
+
+export const emptyDb = (): MemoryDb => ({
+  users: [],
+  initiatives: [],
+  supports: [],
+  contributions: [],
+  offers: [],
+  updates: [],
+  resources: [],
+  notifications: [],
+  audit: [],
+  messages: [],
+  thresholds: { ...DEFAULT_THRESHOLDS },
+});
+
+const id = () => crypto.randomUUID();
+const isListed = (i: Initiative) => i.status === "published";
+
+export function memoryRepo(db: MemoryDb): Repo {
+  const user = (userId: string) => db.users.find((u) => u.id === userId);
+  const initiative = (initiativeId: string) =>
+    db.initiatives.find((i) => i.id === initiativeId);
+
+  return {
+    async getUser(userId) {
+      return user(userId);
+    },
+    async findUserByEmail(email) {
+      return db.users.find((u) => u.email === email.toLowerCase());
+    },
+    async createUser(input) {
+      if (db.users.some((u) => u.email === input.email.toLowerCase())) {
+        throw new Error("Email is already registered");
+      }
+      const created: User = {
+        id: input.id ?? id(),
+        name: input.name,
+        email: input.email.toLowerCase(),
+        role: input.role,
+        postalCode: input.postalCode,
+        emailUpdates: true,
+        suspended: false,
+        savedInitiativeIds: [],
+        passwordHash: input.passwordHash ?? null,
+        createdAt: new Date(),
+      };
+      db.users.push(created);
+      return created;
+    },
+    async updateUser(userId, patch) {
+      const target = user(userId);
+      if (target) Object.assign(target, patch);
+    },
+    async setUserAccess(userId, patch) {
+      const target = user(userId);
+      if (target) Object.assign(target, patch);
+    },
+    async toggleSaved(userId, initiativeId) {
+      const target = user(userId);
+      if (!target) return;
+      target.savedInitiativeIds = target.savedInitiativeIds.includes(
+        initiativeId,
+      )
+        ? target.savedInitiativeIds.filter((i) => i !== initiativeId)
+        : [...target.savedInitiativeIds, initiativeId];
+    },
+    async allUsers() {
+      return db.users.toSorted(byRecent);
+    },
+    async usersByRole(role) {
+      return db.users.filter((u) => u.role === role);
+    },
+
+    async listInitiatives(filters = {}) {
+      return db.initiatives
+        .filter(isListed)
+        .filter((i) => !filters.type || i.type === filters.type)
+        .filter((i) => !filters.stage || i.stage === filters.stage)
+        .filter((i) =>
+          matchesQuery(
+            filters.q,
+            i.name,
+            i.city,
+            INITIATIVE_TYPE_LABEL[i.type],
+          ),
+        )
+        .toSorted(
+          (a, b) =>
+            Number(b.featured) - Number(a.featured) ||
+            a.name.localeCompare(b.name),
+        );
+    },
+    async getInitiative(initiativeId) {
+      return initiative(initiativeId);
+    },
+    async initiativesOwnedBy(userId) {
+      return db.initiatives
+        .filter((i) => i.ownerId === userId && i.status !== "rejected")
+        .toSorted(byRecent);
+    },
+    async slugExists(slug) {
+      return db.initiatives.some((i) => i.id === slug);
+    },
+    async createInitiative(created) {
+      db.initiatives.push(created);
+      return created;
+    },
+    async updateInitiative(initiativeId, patch) {
+      const target = initiative(initiativeId);
+      if (target) Object.assign(target, patch);
+    },
+    async incrementInitiative(initiativeId, field, by) {
+      const target = initiative(initiativeId);
+      if (target) target[field] += by;
+    },
+    async pendingProposals() {
+      return db.initiatives
+        .filter((i) => i.status === "pending")
+        .toSorted(byRecent);
+    },
+    async advancementRequests() {
+      return db.initiatives.filter(
+        (i) => i.status === "published" && i.advancementRequested,
+      );
+    },
+    async allInitiatives() {
+      return db.initiatives
+        .filter((i) => i.status !== "pending")
+        .toSorted(byRecent);
+    },
+
+    async addSupport(support) {
+      const created = { id: id(), createdAt: new Date(), ...support };
+      db.supports.push(created);
+      return created;
+    },
+    async supportsFor(initiativeId) {
+      return db.supports.filter((s) => s.initiativeId === initiativeId);
+    },
+    async supportsBy(userId) {
+      return db.supports.filter((s) => s.userId === userId);
+    },
+    async addContribution(contribution) {
+      const recorded = (["stripeSessionId", "stripeInvoiceId"] as const).some(
+        (key) =>
+          contribution[key] &&
+          db.contributions.some((c) => c[key] === contribution[key]),
+      );
+      if (recorded) throw new Error("Stripe payment is already recorded");
+      const created = { id: id(), createdAt: new Date(), ...contribution };
+      db.contributions.push(created);
+      const target = initiative(created.initiativeId);
+      if (target) target.raisedCents += created.amountCents;
+      return created;
+    },
+    async getContribution(contributionId) {
+      return db.contributions.find((c) => c.id === contributionId);
+    },
+    async contributionByStripe(key, value) {
+      return db.contributions.find((c) => c[key] === value);
+    },
+    async contributionsFor(initiativeId) {
+      return db.contributions
+        .filter((c) => c.initiativeId === initiativeId)
+        .toSorted(byRecent);
+    },
+    async contributionsBy(userId) {
+      return db.contributions
+        .filter((c) => c.userId === userId)
+        .toSorted(byRecent);
+    },
+    async addOffer(offer) {
+      const created = { id: id(), createdAt: new Date(), ...offer };
+      db.offers.push(created);
+      return created;
+    },
+    async getOffer(offerId) {
+      return db.offers.find((o) => o.id === offerId);
+    },
+    async offersFor(initiativeId) {
+      return db.offers
+        .filter((o) => o.initiativeId === initiativeId)
+        .toSorted(byRecent);
+    },
+    async offersBy(userId) {
+      return db.offers.filter((o) => o.userId === userId).toSorted(byRecent);
+    },
+    async setOfferStatus(offerId, status) {
+      const target = db.offers.find((o) => o.id === offerId);
+      if (target) target.status = status;
+    },
+    async addUpdate(initiativeId, body) {
+      const created = { id: id(), initiativeId, body, createdAt: new Date() };
+      db.updates.push(created);
+      return created;
+    },
+    async updatesFor(initiativeId) {
+      return db.updates
+        .filter((u) => u.initiativeId === initiativeId)
+        .toSorted(byRecent);
+    },
+    async addNotification(notification) {
+      db.notifications.push({
+        id: id(),
+        createdAt: new Date(),
+        ...notification,
+      });
+    },
+    async notificationsFor(userId) {
+      return db.notifications
+        .filter((n) => n.userId === userId)
+        .toSorted(byRecent);
+    },
+
+    async addAudit(entry) {
+      db.audit.push({ id: id(), createdAt: new Date(), ...entry });
+    },
+    async auditLog(limit) {
+      return db.audit.toSorted(byRecent).slice(0, limit);
+    },
+    async getThresholds() {
+      return db.thresholds;
+    },
+    async saveThresholds(thresholds) {
+      db.thresholds = thresholds;
+    },
+    async listResources(filters = {}) {
+      return db.resources
+        .filter((r) => !filters.type || r.type === filters.type)
+        .filter((r) => !filters.topic || r.topic === filters.topic)
+        .filter((r) =>
+          matchesQuery(
+            filters.q,
+            r.title,
+            r.description,
+            r.topic,
+            RESOURCE_TYPE_LABEL[r.type],
+          ),
+        )
+        .toSorted(byRecent);
+    },
+    async getResource(resourceId) {
+      return db.resources.find((r) => r.id === resourceId);
+    },
+    async addResource(resource) {
+      const created = { id: id(), createdAt: new Date(), ...resource };
+      db.resources.push(created);
+      return created;
+    },
+    async removeResource(resourceId) {
+      db.resources = db.resources.filter((r) => r.id !== resourceId);
+    },
+    async saveContactMessage(message) {
+      const created = { id: id(), createdAt: new Date(), ...message };
+      db.messages.push(created);
+      return created;
+    },
+  };
+}
