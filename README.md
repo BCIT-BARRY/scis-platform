@@ -16,8 +16,11 @@ Active development.
 - Prettier
 - Vitest
 - Playwright
-
-Additional infrastructure and service integrations will be added.
+- Supabase Postgres and Auth
+- Drizzle ORM
+- Stripe
+- Resend
+- Google Maps
 
 ## Requirements
 
@@ -28,8 +31,27 @@ Additional infrastructure and service integrations will be added.
 
 ```bash
 pnpm install
+cp .env.example .env.local
 pnpm dev
 ```
+
+- With no services set, data lives in server memory and resets on restart.
+- Sample data: `SEED_SAMPLE_DATA=true` in `.env.local`. Development only.
+
+### Database
+
+Requires Docker for the local Supabase stack.
+
+```bash
+pnpm supabase:start
+pnpm db:migrate
+pnpm db:seed
+```
+
+- Set `DATABASE_URL` and the Supabase keys printed by `pnpm supabase:start` in `.env.local`.
+- Schema change: edit `lib/db/schema.ts`, then `pnpm db:generate`.
+- The app reads and writes only through `DATABASE_URL`. The public Supabase API has no table access.
+- Keep "Confirm email" on in Supabase Auth. Emails in `ADMIN_EMAILS` become Site Admins at sign up.
 
 ## Branches
 
