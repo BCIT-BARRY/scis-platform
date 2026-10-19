@@ -1,8 +1,9 @@
 {
   "git": {
     "deploymentEnabled": {
-      "changeset-release/**": false,
-      "dependabot/**": false
+      "**": false,
+      "dev": true,
+      "main": true
     }
   }
 }

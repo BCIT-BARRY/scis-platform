@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { parseRefs } from "../board/scis-board.mjs";
 import { extractSection, sectionsSince } from "./scis-changelog.mjs";
 
 const SQUASH_PR = /\(#(\d+)\)$/;
@@ -12,6 +11,10 @@ export function prNumbers(subjects) {
   ].map(Number);
 }
 
+export function closedIssueLines(issues) {
+  return [...new Set(issues)].sort((a, b) => b - a).map((n) => `- #${n}`);
+}
+
 export function releaseBody({ kind, version, released, whatChanged, issues }) {
   const summary =
     kind === "cut"
@@ -20,17 +23,14 @@ export function releaseBody({ kind, version, released, whatChanged, issues }) {
           `Ships ${version} to main, replacing ${released}.`,
           "Merge commit only.",
         ];
-  const issueLines = [...new Set(issues)]
-    .sort((a, b) => b - a)
-    .map((n) => `- #${n}`);
+  const issueLines = closedIssueLines(issues);
   return (
     [
       "## Summary",
       summary.map((line) => `- ${line}`).join("\n"),
       "## What changed",
       whatChanged,
-      "## Issues",
-      issueLines.length ? issueLines.join("\n") : "- None",
+      ...(issueLines.length ? ["## Issues closed", issueLines.join("\n")] : []),
       "## Test plan",
       `- [x] ${kind === "cut" ? "Validate" : "E2E"} on this PR gates the merge`,
     ].join("\n\n") + "\n"
@@ -39,16 +39,27 @@ export function releaseBody({ kind, version, released, whatChanged, issues }) {
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 
-function referencedIssues(range) {
+function closedIssues(range) {
   const subjects = git("log", "--format=%s", range).split("\n").filter(Boolean);
+  const repo = process.env.GITHUB_REPOSITORY;
   return prNumbers(subjects).flatMap((pr) =>
-    parseRefs(
-      execFileSync(
-        "gh",
-        ["pr", "view", String(pr), "--json", "body", "--jq", ".body"],
-        { encoding: "utf8" },
-      ),
-    ),
+    execFileSync(
+      "gh",
+      [
+        "pr",
+        "view",
+        String(pr),
+        ...(repo ? ["-R", repo] : []),
+        "--json",
+        "closingIssuesReferences",
+        "--jq",
+        ".closingIssuesReferences[].number",
+      ],
+      { encoding: "utf8" },
+    )
+      .split("\n")
+      .filter(Boolean)
+      .map(Number),
   );
 }
 
@@ -79,7 +90,7 @@ function main([kind]) {
         kind === "cut"
           ? extractSection(changelog, version)
           : sectionsSince(changelog, released),
-      issues: referencedIssues(range),
+      issues: closedIssues(range),
     }),
   );
 }

@@ -10,7 +10,9 @@ export const STATUSES = [
 
 export function parseRefs(text) {
   const numbers = new Set();
-  for (const match of (text ?? "").matchAll(/\brefs?\b((?:\s*,?\s*#\d+)+)/gi)) {
+  for (const match of (text ?? "").matchAll(
+    /\b(?:refs?|(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?))\b((?:\s*,?\s*#\d+)+)/gi,
+  )) {
     for (const number of match[1].matchAll(/#(\d+)/g))
       numbers.add(Number(number[1]));
   }

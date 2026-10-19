@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { prNumbers, releaseBody } from "./scis-release-pr.mjs";
+import {
+  closedIssueLines,
+  prNumbers,
+  releaseBody,
+} from "./scis-release-pr.mjs";
 
 test("reads PR numbers from squash merge subjects", () => {
   expect(
@@ -27,7 +31,7 @@ test("cut PR body has every section in order", () => {
       "- Cuts 0.3.0 on dev.\n- Squash merge only.",
       "## What changed",
       "### [0.3.0] - 2026-10-19 @ 00:13 PDT\n\n#### Added\n\n- A",
-      "## Issues",
+      "## Issues closed",
       "- #51\n- #45",
       "## Test plan",
       "- [x] Validate on this PR gates the merge",
@@ -46,6 +50,13 @@ test("ship PR body names the replaced version and the E2E gate", () => {
   expect(body).toContain(
     "- Ships 0.3.0 to main, replacing 0.2.0.\n- Merge commit only.",
   );
-  expect(body).toContain("## Issues\n\n- None");
+  expect(body).not.toContain("## Issues");
+  expect(body).toContain("- Merge commit only.\n\n## What changed");
+  expect(body).toContain("### [0.3.0]\n\n## Test plan");
   expect(body).toContain("- [x] E2E on this PR gates the merge");
+});
+
+test("closed issues dedupe and sort descending", () => {
+  expect(closedIssueLines([45, 51, 45, 7])).toEqual(["- #51", "- #45", "- #7"]);
+  expect(closedIssueLines([])).toEqual([]);
 });
