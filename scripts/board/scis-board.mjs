@@ -21,7 +21,6 @@ export function isForward(current, target) {
   return STATUSES.indexOf(target) > STATUSES.indexOf(current ?? "Backlog");
 }
 
-// ponytail: title match, two open issues with one title both move; match by item id if that bites
 export function matchItems(items, title) {
   return items.filter((item) => item.type === "ISSUE" && item.title === title);
 }
