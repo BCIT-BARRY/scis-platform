@@ -1,11 +1,16 @@
 import postgres from "postgres";
+import { sslFor } from "../../lib/db/ssl";
 import { DEFAULT_THRESHOLDS } from "../../lib/domain/stages";
 import { sampleDb } from "../../lib/data/seed";
 
 // Never use --sample on the live database.
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
-const sql = postgres(url, { max: 1, onnotice: () => {} });
+const sql = postgres(url, {
+  max: 1,
+  onnotice: () => {},
+  ssl: sslFor(url),
+});
 const sample = process.argv.includes("--sample");
 
 await sql`INSERT INTO settings (key, value) VALUES ('thresholds', ${sql.json(DEFAULT_THRESHOLDS)}) ON CONFLICT (key) DO NOTHING`;

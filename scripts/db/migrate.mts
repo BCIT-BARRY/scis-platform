@@ -1,10 +1,15 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import postgres from "postgres";
+import { sslFor } from "../../lib/db/ssl";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
-const sql = postgres(url, { max: 1, onnotice: () => {} });
+const sql = postgres(url, {
+  max: 1,
+  onnotice: () => {},
+  ssl: sslFor(url),
+});
 const dir = join(process.cwd(), "drizzle");
 
 await sql`CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`;

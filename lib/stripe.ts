@@ -1,8 +1,8 @@
 import Stripe from "stripe";
+import { requireInProduction } from "@/lib/env";
 
-export const stripeMode: "stripe" | "direct" = process.env.STRIPE_SECRET_KEY
-  ? "stripe"
-  : "direct";
+export const stripeMode = (): "stripe" | "direct" =>
+  requireInProduction("STRIPE_SECRET_KEY") ? "stripe" : "direct";
 
 export function stripe() {
   if (!process.env.STRIPE_SECRET_KEY)

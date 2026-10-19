@@ -37,7 +37,7 @@ function verify(token: string) {
 export { hashPassword, verifyPassword } from "@/lib/password";
 
 async function currentUserId() {
-  if (authMode === "supabase") {
+  if (authMode() === "supabase") {
     const supabase = await supabaseServer();
     const {
       data: { user },
@@ -63,6 +63,7 @@ async function currentUserId() {
         email: user.email,
         role: meta.role === "organizer" ? "organizer" : "supporter",
         postalCode: meta.postalCode ?? "",
+        emailConfirmed: Boolean(user.email_confirmed_at),
       });
     }
     return user.id;
@@ -105,7 +106,7 @@ export async function startLocalSession(userId: string) {
 }
 
 export async function signOut() {
-  if (authMode === "supabase") {
+  if (authMode() === "supabase") {
     const supabase = await supabaseServer();
     await supabase.auth.signOut();
   }

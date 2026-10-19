@@ -36,19 +36,25 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.profiles (id, name, email, role, postal_code)
-  VALUES (
-    NEW.id,
-    COALESCE(NEW.raw_user_meta_data ->> 'name', split_part(NEW.email, '@', 1)),
-    lower(NEW.email),
-    CASE
-      WHEN EXISTS (SELECT 1 FROM public.admin_emails a WHERE a.email = lower(NEW.email)) THEN 'admin'
-      WHEN NEW.raw_user_meta_data ->> 'role' = 'organizer' THEN 'organizer'
-      ELSE 'supporter'
-    END,
-    COALESCE(NEW.raw_user_meta_data ->> 'postalCode', '')
-  )
-  ON CONFLICT DO NOTHING;
+  IF TG_OP = 'INSERT' THEN
+    INSERT INTO public.profiles (id, name, email, role, postal_code)
+    VALUES (
+      NEW.id,
+      COALESCE(NEW.raw_user_meta_data ->> 'name', split_part(NEW.email, '@', 1)),
+      lower(NEW.email),
+      CASE
+        WHEN NEW.raw_user_meta_data ->> 'role' = 'organizer' THEN 'organizer'
+        ELSE 'supporter'
+      END,
+      COALESCE(NEW.raw_user_meta_data ->> 'postalCode', '')
+    )
+    ON CONFLICT DO NOTHING;
+  END IF;
+  -- Admin only after the address is confirmed, so a stranger cannot claim a staff email by signing up first.
+  IF NEW.email_confirmed_at IS NOT NULL
+     AND EXISTS (SELECT 1 FROM public.admin_emails a WHERE a.email = lower(NEW.email)) THEN
+    UPDATE public.profiles SET role = 'admin' WHERE id = NEW.id;
+  END IF;
   RETURN NEW;
 END;
 $$;
@@ -58,7 +64,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'auth') THEN
     DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
     CREATE TRIGGER on_auth_user_created
-      AFTER INSERT ON auth.users
+      AFTER INSERT OR UPDATE OF email_confirmed_at ON auth.users
       FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();
   END IF;
 END $$;

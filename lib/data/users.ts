@@ -1,5 +1,4 @@
 import type { Role } from "@/lib/domain/catalog";
-import { authMode } from "@/lib/supabase";
 import { repo, type User } from "./index";
 
 export const getUser = (id: string) => repo.getUser(id);
@@ -12,10 +11,6 @@ const adminEmails = () =>
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
-// Local auth never verifies email, so production grants admin only through Supabase sign up.
-const verifiesEmail = () =>
-  authMode === "supabase" || process.env.NODE_ENV !== "production";
-
 export function createUser(input: {
   id?: string;
   name: string;
@@ -23,12 +18,14 @@ export function createUser(input: {
   role: Exclude<Role, "admin">;
   postalCode: string;
   passwordHash?: string | null;
+  emailConfirmed: boolean;
 }) {
+  const { emailConfirmed, ...fields } = input;
   const role: Role =
-    verifiesEmail() && adminEmails().includes(input.email.toLowerCase())
+    emailConfirmed && adminEmails().includes(input.email.toLowerCase())
       ? "admin"
       : input.role;
-  return repo.createUser({ ...input, role });
+  return repo.createUser({ ...fields, role });
 }
 
 export function updateProfile(
@@ -43,7 +40,7 @@ export const toggleSaved = (user: User, initiativeId: string) =>
 
 export async function promoteToOrganizer(user: User) {
   if (user.role === "supporter") {
-    await repo.updateUser(user.id, { role: "organizer" });
+    await repo.setUserAccess(user.id, { role: "organizer" });
   }
 }
 

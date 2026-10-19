@@ -7,28 +7,31 @@ import { authMode } from "@/lib/supabase";
 export const mapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
 export function serviceStatus() {
+  const data = dataMode();
+  const auth = authMode();
+  const payments = stripeMode();
   return [
     {
       name: "Database",
-      ok: dataMode === "postgres",
+      ok: data === "postgres",
       detail:
-        dataMode === "postgres"
+        data === "postgres"
           ? "Supabase Postgres via Drizzle"
           : "In memory. Data resets on restart. Set DATABASE_URL.",
     },
     {
       name: "Accounts",
-      ok: authMode === "supabase",
+      ok: auth === "supabase",
       detail:
-        authMode === "supabase"
+        auth === "supabase"
           ? "Supabase Auth"
           : "Local email and password accounts. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.",
     },
     {
       name: "Payments",
-      ok: stripeMode === "stripe",
+      ok: payments === "stripe",
       detail:
-        stripeMode === "stripe"
+        payments === "stripe"
           ? "Stripe Checkout, one time and monthly"
           : "Not connected. Contributions are recorded as pledges. Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET.",
     },

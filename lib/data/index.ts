@@ -4,9 +4,8 @@ import { postgresRepo } from "./postgres";
 import type { Repo } from "./repo";
 import { sampleDb } from "./seed";
 
-export const dataMode: "postgres" | "memory" = databaseUrl
-  ? "postgres"
-  : "memory";
+export const dataMode = (): "postgres" | "memory" =>
+  databaseUrl() ? "postgres" : "memory";
 
 const globalForRepo = globalThis as { scisRepo?: Repo; scisMemory?: MemoryDb };
 
@@ -18,7 +17,13 @@ function memoryDb() {
   return globalForRepo.scisMemory;
 }
 
-export const repo: Repo = (globalForRepo.scisRepo ??=
-  dataMode === "postgres" ? postgresRepo() : memoryRepo(memoryDb()));
+// Resolved on first use so a production deploy without DATABASE_URL fails at the request, not at import.
+export const repo: Repo = new Proxy({} as Repo, {
+  get: (_, method) =>
+    (globalForRepo.scisRepo ??=
+      dataMode() === "postgres" ? postgresRepo() : memoryRepo(memoryDb()))[
+      method as keyof Repo
+    ],
+});
 
 export * from "./repo";

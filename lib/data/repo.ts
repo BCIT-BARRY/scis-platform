@@ -152,16 +152,12 @@ export interface Repo {
   updateUser(
     id: string,
     patch: Partial<
-      Pick<
-        User,
-        | "name"
-        | "postalCode"
-        | "emailUpdates"
-        | "role"
-        | "suspended"
-        | "passwordHash"
-      >
+      Pick<User, "name" | "postalCode" | "emailUpdates" | "passwordHash">
     >,
+  ): Promise<void>;
+  setUserAccess(
+    id: string,
+    patch: Partial<Pick<User, "role" | "suspended">>,
   ): Promise<void>;
   toggleSaved(userId: string, initiativeId: string): Promise<void>;
   allUsers(): Promise<User[]>;

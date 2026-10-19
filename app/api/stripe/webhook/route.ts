@@ -22,20 +22,23 @@ export async function POST(request: Request) {
       signature,
       secret,
     );
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Invalid signature" },
-      { status: 400 },
-    );
+  } catch {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
-  if (
-    event.type === "checkout.session.completed" ||
-    event.type === "checkout.session.async_payment_succeeded"
-  ) {
-    await recordCheckoutSession(event.data.object);
-  } else if (event.type === "invoice.paid") {
-    await recordRenewalInvoice(event.data.object);
+  try {
+    if (
+      event.type === "checkout.session.completed" ||
+      event.type === "checkout.session.async_payment_succeeded"
+    ) {
+      await recordCheckoutSession(event.data.object);
+    } else if (event.type === "invoice.paid") {
+      await recordRenewalInvoice(event.data.object);
+    }
+  } catch (error) {
+    // A non 2xx response makes Stripe retry, so a paid session is never dropped.
+    console.error(`Stripe event ${event.id} failed`, error);
+    return NextResponse.json({ error: "Processing failed" }, { status: 500 });
   }
   return NextResponse.json({ received: true });
 }

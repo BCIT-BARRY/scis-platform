@@ -106,6 +106,10 @@ export function postgresRepo(): Repo {
       if (Object.keys(patch).length === 0) return;
       await db.update(t.profiles).set(patch).where(eq(t.profiles.id, id));
     },
+    async setUserAccess(id, patch) {
+      if (Object.keys(patch).length === 0) return;
+      await db.update(t.profiles).set(patch).where(eq(t.profiles.id, id));
+    },
     async toggleSaved(userId, initiativeId) {
       const deleted = await db
         .delete(t.savedInitiatives)

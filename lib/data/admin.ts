@@ -12,6 +12,10 @@ import { notify } from "./participation";
 
 export type { ResourceFilters };
 
+function assertAdmin(actor: User) {
+  if (actor.role !== "admin") throw new Error("Admin access required");
+}
+
 export const audit = (actor: User, action: string, target: string) =>
   repo.addAudit({ actorId: actor.id, action, target });
 
@@ -30,6 +34,7 @@ export async function auditLog(limit = 20) {
 export const getThresholds = () => repo.getThresholds();
 
 export async function saveThresholds(actor: User, thresholds: Thresholds) {
+  assertAdmin(actor);
   await repo.saveThresholds(thresholds);
   await audit(
     actor,
@@ -86,6 +91,7 @@ export async function decideProposal(
   initiative: Initiative,
   decision: "approve" | "reject",
 ) {
+  assertAdmin(actor);
   await repo.updateInitiative(initiative.id, {
     status: decision === "approve" ? "published" : "rejected",
   });
@@ -119,6 +125,7 @@ export async function decideAdvancement(
   initiative: Initiative,
   decision: "approve" | "decline",
 ) {
+  assertAdmin(actor);
   const next = nextStage(initiative.stage);
   const approved = decision === "approve" && next;
   await repo.updateInitiative(initiative.id, {
@@ -149,6 +156,7 @@ export async function setInitiativeFlag(
   flag: "featured" | "archived" | "flagged",
   on: boolean,
 ) {
+  assertAdmin(actor);
   await repo.updateInitiative(
     initiative.id,
     flag === "archived"
@@ -166,7 +174,8 @@ export async function setSuspended(
   target: User,
   suspended: boolean,
 ) {
-  await repo.updateUser(target.id, { suspended });
+  assertAdmin(actor);
+  await repo.setUserAccess(target.id, { suspended });
   await audit(
     actor,
     suspended ? "Suspended user" : "Restored user",
@@ -191,11 +200,13 @@ export async function addResource(
   actor: User,
   input: Omit<Resource, "id" | "createdAt">,
 ) {
+  assertAdmin(actor);
   await repo.addResource(input);
   await audit(actor, "Added resource", input.title);
 }
 
 export async function removeResource(actor: User, resourceId: string) {
+  assertAdmin(actor);
   const resource = await repo.getResource(resourceId);
   if (!resource) return;
   await repo.removeResource(resourceId);

@@ -7,16 +7,20 @@ import {
 
 // Idempotent: Stripe retries webhooks and the confirmation page may arrive first.
 export async function recordCheckoutSession(session: Stripe.Checkout.Session) {
-  if (session.payment_status !== "paid" && session.mode !== "subscription") {
-    return null;
-  }
+  if (session.payment_status !== "paid") return null;
   const existing = await contributionByStripe("stripeSessionId", session.id);
   if (existing) return existing;
   const meta = session.metadata ?? {};
   const initiative = meta.initiativeId
     ? await getInitiative(meta.initiativeId)
     : undefined;
-  if (!initiative || !session.amount_total) return null;
+  if (!initiative) {
+    console.error(
+      `Paid checkout session ${session.id} has no known initiative`,
+    );
+    throw new Error("Unknown initiative");
+  }
+  if (!session.amount_total) return null;
   const subscriptionId =
     typeof session.subscription === "string"
       ? session.subscription
@@ -24,7 +28,7 @@ export async function recordCheckoutSession(session: Stripe.Checkout.Session) {
   return recordContribution(initiative, {
     userId: meta.userId || null,
     name: meta.name || session.customer_details?.name || "Supporter",
-    email: meta.email || session.customer_details?.email || "",
+    email: session.customer_details?.email || meta.email || "",
     amountCents: session.amount_total,
     frequency: meta.frequency === "monthly" ? "monthly" : "once",
     stripeSessionId: session.id,

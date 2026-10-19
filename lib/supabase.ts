@@ -1,18 +1,28 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { requireInProduction } from "@/lib/env";
 
-export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-export const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export function supabaseConfig() {
+  const url = requireInProduction("NEXT_PUBLIC_SUPABASE_URL");
+  const key = requireInProduction("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  return url && key ? { url, key } : null;
+}
 
-export const authMode: "supabase" | "local" =
-  supabaseUrl && supabaseAnonKey ? "supabase" : "local";
+export const authMode = (): "supabase" | "local" =>
+  supabaseConfig() ? "supabase" : "local";
+
+export const authCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+});
 
 export async function supabaseServer() {
-  if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error("Supabase Auth is not configured");
-  }
+  const config = supabaseConfig();
+  if (!config) throw new Error("Supabase Auth is not configured");
   const cookieStore = await cookies();
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
+  return createServerClient(config.url, config.key, {
+    cookieOptions: authCookieOptions(),
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (toSet) => {

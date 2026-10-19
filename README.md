@@ -51,7 +51,7 @@ pnpm db:seed
 - Set `DATABASE_URL` and the Supabase keys printed by `pnpm supabase:start` in `.env.local`.
 - Schema change: edit `lib/db/schema.ts`, then `pnpm db:generate`.
 - The app reads and writes only through `DATABASE_URL`. The public Supabase API has no table access.
-- Keep "Confirm email" on in Supabase Auth. Emails in `ADMIN_EMAILS` become Site Admins at sign up.
+- Keep "Confirm email" on in Supabase Auth. Emails in `ADMIN_EMAILS` become Site Admins once their email is confirmed.
 
 ## Branches
 

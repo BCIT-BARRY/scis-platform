@@ -85,6 +85,10 @@ export function memoryRepo(db: MemoryDb): Repo {
       const target = user(userId);
       if (target) Object.assign(target, patch);
     },
+    async setUserAccess(userId, patch) {
+      const target = user(userId);
+      if (target) Object.assign(target, patch);
+    },
     async toggleSaved(userId, initiativeId) {
       const target = user(userId);
       if (!target) return;
