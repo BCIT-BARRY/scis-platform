@@ -9,11 +9,16 @@ on:
 permissions:
   contents: read
   issues: read
+  pull-requests: write
 
 jobs:
   board:
     name: Board
-    if: github.actor != 'dependabot[bot]'
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      github.head_ref != 'changeset-release/dev' &&
+      (github.event.action != 'edited' || github.event.changes.body) &&
+      (github.event.action != 'closed' || github.event.pull_request.merged)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -24,6 +29,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Labels from referenced issues
+        if: github.event.action != 'closed'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/board/scis-pr-labels.mjs
 
       - name: Referenced issues to In Progress
         if: github.event.action != 'closed'
