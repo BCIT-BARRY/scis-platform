@@ -42,8 +42,14 @@ describe("parseRefs", () => {
     expect(parseRefs("refs #3, #4\nRef #5")).toEqual([3, 4, 5]);
   });
 
-  test("ignores bare numbers and closing keywords", () => {
-    expect(parseRefs("See #9. Closes #10")).toEqual([]);
+  test("reads closing keywords", () => {
+    expect(parseRefs("Closes #10\nfixes #11, #12\nResolved #13")).toEqual([
+      10, 11, 12, 13,
+    ]);
+  });
+
+  test("ignores bare numbers", () => {
+    expect(parseRefs("See #9.")).toEqual([]);
   });
 
   test("handles an empty body", () => {
