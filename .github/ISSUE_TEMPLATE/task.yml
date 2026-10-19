@@ -1,5 +1,5 @@
-name: Task
-description: Planned work with no user facing change
+name: SCIS Task
+description: Planned SCIS Platform work with no user facing change
 body:
   - type: textarea
     id: goal
