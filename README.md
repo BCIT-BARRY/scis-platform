@@ -75,13 +75,13 @@ pnpm dev
 
 Board: [SCIS Platform](https://github.com/users/BCIT-BARRY/projects/8)
 
-| Status        | Moves when                                            |
-| ------------- | ----------------------------------------------------- |
-| Backlog       | Issue opened                                          |
-| In Progress   | Issue assigned, or a PR to `dev` with `Refs #N` opens |
-| In Staging    | That PR merges to `dev`                               |
-| In Production | Release tagged after ship to `main`                   |
-| Completed     | Maintainer drags the card, the issue closes           |
+| Status        | Moves when                                  |
+| ------------- | ------------------------------------------- |
+| Backlog       | Issue opened                                |
+| In Progress   | A PR to `dev` with `Refs #N` opens          |
+| In Staging    | That PR merges to `dev`                     |
+| In Production | Release tagged after ship to `main`         |
+| Completed     | Maintainer drags the card, the issue closes |
 
 - Issue forms: SCIS Bug report, SCIS Feature request, SCIS Task.
 - PR issue reference: `Refs #N`. `Closes #N` closes the issue on merge to `dev`.
