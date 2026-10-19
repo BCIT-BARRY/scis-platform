@@ -5,7 +5,10 @@ import {
   insertSection,
   nextVersion,
   parseChangeset,
+  releaseStamp,
   renderSection,
+  sectionsSince,
+  versionLink,
 } from "./scis-changelog.mjs";
 
 const minor =
@@ -104,12 +107,41 @@ describe("sections", () => {
     ).toBe(true);
   });
 
-  test("extracts one section body without its heading", () => {
-    const result = insertSection(changelog, section);
-    expect(extractSection(result, "0.2.0")).toBe(
-      "### Added\n\n- A\n\n### Fixed\n\n- B",
+  const link = versionLink("https://github.com/o/r", "0.1.0", "0.2.0");
+
+  test("adds the version link definition, newest first", () => {
+    const once = insertSection(changelog, section, link);
+    expect(once.endsWith(`\n\n${link}\n`)).toBe(true);
+    const twice = insertSection(
+      once,
+      renderSection("0.3.0", "2026-10-01", []),
+      versionLink("https://github.com/o/r", "0.2.0", "0.3.0"),
     );
-    expect(extractSection(result, "0.1.0")).toBe("### Added\n\n- Foundation");
+    expect(twice.indexOf("[0.3.0]: ")).toBeLessThan(twice.indexOf("[0.2.0]: "));
+  });
+
+  test("extracts one section a level down, with its version link", () => {
+    const result = insertSection(changelog, section, link);
+    expect(extractSection(result, "0.2.0")).toBe(
+      `### [0.2.0] - 2026-09-30\n\n#### Added\n\n- A\n\n#### Fixed\n\n- B\n\n${link}`,
+    );
+    expect(extractSection(result, "0.1.0")).toBe(
+      "### [0.1.0] - 2026-09-23\n\n#### Added\n\n- Foundation",
+    );
+  });
+
+  test("collects every section newer than the released version", () => {
+    const result = insertSection(changelog, section, link);
+    expect(sectionsSince(result, "0.1.0")).toBe(
+      extractSection(result, "0.2.0"),
+    );
+    expect(sectionsSince(result, "0.2.0")).toBe("");
+  });
+
+  test("stamps release time in Victoria", () => {
+    expect(releaseStamp(new Date("2026-10-19T07:13:00Z"))).toBe(
+      "2026-10-19 @ 00:13 PDT",
+    );
   });
 
   test("missing section throws", () => {

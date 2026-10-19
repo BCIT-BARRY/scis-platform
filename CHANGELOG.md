@@ -48,3 +48,6 @@ Production: https://scis-platform-steel.vercel.app/
 - Vercel staging and production deployment pipeline
 - Initial SCIS platform page
 - SCIS site and Open Graph metadata
+
+[0.2.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.1.0...0.2.0
+[0.1.0]: https://github.com/BCIT-BARRY/scis-platform/releases/tag/0.1.0
