@@ -1,13 +1,12 @@
 import { pathToFileURL } from "node:url";
 import { parseRefs } from "./scis-board.mjs";
 
-const MIRRORED =
-  /^(bug|enhancement|documentation|accessibility|P[0-3]|area:.+)$/;
+const MIRRORED = /^(bug|enhancement|P[0-3]|area:.+)$/;
 
 const TITLE_TYPES = {
   feat: ["enhancement"],
   fix: ["bug"],
-  docs: ["documentation", "area:docs"],
+  docs: ["area:docs"],
   ci: ["area:infra"],
 };
 
