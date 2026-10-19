@@ -197,8 +197,6 @@ async function main([command, arg]) {
   const board = await loadBoard();
   const items = await loadItems();
 
-  if (command === "issue")
-    return moveTitle(board, items, process.env.ISSUE_TITLE, arg);
   if (command === "refs") {
     for (const number of parseRefs(process.env.PR_BODY)) {
       const title = await issueTitle(number);
