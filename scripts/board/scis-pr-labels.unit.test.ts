@@ -12,12 +12,13 @@ test("falls back to the PR title type when no issue is referenced", () => {
   expect(titleLabels("feat: add map")).toEqual(["enhancement"]);
   expect(titleLabels("fix(ci): show version")).toEqual(["bug"]);
   expect(titleLabels("ci: add gates")).toEqual(["area:infra"]);
+  expect(titleLabels("docs: explain gates")).toEqual(["area:docs"]);
   expect(titleLabels("chore: tidy")).toEqual([]);
 });
 
 test("copies type, priority and area labels from referenced issues", () => {
   expect(
-    syncPlan(["dependencies"], ["bug", "P2", "area:infra", "good first issue"]),
+    syncPlan(["dependencies"], ["bug", "P2", "area:infra", "documentation"]),
   ).toEqual({ add: ["bug", "P2", "area:infra"], remove: [] });
 });
 
