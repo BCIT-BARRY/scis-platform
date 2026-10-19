@@ -1,5 +1,5 @@
-name: Bug report
-description: Something is broken
+name: SCIS Bug report
+description: Something in the SCIS Platform is broken
 labels: [bug]
 body:
   - type: textarea
