@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: scis-release-cut
@@ -52,6 +54,7 @@ jobs:
         if: steps.changesets.outputs.pr-number
         env:
           GH_TOKEN: ${{ secrets.SCIS_RELEASE_TOKEN }}
+          READ_TOKEN: ${{ github.token }}
           PR: ${{ steps.changesets.outputs.pr-number }}
           OWNER: ${{ github.repository_owner }}
         run: |
@@ -59,6 +62,6 @@ jobs:
           # changesets/action leaves the versioned files modified in this throwaway workspace
           git checkout --force FETCH_HEAD
           version=$(node -p "require('./package.json').version")
-          node scripts/release/scis-release-pr.mjs cut > "$RUNNER_TEMP/body.md"
+          GH_TOKEN="$READ_TOKEN" node scripts/release/scis-release-pr.mjs cut > "$RUNNER_TEMP/body.md"
           gh label create release --color 5319E7 --description "Release cut or ship PR" --force
           gh pr edit "$PR" --title "chore(release): cut $version on dev" --body-file "$RUNNER_TEMP/body.md" --add-label release --add-assignee "$OWNER"
