@@ -2,6 +2,10 @@
   "name": "scis-platform",
   "version": "0.2.0",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BCIT-BARRY/scis-platform"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
