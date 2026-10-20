@@ -74,7 +74,8 @@ Production requires `RESEND_API_KEY`, `EMAIL_DOMAIN` (a domain verified in Resen
 
 #### Supabase Auth emails
 
-- Sign up, password reset and other Supabase Auth emails use the templates in `supabase/templates`.
+- Sign up, password reset, security notification and other Supabase Auth emails use the templates in `supabase/templates`.
+- Edit the copy in `lib/email/auth-templates.ts` and run `pnpm email:templates`. A test fails if the HTML drifts.
 - `supabase/config.toml` applies them to local Supabase only. Its mail viewer catches them.
 - The hosted project does not read the repo. Paste each file in the dashboard under Authentication, Email Templates, and copy its subject from `config.toml`.
 - Or call the Management API `PATCH /v1/projects/{ref}/config/auth` with the `mailer_subjects_*` and `mailer_templates_*_content` fields, using your own access token.

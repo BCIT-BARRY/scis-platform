@@ -97,7 +97,7 @@ test("every message carries html and text with absolute links and a button", asy
   const { html, text } = send.mock.calls[0][0];
   expect(html).toContain("<table");
   expect(html).toContain('href="https://site.example.org/organizer/x"');
-  expect(html).toContain("https://site.example.org/images/site-logo-full.png");
+  expect(html).toContain("https://site.example.org/email/wordmark@2x.png");
   expect(html).toContain("Reply to this email to reach our team.");
   expect(text).toContain("Open /organizer now.");
   expect(text).toContain(
@@ -274,4 +274,60 @@ test("the README lists every sender address", () => {
   for (const local of ["no-reply", "receipts", "support"]) {
     expect(readme).toContain(`${local}@EMAIL_DOMAIN`);
   }
+});
+
+test("the layout is accessible, email safe and supports dark mode", async () => {
+  const { sendEmail } = await load();
+  await sendEmail({
+    ...base,
+    category: "notice",
+    action: { label: "Open it", href: "/organizer" },
+  });
+
+  const { html } = send.mock.calls[0][0];
+  expect(html).toContain('<html lang="en"');
+  expect(html).toContain("prefers-color-scheme:dark");
+  expect(html).toContain('name="color-scheme" content="light dark"');
+  expect(html).not.toContain("<svg");
+  expect(html).not.toContain("@import");
+  expect(html).toMatch(/<h1[^>]*>Hi Pat\.<\/h1>/);
+  expect(html).toContain("mso-padding-alt:14px 32px");
+  expect(html).toContain('alt="Sharing &amp; Circular"');
+  for (const [tag] of html.matchAll(/<img [^>]*>/g)) {
+    expect(tag).toMatch(/width="\d+" height="\d+" alt="/);
+  }
+});
+
+test("a receipt shows its summary block in html and text", async () => {
+  const { sendEmail } = await load();
+  await sendEmail({
+    ...base,
+    category: "receipt",
+    heading: "Thank you.",
+    details: [
+      { label: "Amount", value: "$25.00", large: true },
+      { label: "Initiative", value: "Tools <b>& more</b>" },
+    ],
+  });
+
+  const { html, text } = send.mock.calls[0][0];
+  expect(html).toContain("$25.00");
+  expect(html).toContain("Tools &lt;b&gt;&amp; more&lt;/b&gt;");
+  expect(text).toContain("Amount: $25.00");
+  expect(text).toContain("Initiative: Tools <b>& more</b>");
+  expect(text.indexOf("Thank you.")).toBeLessThan(text.indexOf("Hi Pat."));
+});
+
+test("warm mail is signed and contact mail is calm", async () => {
+  const { sendEmail } = await load();
+  await sendEmail({ ...base, category: "notice" });
+  await sendEmail({ ...base, category: "contact" });
+  await sendEmail({ ...base, category: "notice", tone: "calm" });
+
+  const [warm, contact, calm] = send.mock.calls.map(([payload]) => payload);
+  expect(warm.text).toContain("The Sharing & Circular team");
+  expect(warm.html).toContain("hero-warm@2x.jpg");
+  expect(contact.text).not.toContain("With thanks");
+  expect(contact.html).toContain("hero-calm@2x.jpg");
+  expect(calm.html).toContain("hero-calm@2x.jpg");
 });

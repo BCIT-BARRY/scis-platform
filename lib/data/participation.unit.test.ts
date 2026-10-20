@@ -150,9 +150,13 @@ test("a receipt shows the Vancouver date, the short reference and a Stripe deriv
   expect(payload.from).toBe(
     "Sharing & Circular Receipts <receipts@example.org>",
   );
-  expect(payload.subject).toBe("Receipt: $25.00 to Tool Library");
-  expect(payload.text).toContain("$25.00 per month to Tool Library");
+  expect(payload.subject).toBe(
+    "Receipt for your monthly $25.00 gift to Tool Library",
+  );
+  expect(payload.text).toContain("$25.00 every month to Tool Library");
   expect(payload.text).toContain("Reference: ABCDEF12");
+  expect(payload.text).toContain("Amount: $25.00");
+  expect(payload.html).toContain("ABCDEF12");
   expect(payload.text).toContain("Date: Jan 1, 2026");
   expect(options).toEqual({ idempotencyKey: "receipt-cs_test_1" });
 });
