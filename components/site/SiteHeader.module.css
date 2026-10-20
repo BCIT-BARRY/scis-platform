@@ -1,0 +1,319 @@
+.header {
+  position: relative;
+  z-index: 20;
+  background: var(--paper);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  min-height: var(--header-h);
+  border: 1px solid transparent;
+}
+
+/* One pixel less padding on each side leaves room for the pill border without changing the bar height. */
+.header .inner {
+  padding-block: 19px;
+  padding-inline: calc(var(--gutter) - 1px);
+}
+
+@media (min-width: 1360px) {
+  .inner {
+    column-gap: 100px;
+  }
+}
+
+/* Header tightens into a floating pill as the page scrolls; browsers without scroll timelines keep the plain bar. */
+@supports (animation-timeline: scroll()) {
+  .header,
+  .inner {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+
+  .header {
+    animation-name: header-clear;
+  }
+
+  .inner {
+    animation-name: header-pill;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header,
+    .inner {
+      animation-range: 0 1px;
+    }
+  }
+}
+
+@keyframes header-clear {
+  to {
+    background: transparent;
+  }
+}
+
+@keyframes header-pill {
+  to {
+    width: calc(100% - 2 * var(--gutter));
+    max-width: calc(var(--maxw) - 2 * var(--gutter));
+    min-height: 64px;
+    margin-top: 10px;
+    padding-block: 8px;
+    padding-inline: 24px 10px;
+    border-color: var(--line-soft);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--card) 78%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    box-shadow: 0 10px 30px rgb(20 38 29 / 0.1);
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.menu,
+.nav {
+  display: contents;
+}
+
+.links {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  list-style: none;
+  padding: 0;
+}
+
+.right {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+.link,
+.textLink {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 4px;
+  transition:
+    color 0.4s var(--ease),
+    text-decoration-color 0.4s var(--ease);
+}
+
+.link:hover,
+.textLink:hover {
+  color: var(--clay);
+  text-decoration-color: var(--clay);
+}
+
+.link[aria-current="page"] {
+  color: var(--ink);
+  text-decoration-color: var(--clay);
+}
+
+.toggle,
+.panelAccount,
+.overlay,
+.ctaPanel {
+  display: none;
+}
+
+.toggle {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--leaf-mid);
+  border-radius: 50%;
+  background: var(--pine-deep);
+  box-shadow: 0 3px 0 0 var(--leaf-mid);
+  cursor: pointer;
+}
+
+.bar {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: calc(50% - 11px);
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff;
+  transition:
+    translate 0.4s var(--ease),
+    rotate 0.4s var(--ease),
+    width 0.4s var(--ease),
+    left 0.4s var(--ease);
+}
+
+.barTop {
+  translate: 0 -4px;
+}
+
+.barBottom {
+  translate: 0 4px;
+}
+
+.right[data-open="true"] .bar {
+  left: calc(50% - 10px);
+  width: 20px;
+  translate: 0 0;
+}
+
+.right[data-open="true"] .barTop {
+  rotate: -45deg;
+}
+
+.right[data-open="true"] .barBottom {
+  rotate: 45deg;
+}
+
+@media (max-width: 1199.98px) {
+  .header .inner {
+    display: flex;
+    padding-block: 9px 13px;
+  }
+
+  .brand {
+    flex: 1;
+  }
+
+  .right {
+    flex: 1;
+  }
+
+  .loginBar {
+    display: none;
+  }
+
+  .toggle {
+    display: block;
+  }
+
+  .menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px var(--gutter);
+    background: var(--paper);
+  }
+
+  .menu[data-open="true"] {
+    display: flex;
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .panelAccount {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .overlay {
+    position: absolute;
+    top: 90px;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    display: block;
+    height: 100vh;
+    background: rgb(20 38 29 / 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+  }
+
+  .overlay[data-open="true"] {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .inner {
+    gap: 20px;
+  }
+
+  .toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .bar {
+    left: calc(50% - 8px);
+    width: 16px;
+  }
+
+  .right[data-open="true"] .bar {
+    left: calc(50% - 8px);
+    width: 16px;
+  }
+
+  .ctaBar {
+    display: none;
+  }
+
+  .menu {
+    gap: 10px;
+    padding: 20px;
+  }
+
+  .links,
+  .panelAccount {
+    gap: 10px;
+  }
+
+  .ctaPanel {
+    display: block;
+  }
+}

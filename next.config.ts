@@ -38,6 +38,10 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  images: {
+    qualities: [75, 90],
+    deviceSizes: [390, 640, 750, 828, 1080, 1200, 1440, 1920, 2560],
+  },
 };
 
 export default nextConfig;

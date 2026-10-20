@@ -1,0 +1,193 @@
+.cta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  padding: 200px 0;
+  overflow: hidden;
+}
+
+/* Inner page CTAs: 150 over 180 and a 24px content gap */
+.page {
+  padding: 150px 0 180px;
+}
+
+.page .inner {
+  gap: 24px;
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 700px;
+}
+
+.top :global(.heading) {
+  column-gap: 20px;
+  width: 100%;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+  max-width: 600px;
+  text-align: center;
+}
+
+.bottom p {
+  max-width: none;
+  color: var(--ink-soft);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.decor {
+  position: absolute;
+  inset: 150px 0 0;
+  z-index: 0;
+  display: flex;
+  gap: 30px;
+  pointer-events: none;
+}
+
+.decorLeft,
+.decorRight {
+  position: relative;
+  flex: 1;
+  height: 100%;
+}
+
+.arch,
+.peach,
+.dash,
+.star {
+  position: absolute;
+  background: no-repeat center / 100% 100%;
+}
+
+.arch {
+  top: 0;
+  left: 0;
+  width: 211px;
+  height: 350px;
+  border-radius: 0 126px 0 0;
+  background-color: #d4d1ba;
+}
+
+.peach {
+  right: 0;
+  bottom: -1px;
+  top: 30px;
+  width: 429px;
+  border-radius: 215px 0 0 0;
+  background-color: var(--clay-soft);
+}
+
+.dash {
+  right: 268px;
+  top: 100px;
+  width: 109px;
+  height: 99px;
+  background-image: url("/images/decor/sticker-dash.svg");
+}
+
+.star {
+  right: 320px;
+  top: 0;
+  width: 183px;
+  height: 179px;
+  rotate: -40deg;
+  background-image: url("/images/decor/star-yellow.svg");
+  background-size: 110px 110px;
+}
+
+@media (max-width: 1199.98px) {
+  .cta {
+    padding: 100px 0 200px;
+  }
+
+  .page {
+    padding: 100px 0;
+  }
+
+  .top {
+    gap: 10px;
+  }
+
+  .top :global(.heading) {
+    column-gap: 10px;
+  }
+
+  .arch {
+    top: auto;
+    bottom: 196px;
+    width: 123px;
+    height: 204px;
+    border-top-right-radius: 76px;
+  }
+
+  .peach {
+    top: auto;
+    bottom: 0;
+    width: 261px;
+    height: 400px;
+  }
+
+  .dash {
+    right: 198px;
+  }
+
+  .star {
+    right: 240px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .cta {
+    padding: 80px 0 100px;
+  }
+
+  .page {
+    padding: 80px 0;
+  }
+
+  .inner,
+  .bottom,
+  .page .inner {
+    gap: 20px;
+  }
+
+  .arch {
+    bottom: 98px;
+    width: 62px;
+    height: 102px;
+    border-top-right-radius: 38px;
+  }
+
+  .peach {
+    width: 131px;
+    height: 200px;
+  }
+}
