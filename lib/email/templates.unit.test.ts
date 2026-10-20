@@ -50,15 +50,20 @@ test.each(Object.keys(TEMPLATES))(
 
 test.each(
   Object.keys(TEMPLATES).filter((name) => name.endsWith("_notification")),
-)("the %s notification is enabled and sends people to log in", (name) => {
-  const type = name.replace(/_notification$/, "");
-  expect(config).toMatch(
-    new RegExp(`\\[auth\\.email\\.notification\\.${type}\\]\\s+enabled = true`),
-  );
-  expect(readFileSync(`supabase/templates/${name}.html`, "utf8")).toContain(
-    'href="{{ .SiteURL }}/login"',
-  );
-});
+)(
+  "the %s notification is enabled and links to the password reset page",
+  (name) => {
+    const type = name.replace(/_notification$/, "");
+    expect(config).toMatch(
+      new RegExp(
+        `\\[auth\\.email\\.notification\\.${type}\\]\\s+enabled = true`,
+      ),
+    );
+    expect(readFileSync(`supabase/templates/${name}.html`, "utf8")).toContain(
+      'href="{{ .SiteURL }}/reset-password"',
+    );
+  },
+);
 
 test.each(Object.keys(TEMPLATES))(
   "the %s template is accessible and loads brand images from the site",
