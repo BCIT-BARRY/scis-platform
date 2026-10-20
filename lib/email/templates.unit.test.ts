@@ -5,11 +5,11 @@ import { AUTH_TEMPLATES, authTemplateHtml } from "./auth-templates";
 const variable = (name: string) => new RegExp(`\\{\\{\\s*\\.${name}\\s*\\}\\}`);
 
 const TEMPLATES = {
-  confirmation: variable("ConfirmationURL"),
-  recovery: variable("ConfirmationURL"),
-  magic_link: variable("ConfirmationURL"),
-  email_change: variable("ConfirmationURL"),
-  invite: variable("ConfirmationURL"),
+  confirmation: variable("TokenHash"),
+  recovery: variable("TokenHash"),
+  magic_link: variable("TokenHash"),
+  email_change: variable("TokenHash"),
+  invite: variable("TokenHash"),
   reauthentication: variable("Token"),
   password_changed_notification: variable("Email"),
   email_changed_notification: variable("OldEmail"),
