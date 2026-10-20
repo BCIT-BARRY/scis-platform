@@ -1,8 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ACCOUNTS_LIVE } from "@/lib/features";
 
-const ACCOUNT_ROUTE = /^\/(login|signup|dashboard|organizer|admin)(?:[/?#]|$)/;
+const COMING_SOON_ROUTE = /^\/(organizer|admin)(?:[/?#]|$)/;
 
 export function CtaLink({
   href,
@@ -15,7 +14,7 @@ export function CtaLink({
   tag?: boolean;
   children: ReactNode;
 }) {
-  if (ACCOUNTS_LIVE || !ACCOUNT_ROUTE.test(href)) {
+  if (!COMING_SOON_ROUTE.test(href)) {
     return (
       <Link href={href} className={className}>
         {children}
