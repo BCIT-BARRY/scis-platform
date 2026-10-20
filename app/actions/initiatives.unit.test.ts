@@ -173,3 +173,16 @@ test("actions refuse an initiative id that is not a string", async () => {
 test("saving does nothing and does not redirect for a signed out visitor", async () => {
   await expect(toggleSaveAction(initiative.id)).resolves.toBeUndefined();
 });
+
+test("the same email adding its name twice counts once", async () => {
+  for (const email of ["pat@example.test", "PAT@example.test"]) {
+    const result = await supportAction(
+      initiative.id,
+      initialFormState,
+      form({ name: "Pat Lee", email, postalCode: "V8X 2P6", consent: "on" }),
+    );
+    expect(result.status).toBe("success");
+  }
+
+  expect((await repo.getInitiative(initiative.id))!.supporters).toBe(1);
+});

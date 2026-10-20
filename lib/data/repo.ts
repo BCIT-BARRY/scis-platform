@@ -162,6 +162,9 @@ export interface Repo {
     patch: Partial<Pick<User, "role" | "suspended">>,
   ): Promise<void>;
   toggleSaved(userId: string, initiativeId: string): Promise<void>;
+  userContacts(
+    ids: string[],
+  ): Promise<Pick<User, "id" | "email" | "emailUpdates">[]>;
   allUsers(): Promise<User[]>;
   usersByRole(role: Role): Promise<User[]>;
 
@@ -174,16 +177,15 @@ export interface Repo {
     id: string,
     patch: Partial<Omit<Initiative, "id" | "createdAt">>,
   ): Promise<void>;
-  incrementInitiative(
-    id: string,
-    field: "supporters" | "raisedCents",
-    by: number,
-  ): Promise<void>;
   pendingProposals(): Promise<Initiative[]>;
   advancementRequests(): Promise<Initiative[]>;
   allInitiatives(): Promise<Initiative[]>;
 
-  addSupport(support: Omit<Support, "id" | "createdAt">): Promise<Support>;
+  // One support per initiative and email address. Returns false for a repeat, which changes nothing.
+  addSupport(
+    support: Omit<Support, "id" | "createdAt">,
+    countsAsSupporter: boolean,
+  ): Promise<boolean>;
   supportsFor(initiativeId: string): Promise<Support[]>;
   supportsBy(userId: string): Promise<Support[]>;
   // Also adds the amount to the initiative's raisedCents in the same write.
@@ -219,6 +221,7 @@ export interface Repo {
   saveContactMessage(
     message: Omit<ContactMessage, "id" | "createdAt">,
   ): Promise<ContactMessage>;
+  countMessagesSince(email: string, since: Date): Promise<number>;
 }
 
 export function matchesQuery(q: string | undefined, ...fields: string[]) {

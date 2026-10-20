@@ -53,6 +53,35 @@ pnpm db:seed
 - The app reads and writes only through `DATABASE_URL`. The public Supabase API has no table access.
 - Keep "Confirm email" on in Supabase Auth. Emails in `ADMIN_EMAILS` become Site Admins once their email is confirmed.
 
+### Email
+
+Production requires `RESEND_API_KEY`, `EMAIL_DOMAIN` (a domain verified in Resend) and `SCIS_CONTACT_EMAIL`. Addresses come from `lib/email/addresses.ts`.
+
+| Address                 | Sends                                                   |
+| ----------------------- | ------------------------------------------------------- |
+| `no-reply@EMAIL_DOMAIN` | Account confirmations, initiative notices, contact form |
+| `receipts@EMAIL_DOMAIN` | Contribution receipts                                   |
+| `support@EMAIL_DOMAIN`  | Reply to address on every message                       |
+
+- Contact form notices to `SCIS_CONTACT_EMAIL` reply to the visitor instead.
+- Every message is sent as HTML and plain text and tagged with its category.
+- Receipts carry an idempotency key, so webhook retries never send twice.
+- A production deploy missing any of the three variables fails the request instead of skipping the email.
+- In development without `RESEND_API_KEY`, the app writes emails to the server log.
+- The contact form sends one acknowledgement per address every 24 hours. Staff still get every message.
+- Supporter update emails are sent in batches of 100 with a `List-Unsubscribe` header pointing at `support@EMAIL_DOMAIN`.
+- Support turns updates off for anyone who replies with the word unsubscribe.
+
+#### Supabase Auth emails
+
+- Sign up, password reset and other Supabase Auth emails use the templates in `supabase/templates`.
+- `supabase/config.toml` applies them to local Supabase only. Its mail viewer catches them.
+- The hosted project does not read the repo. Paste each file in the dashboard under Authentication, Email Templates, and copy its subject from `config.toml`.
+- Or call the Management API `PATCH /v1/projects/{ref}/config/auth` with the `mailer_subjects_*` and `mailer_templates_*_content` fields, using your own access token.
+- No token or secret lives in the repo.
+- The hosted project sends them over Resend SMTP from `no-reply@EMAIL_DOMAIN`.
+- Local config limits auth emails to one per 60 seconds and requires 8 character passwords, matching the app.
+
 ## Branches
 
 - `dev`: default branch, PR target, `Validate` quality gate.

@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, ilike, inArray, ne, or, sql } from "drizzle-orm";
 import { db as connect } from "@/lib/db/client";
 import * as t from "@/lib/db/schema";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/domain/stages";
@@ -135,6 +135,17 @@ export function postgresRepo(): Repo {
         await db.insert(t.savedInitiatives).values({ userId, initiativeId });
       }
     },
+    async userContacts(ids) {
+      if (ids.length === 0) return [];
+      return db
+        .select({
+          id: t.profiles.id,
+          email: t.profiles.email,
+          emailUpdates: t.profiles.emailUpdates,
+        })
+        .from(t.profiles)
+        .where(inArray(t.profiles.id, ids));
+    },
     async allUsers() {
       const rows = await db
         .select()
@@ -212,16 +223,6 @@ export function postgresRepo(): Repo {
         .set(values)
         .where(eq(t.initiatives.id, id));
     },
-    async incrementInitiative(id, field, by) {
-      const column =
-        field === "supporters"
-          ? t.initiatives.supporters
-          : t.initiatives.raisedCents;
-      await db
-        .update(t.initiatives)
-        .set({ [field]: sql`${column} + ${by}` })
-        .where(eq(t.initiatives.id, id));
-    },
     async pendingProposals() {
       const rows = await db
         .select()
@@ -251,9 +252,22 @@ export function postgresRepo(): Repo {
       return rows.map(toInitiative);
     },
 
-    async addSupport(support) {
-      const [row] = await db.insert(t.supports).values(support).returning();
-      return row;
+    async addSupport(support, countsAsSupporter) {
+      return db.transaction(async (tx) => {
+        const inserted = await tx
+          .insert(t.supports)
+          .values(support)
+          .onConflictDoNothing()
+          .returning({ id: t.supports.id });
+        if (inserted.length === 0) return false;
+        if (countsAsSupporter) {
+          await tx
+            .update(t.initiatives)
+            .set({ supporters: sql`${t.initiatives.supporters} + 1` })
+            .where(eq(t.initiatives.id, support.initiativeId));
+        }
+        return true;
+      });
     },
     async supportsFor(initiativeId) {
       return db
@@ -437,6 +451,18 @@ export function postgresRepo(): Repo {
     async saveContactMessage(message) {
       const [row] = await db.insert(t.messages).values(message).returning();
       return row;
+    },
+    async countMessagesSince(email, since) {
+      const [row] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(t.messages)
+        .where(
+          and(
+            sql`lower(${t.messages.email}) = lower(${email})`,
+            gt(t.messages.createdAt, since),
+          ),
+        );
+      return row.count;
     },
   };
 }

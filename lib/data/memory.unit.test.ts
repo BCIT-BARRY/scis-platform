@@ -95,3 +95,88 @@ test("recent updates list newest first and skip initiatives that are not publish
   ]);
   expect(await repo.recentUpdates(1)).toHaveLength(1);
 });
+
+test("an email supports an initiative once, ignoring case, and counts once", async () => {
+  const repo = memoryRepo(sampleDb());
+  const [target] = await repo.listInitiatives();
+  const before = target.supporters;
+  const support = {
+    initiativeId: target.id,
+    userId: null,
+    name: "Pat",
+    email: "Pat@Example.test",
+    postalCode: "V8X 2P6",
+  };
+
+  expect(await repo.addSupport(support, true)).toBe(true);
+  expect(
+    await repo.addSupport({ ...support, email: "pat@example.test" }, true),
+  ).toBe(false);
+
+  expect((await repo.getInitiative(target.id))!.supporters).toBe(before + 1);
+  expect(
+    (await repo.supportsFor(target.id)).filter(
+      (s) => s.email.toLowerCase() === "pat@example.test",
+    ),
+  ).toHaveLength(1);
+});
+
+test("a support at a stage that does not count leaves the total alone", async () => {
+  const repo = memoryRepo(sampleDb());
+  const [target] = await repo.listInitiatives();
+
+  await repo.addSupport(
+    {
+      initiativeId: target.id,
+      userId: null,
+      name: "Pat",
+      email: "pat@example.test",
+      postalCode: "",
+    },
+    false,
+  );
+
+  expect((await repo.getInitiative(target.id))!.supporters).toBe(
+    target.supporters,
+  );
+});
+
+test("messages are counted per address inside the window", async () => {
+  const repo = memoryRepo(sampleDb());
+  const hourAgo = new Date(Date.now() - 3600 * 1000);
+
+  await repo.saveContactMessage({
+    name: "Pat",
+    email: "Pat@Example.test",
+    message: "Hello",
+  });
+
+  expect(await repo.countMessagesSince("pat@example.test", hourAgo)).toBe(1);
+  expect(await repo.countMessagesSince("lee@example.test", hourAgo)).toBe(0);
+  expect(
+    await repo.countMessagesSince(
+      "pat@example.test",
+      new Date(Date.now() + 1000),
+    ),
+  ).toBe(0);
+});
+
+test("user contacts returns only the requested accounts", async () => {
+  const repo = memoryRepo(sampleDb());
+  const a = await repo.createUser({
+    name: "A",
+    email: "a@example.test",
+    role: "supporter",
+    postalCode: "",
+  });
+  await repo.createUser({
+    name: "B",
+    email: "b@example.test",
+    role: "supporter",
+    postalCode: "",
+  });
+
+  expect(await repo.userContacts([a.id])).toEqual([
+    { id: a.id, email: "a@example.test", emailUpdates: true },
+  ]);
+});

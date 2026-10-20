@@ -98,6 +98,11 @@ export function memoryRepo(db: MemoryDb): Repo {
         ? target.savedInitiativeIds.filter((i) => i !== initiativeId)
         : [...target.savedInitiativeIds, initiativeId];
     },
+    async userContacts(ids) {
+      return db.users
+        .filter((u) => ids.includes(u.id))
+        .map(({ id, email, emailUpdates }) => ({ id, email, emailUpdates }));
+    },
     async allUsers() {
       return db.users.toSorted(byRecent);
     },
@@ -143,10 +148,6 @@ export function memoryRepo(db: MemoryDb): Repo {
       const target = initiative(initiativeId);
       if (target) Object.assign(target, patch);
     },
-    async incrementInitiative(initiativeId, field, by) {
-      const target = initiative(initiativeId);
-      if (target) target[field] += by;
-    },
     async pendingProposals() {
       return db.initiatives
         .filter((i) => i.status === "pending")
@@ -163,10 +164,18 @@ export function memoryRepo(db: MemoryDb): Repo {
         .toSorted(byRecent);
     },
 
-    async addSupport(support) {
-      const created = { id: id(), createdAt: new Date(), ...support };
-      db.supports.push(created);
-      return created;
+    async addSupport(support, countsAsSupporter) {
+      const email = support.email.toLowerCase();
+      const repeat = db.supports.some(
+        (s) =>
+          s.initiativeId === support.initiativeId &&
+          s.email.toLowerCase() === email,
+      );
+      if (repeat) return false;
+      db.supports.push({ id: id(), createdAt: new Date(), ...support });
+      const target = initiative(support.initiativeId);
+      if (target && countsAsSupporter) target.supporters += 1;
+      return true;
     },
     async supportsFor(initiativeId) {
       return db.supports.filter((s) => s.initiativeId === initiativeId);
@@ -303,6 +312,12 @@ export function memoryRepo(db: MemoryDb): Repo {
       const created = { id: id(), createdAt: new Date(), ...message };
       db.messages.push(created);
       return created;
+    },
+    async countMessagesSince(email, since) {
+      return db.messages.filter(
+        (m) =>
+          m.email.toLowerCase() === email.toLowerCase() && m.createdAt > since,
+      ).length;
     },
   };
 }
