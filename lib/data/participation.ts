@@ -31,20 +31,26 @@ export async function notify(
 
 async function emailOwner(
   initiative: Initiative,
-  subject: string,
-  body: string,
-  replyTo?: string,
+  notice: {
+    subject: string;
+    eyebrow: string;
+    heading: string;
+    body: string;
+    replyTo?: string;
+  },
 ) {
   if (!initiative.ownerId) return;
   const owner = await repo.getUser(initiative.ownerId);
   if (owner?.emailUpdates) {
     await sendEmail({
       to: owner.email,
-      subject,
-      text: body,
+      subject: notice.subject,
+      eyebrow: notice.eyebrow,
+      heading: notice.heading,
+      text: notice.body,
       category: "notice",
       action: { label: "Manage initiative", href: manageHref(initiative) },
-      replyTo,
+      replyTo: notice.replyTo,
     });
   }
 }
@@ -63,11 +69,18 @@ export async function addSupport(
   if (!isNew) return;
   const text = `${firstName(input.name)} added their name to ${initiative.name}.`;
   await notify(initiative.ownerId, text, manageHref(initiative));
-  await emailOwner(initiative, `New supporter for ${initiative.name}`, text);
+  await emailOwner(initiative, {
+    subject: `New supporter for ${initiative.name}`,
+    eyebrow: "New supporter",
+    heading: text,
+    body: "Your community is growing. Open your manage page to see everyone who has backed it.",
+  });
   await sendEmail({
     to: input.email,
     subject: `You are backing ${initiative.name}`,
-    text: `Thanks. Your name is added to ${initiative.name}.`,
+    eyebrow: "Thank you",
+    heading: `You are backing ${initiative.name}.`,
+    text: `Thanks for adding your name. Every name shows neighbours that ${initiative.name} is wanted.\n\nFollow along to see what happens next.`,
     category: "account",
     action: { label: "Follow its progress", href: publicHref(initiative) },
   });
@@ -87,11 +100,12 @@ export async function recordContribution(
   await sendReceipt(initiative, contribution);
   try {
     await notify(initiative.ownerId, text, manageHref(initiative));
-    await emailOwner(
-      initiative,
-      `New contribution to ${initiative.name}`,
-      text,
-    );
+    await emailOwner(initiative, {
+      subject: `New contribution to ${initiative.name}`,
+      eyebrow: "New contribution",
+      heading: text,
+      body: "Every gift keeps it moving. Your manage page shows the full list.",
+    });
   } catch (error) {
     console.error(
       `[contribution] owner notice failed: ${error instanceof Error ? error.name : "UnknownError"}`,
@@ -105,16 +119,29 @@ export async function sendReceipt(
   contribution: Contribution,
 ) {
   if (!contribution.email) return;
+  const amount = formatCents(contribution.amountCents);
+  const monthly = contribution.frequency === "monthly";
+  const renewal =
+    monthly && !contribution.stripeSessionId && !!contribution.stripeInvoiceId;
   await sendEmail({
     to: contribution.email,
-    subject: `Receipt: ${formatCents(contribution.amountCents)} to ${initiative.name}`,
-    text: [
-      `Thank you for contributing ${formatCents(contribution.amountCents)}${
-        contribution.frequency === "monthly" ? " per month" : ""
-      } to ${initiative.name}.`,
-      `Reference: ${receiptReference(contribution.id)}\nDate: ${formatDate(contribution.createdAt)}`,
-      "Sharing and Circular Innovations Society, 1308 Merritt Street, Victoria, BC V8X 2P6",
-    ].join("\n\n"),
+    subject: `Receipt for your ${monthly ? "monthly " : ""}${amount} gift to ${initiative.name}`,
+    eyebrow: "Receipt",
+    heading: renewal
+      ? "Your monthly gift just renewed."
+      : `Thank you for backing ${initiative.name}.`,
+    text: renewal
+      ? `Your monthly gift of ${amount} to ${initiative.name} went through. Thank you for sticking with us.`
+      : monthly
+        ? `You are now giving ${amount} every month to ${initiative.name}. We will email a receipt each time it renews.`
+        : `Your gift of ${amount} helps ${initiative.name} grow. Keep this email as your receipt.`,
+    details: [
+      { label: "Amount", value: amount, large: true },
+      { label: "Gift", value: monthly ? "Monthly" : "One time" },
+      { label: "Initiative", value: initiative.name },
+      { label: "Date", value: formatDate(contribution.createdAt) },
+      { label: "Reference", value: receiptReference(contribution.id) },
+    ],
     category: "receipt",
     idempotencyKey: `receipt-${contribution.stripeSessionId ?? contribution.stripeInvoiceId ?? contribution.id}`,
   });
@@ -145,12 +172,13 @@ export async function addOffer(
   });
   const text = `New ${OFFER_COPY[input.kind].fallbackNote.toLowerCase()} for ${initiative.name}.`;
   await notify(initiative.ownerId, text, manageHref(initiative));
-  await emailOwner(
-    initiative,
-    text,
-    `${input.name} (${input.email}): ${note}`,
-    input.email,
-  );
+  await emailOwner(initiative, {
+    subject: text,
+    eyebrow: "New offer of help",
+    heading: text,
+    body: `${input.name} (${input.email}): ${note}\n\nReply to this email to answer them directly.`,
+    replyTo: input.email,
+  });
 }
 
 export const offersFor = (initiativeId: string) => repo.offersFor(initiativeId);
@@ -163,14 +191,21 @@ export async function decideOffer(
   await repo.setOfferStatus(offer.id, status);
   const initiative = await repo.getInitiative(offer.initiativeId);
   if (!initiative) return;
+  const accepted = status === "approved";
   await sendEmail({
     to: offer.email,
-    subject: `${initiative.name}: your offer was ${status}`,
-    text:
-      status === "approved"
-        ? `The organizers accepted your offer (${offer.note}). They will be in touch.`
-        : `The organizers could not take up your offer (${offer.note}) right now. Thank you for stepping forward.`,
+    subject: accepted
+      ? `Good news from ${initiative.name}`
+      : `An update on your offer to ${initiative.name}`,
+    eyebrow: "Your offer",
+    heading: accepted
+      ? "The organizers accepted your offer."
+      : "Thank you for stepping forward.",
+    text: accepted
+      ? `${initiative.name} is glad to have you. They will be in touch soon.\n\nYour offer: ${offer.note}`
+      : `The organizers could not take up your offer to ${initiative.name} right now. Please watch for other ways to help.\n\nYour offer: ${offer.note}`,
     category: "notice",
+    action: { label: "See the initiative", href: publicHref(initiative) },
   });
 }
 
@@ -204,6 +239,8 @@ export async function postUpdate(initiative: Initiative, body: string) {
     [...emails].map((to) => ({
       to,
       subject: `Update from ${initiative.name}`,
+      eyebrow: "Update",
+      heading: `${initiative.name} has news.`,
       text: body,
       category: "notice" as const,
       action: { label: "Read more", href: publicHref(initiative) },
@@ -245,6 +282,7 @@ export async function saveContactMessage(input: {
       to: inbox,
       replyTo: input.email,
       subject: `Website message from ${input.name}`,
+      heading: "A new message from the website.",
       text: `${input.name} (${input.email}) wrote:\n\n${input.message}`,
       category: "contact",
     });
@@ -255,7 +293,9 @@ export async function saveContactMessage(input: {
     await sendEmail({
       to: input.email,
       subject: "We received your message",
-      text: "Thanks for writing. We received your message and will reply by email.",
+      eyebrow: "Message received",
+      heading: "We got your message.",
+      text: "Thanks for writing. Our team will read it and reply by email as soon as we can.",
       category: "account",
     });
   }

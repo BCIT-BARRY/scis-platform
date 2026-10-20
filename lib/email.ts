@@ -5,11 +5,13 @@ import {
   senderFor,
   type EmailCategory,
 } from "@/lib/email/addresses";
-import { renderEmail } from "@/lib/email/layout";
+import {
+  ORGANIZATION,
+  renderEmail,
+  type EmailDetail,
+} from "@/lib/email/layout";
 
 export type { EmailCategory };
-
-const ORGANIZATION = "Sharing and Circular Innovations Society";
 
 const REASON: Record<EmailCategory, string> = {
   account:
@@ -21,6 +23,15 @@ const REASON: Record<EmailCategory, string> = {
   contact:
     "You are receiving this email because someone sent a message through the Sharing & Circular contact form.",
 };
+
+const EYEBROW: Record<EmailCategory, string> = {
+  account: "Your account",
+  notice: "Community update",
+  receipt: "Receipt",
+  contact: "Contact form",
+};
+
+const SIGNOFF = ["With thanks,", "The Sharing & Circular team"];
 
 const UNSUBSCRIBE_LINE =
   "To stop these updates, reply to this email with the word unsubscribe.";
@@ -43,6 +54,10 @@ export type EmailMessage = {
   subject: string;
   text: string;
   category: EmailCategory;
+  heading?: string;
+  eyebrow?: string;
+  details?: EmailDetail[];
+  tone?: "warm" | "calm";
   action?: { label: string; href: string };
   replyTo?: string;
   idempotencyKey?: string;
@@ -51,8 +66,9 @@ export type EmailMessage = {
 
 function render(message: EmailMessage) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const { category, text: body } = message;
+  const { category, text: body, details } = message;
   const subject = message.subject.replace(/\s+/g, " ").trim();
+  const tone = message.tone ?? (category === "contact" ? "calm" : "warm");
   const action = message.action && {
     label: message.action.label,
     href: message.action.href.startsWith("/")
@@ -65,18 +81,30 @@ function render(message: EmailMessage) {
     REPLY_LINE[category],
     ...(message.unsubscribe ? [UNSUBSCRIBE_LINE] : []),
   ];
+  const signoff = tone === "warm" ? SIGNOFF : undefined;
+  const paragraphs = body.split(/\n{2,}/);
+  const heading = message.heading ?? paragraphs.shift() ?? subject;
   const text = [
+    message.heading,
     body,
+    details?.map(({ label, value }) => `${label}: ${value}`).join("\n"),
     action && `${action.label}: ${action.href}`,
+    signoff?.join("\n"),
     footer.join("\n"),
   ]
     .filter(Boolean)
     .join("\n\n");
   const html = renderEmail({
     siteUrl,
-    preheader: body.split(/\n/)[0].slice(0, 110),
-    paragraphs: body.split(/\n{2,}/),
+    title: subject,
+    preheader: (paragraphs[0] ?? heading).split(/\n/)[0].slice(0, 110),
+    eyebrow: message.eyebrow ?? EYEBROW[category],
+    heading,
+    paragraphs,
+    details,
     action,
+    signoff,
+    hero: tone,
     footer,
   });
   return { subject, text, html };

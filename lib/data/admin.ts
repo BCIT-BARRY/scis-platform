@@ -52,7 +52,10 @@ async function notifyAdmins(text: string, href: string) {
     await sendEmail({
       to: admin.email,
       subject: text,
-      text,
+      eyebrow: "Admin alert",
+      heading: text,
+      text: "Open the dashboard to review it and decide.",
+      tone: "calm",
       category: "notice",
       action: { label: "Open the admin dashboard", href },
     });
@@ -83,8 +86,11 @@ export async function createProposal(
   await sendEmail({
     to: owner.email,
     subject: `We received your proposal: ${initiative.name}`,
-    text: "SCIS reviews every proposal and replies by email within about a week.",
+    eyebrow: "Proposal received",
+    heading: "We got your proposal.",
+    text: `Thank you for proposing ${initiative.name}. SCIS reviews every proposal and replies by email within about a week.`,
     category: "account",
+    action: { label: "Open the organizer portal", href: "/organizer" },
   });
   return initiative;
 }
@@ -108,11 +114,23 @@ export async function decideProposal(
       ? `${initiative.name} is live at Early interest. Share it to start gathering names.`
       : `SCIS reviewed ${initiative.name} and is not publishing it yet. Reply to this email for next steps.`;
   await notify(initiative.ownerId, text, "/organizer");
+  const approved = decision === "approve";
   await sendEmail({
     to: initiative.proposer.email,
-    subject: `${initiative.name}: SCIS decision`,
-    text,
+    subject: approved
+      ? `${initiative.name} is live`
+      : `An update on ${initiative.name}`,
+    eyebrow: "Proposal decision",
+    heading: approved
+      ? "Your initiative is live."
+      : "A decision on your proposal.",
+    text: approved
+      ? `${initiative.name} is now live at Early interest. Share it with neighbours to start gathering names.`
+      : `SCIS reviewed ${initiative.name} and is not publishing it yet. Reply to this email and we will talk through next steps.`,
     category: "notice",
+    ...(approved
+      ? { action: { label: "Open the organizer portal", href: "/organizer" } }
+      : {}),
   });
 }
 
@@ -149,9 +167,20 @@ export async function decideAdvancement(
   await notify(initiative.ownerId, text, "/organizer");
   await sendEmail({
     to: initiative.proposer.email,
-    subject: `${initiative.name}: stage review`,
-    text,
+    subject: approved
+      ? `${initiative.name} moved up a stage`
+      : `An update on ${initiative.name}`,
+    eyebrow: "Stage review",
+    heading: approved
+      ? `${initiative.name} advanced to ${STAGE_LABEL[next]}.`
+      : "A few questions before the next stage.",
+    text: approved
+      ? "Congratulations, and thank you for the work behind it."
+      : `SCIS reviewed ${initiative.name} and has follow up questions before advancement. Reply to this email and we will share them.`,
     category: "notice",
+    ...(approved
+      ? { action: { label: "Open the organizer portal", href: "/organizer" } }
+      : {}),
   });
 }
 
