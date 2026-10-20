@@ -180,7 +180,11 @@ export function memoryRepo(db: MemoryDb): Repo {
           contribution[key] &&
           db.contributions.some((c) => c[key] === contribution[key]),
       );
-      if (recorded) throw new Error("Stripe payment is already recorded");
+      if (recorded) {
+        throw Object.assign(new Error("Stripe payment is already recorded"), {
+          code: "23505",
+        });
+      }
       const created = { id: id(), createdAt: new Date(), ...contribution };
       db.contributions.push(created);
       const target = initiative(created.initiativeId);
@@ -232,6 +236,17 @@ export function memoryRepo(db: MemoryDb): Repo {
       return db.updates
         .filter((u) => u.initiativeId === initiativeId)
         .toSorted(byRecent);
+    },
+    async recentUpdates(limit) {
+      return db.updates
+        .flatMap((u) => {
+          const owner = initiative(u.initiativeId);
+          return owner && isListed(owner)
+            ? [{ ...u, initiativeName: owner.name }]
+            : [];
+        })
+        .toSorted(byRecent)
+        .slice(0, limit);
     },
     async addNotification(notification) {
       db.notifications.push({

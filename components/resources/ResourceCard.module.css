@@ -1,0 +1,78 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+  padding: 20px 10px;
+  border-radius: var(--radius);
+  background: var(--card-bg);
+}
+
+.top,
+.bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 10px;
+}
+
+.top {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.bottom {
+  flex: 1;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.type {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 50px;
+  background: var(--card);
+}
+
+.topic {
+  color: var(--ink-soft);
+}
+
+.title {
+  font-size: var(--fs-h5);
+  letter-spacing: -0.04em;
+}
+
+.desc {
+  color: var(--ink-soft);
+}
+
+.action {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.guide {
+  --card-bg: var(--leaf);
+}
+
+.webinar {
+  --card-bg: var(--blue-soft);
+}
+
+.toolkit {
+  --card-bg: var(--amber-soft);
+}
+
+@media (max-width: 809.98px) {
+  .card {
+    padding-block: 20px;
+  }
+}

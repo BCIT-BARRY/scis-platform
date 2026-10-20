@@ -1,0 +1,8 @@
+.form {
+  max-width: 746px;
+  margin-inline: auto;
+}
+
+div.form > p {
+  text-align: start;
+}

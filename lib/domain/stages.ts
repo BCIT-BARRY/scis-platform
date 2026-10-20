@@ -24,8 +24,7 @@ export function nextStage(stage: Stage): Stage | null {
   return null;
 }
 
-export function progressPercent(have: number, goal: number | null) {
-  if (!goal) return 100;
+export function progressPercent(have: number, goal: number) {
   return Math.min(100, Math.round((have / goal) * 100));
 }
 

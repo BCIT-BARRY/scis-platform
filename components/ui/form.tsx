@@ -33,8 +33,17 @@ export function ActionForm({
   const [state, formAction] = useActionState(action, initialFormState);
   const formRef = useRef<HTMLFormElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (state.status === "success") {
+      const heading =
+        successRef.current?.querySelector<HTMLElement>("h1, h2, h3");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus();
+      }
+    }
     if (state.status !== "error") return;
     const firstInvalid = formRef.current?.querySelector<HTMLElement>(
       "[aria-invalid='true']",
@@ -44,7 +53,7 @@ export function ActionForm({
 
   if (state.status === "success" && success) {
     return (
-      <div role="status" className="stack">
+      <div ref={successRef} role="status" className="stack">
         {success(state.message ?? "")}
       </div>
     );

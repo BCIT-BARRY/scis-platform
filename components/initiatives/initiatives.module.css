@@ -1,0 +1,258 @@
+.tile {
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  flex: none;
+  border: 1px solid var(--tile-shadow);
+  box-shadow: 3px 3px 0 0 var(--tile-shadow);
+}
+
+.tile_tool {
+  --tile-shadow: var(--leaf-shadow);
+  --tile-bg: var(--leaf);
+  background: var(--tile-bg);
+  color: var(--ink);
+}
+
+.tile_repair {
+  --tile-shadow: var(--amber);
+  --tile-bg: var(--amber-soft);
+  background: var(--tile-bg);
+  color: var(--amber-deep);
+}
+
+.tile_maker {
+  --tile-shadow: var(--violet);
+  --tile-bg: var(--violet-soft);
+  background: var(--tile-bg);
+  color: var(--violet-deep);
+}
+
+.tile_things {
+  --tile-shadow: var(--blue);
+  --tile-bg: var(--blue-soft);
+  background: var(--tile-bg);
+  color: var(--blue-deep);
+}
+
+.tileInset {
+  display: inline-flex;
+  padding: 1px 0 0 1px;
+  border: 0;
+  background: var(--tile-shadow);
+  box-shadow: none;
+}
+
+.tileInset > span {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border-radius: 9px;
+  background: var(--tile-bg);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: 30px;
+  background: var(--card);
+  border-radius: var(--radius);
+}
+
+.card_blue {
+  background: var(--blue-soft);
+}
+
+.card_leaf {
+  background: var(--leaf);
+}
+
+.card_violet {
+  background: var(--violet-soft);
+}
+
+.card_amber {
+  background: var(--amber-soft);
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+
+.cardTitle {
+  font-size: 26px;
+  margin-top: 10px;
+}
+
+.cardTitle a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cardTitle a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.cardTitle a:focus-visible {
+  outline: none;
+}
+
+.card:has(.cardTitle a:focus-visible) {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.cardDesc {
+  font-size: 15px;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cardFoot {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+.map {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.map svg {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.pin {
+  cursor: pointer;
+}
+
+.pin circle {
+  transition: r 0.15s;
+}
+
+.pin:hover circle,
+.pin:focus-visible circle {
+  r: 14;
+}
+
+.pin:focus-visible {
+  outline: none;
+}
+
+.pin:focus-visible circle {
+  stroke: var(--focus);
+}
+
+.pin[data-dim="true"] {
+  pointer-events: none;
+}
+
+.pin[data-dim="true"] .pinLabel {
+  display: none;
+}
+
+.pinLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ink-soft);
+  paint-order: stroke;
+  stroke: var(--map-water);
+  stroke-width: 3px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.pin:hover .pinLabel,
+.pin:focus-visible .pinLabel {
+  opacity: 1;
+}
+
+.track {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.track li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding-top: 26px;
+}
+
+.track li::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.track li[data-state="done"]::before,
+.track li[data-state="current"]::before {
+  background: var(--leaf-mid);
+}
+
+.trackDot {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 3px solid var(--line);
+}
+
+.track li[data-state="done"] .trackDot {
+  background: var(--leaf-mid);
+  border-color: var(--leaf-mid);
+}
+
+.track li[data-state="current"] .trackDot {
+  border-color: var(--pine);
+  box-shadow: 0 0 0 4px var(--leaf);
+}
+
+.trackLabel {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.track li[data-state="todo"] .trackLabel {
+  color: var(--ink-faint);
+}
+
+.trackDetail {
+  font-size: 13.5px;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 560px) {
+  .track {
+    grid-template-columns: 1fr 1fr;
+    row-gap: var(--space-4);
+  }
+}

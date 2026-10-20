@@ -1,6 +1,8 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { memoryRepo } from "./memory";
 import { sampleDb } from "./seed";
+
+afterEach(() => vi.useRealTimers());
 
 const payment = (initiativeId: string) => ({
   initiativeId,
@@ -40,4 +42,56 @@ test("an email registers only one account", async () => {
   await expect(
     repo.createUser({ ...input, email: "pat@example.test" }),
   ).rejects.toThrow("Email is already registered");
+});
+
+test("browse filters match by name, place and type, and hide unlisted initiatives", async () => {
+  const repo = memoryRepo(sampleDb());
+  const all = await repo.listInitiatives();
+  const target = all[0];
+
+  expect(
+    (await repo.listInitiatives({ q: target.city.toUpperCase() })).map(
+      (i) => i.id,
+    ),
+  ).toContain(target.id);
+  expect(
+    (await repo.listInitiatives({ type: target.type })).every(
+      (i) => i.type === target.type,
+    ),
+  ).toBe(true);
+  expect(
+    (await repo.listInitiatives({ stage: target.stage })).every(
+      (i) => i.stage === target.stage,
+    ),
+  ).toBe(true);
+  expect(await repo.listInitiatives({ q: "no such place" })).toEqual([]);
+
+  await repo.updateInitiative(target.id, { status: "pending" });
+  expect((await repo.listInitiatives()).map((i) => i.id)).not.toContain(
+    target.id,
+  );
+});
+
+test("recent updates list newest first and skip initiatives that are not published", async () => {
+  const repo = memoryRepo(sampleDb());
+  const [first, second] = await repo.listInitiatives();
+  const hidden = (await repo.allInitiatives()).find(
+    (i) => i.id !== first.id && i.id !== second.id,
+  )!;
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2031-01-01"));
+  await repo.addUpdate(first.id, "older");
+  vi.setSystemTime(new Date("2031-01-02"));
+  await repo.addUpdate(second.id, "newer");
+  await repo.updateInitiative(hidden.id, { status: "archived" });
+  await repo.addUpdate(hidden.id, "hidden");
+
+  const recent = await repo.recentUpdates(10);
+
+  expect(recent.map((u) => u.body)).not.toContain("hidden");
+  expect(recent.slice(0, 2).map((u) => u.initiativeName)).toEqual([
+    second.name,
+    first.name,
+  ]);
+  expect(await repo.recentUpdates(1)).toHaveLength(1);
 });

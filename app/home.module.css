@@ -1,0 +1,256 @@
+.hero {
+  position: relative;
+  min-height: min(760px, 88dvh);
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+}
+
+.heroImage {
+  object-fit: cover;
+  object-position: center 60%;
+  z-index: -2;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      var(--paper) 0%,
+      color-mix(in srgb, var(--paper) 92%, transparent) 45%,
+      transparent 82%
+    ),
+    linear-gradient(180deg, transparent 55%, var(--paper) 100%);
+}
+
+.heroInner {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: clamp(56px, 10vw, 120px) var(--space-8);
+}
+
+.heroTitle {
+  max-width: 15ch;
+  font-size: clamp(40px, 5.2vw, 68px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.heroLede {
+  max-width: 44ch;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.subhead {
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.tinted {
+  background: color-mix(in srgb, var(--line) 55%, var(--paper));
+  padding-block: var(--space-8);
+}
+
+.paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.path {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 400px;
+  padding: var(--space-5);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--card) 70%, var(--paper));
+  overflow: hidden;
+}
+
+.pathTitle {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.pathBody {
+  color: var(--ink-soft);
+  font-size: 15px;
+  max-width: 34ch;
+}
+
+.pathLink {
+  margin-top: auto;
+  display: block;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+}
+
+.pathLink:hover {
+  background: var(--leaf);
+}
+
+.pathPhoto {
+  color: var(--card);
+}
+
+.pathPhoto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgb(19 33 26 / 0.72) 0%,
+    rgb(19 33 26 / 0.25) 55%,
+    rgb(19 33 26 / 0.55) 100%
+  );
+}
+
+.pathPhoto .pathBody {
+  color: var(--card);
+}
+
+.pathImage {
+  object-fit: cover;
+  z-index: -2;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.quote {
+  padding-block: clamp(72px, 12vw, 160px);
+}
+
+.quoteInner {
+  display: grid;
+  justify-items: end;
+}
+
+.quoteInner blockquote,
+.quoteBy {
+  width: min(100%, 520px);
+}
+
+.quoteInner blockquote p {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.4vw, 54px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.quoteInner blockquote p::before {
+  content: "“";
+  display: block;
+  font-size: 0.8em;
+  line-height: 1;
+  color: var(--pine);
+}
+
+.quoteBy {
+  margin-top: var(--space-5);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.ctas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 300px;
+  padding: var(--space-6);
+  border-radius: var(--radius-sm);
+}
+
+.cta p {
+  color: var(--ink-soft);
+  max-width: 40ch;
+}
+
+.cta :global(.btn) {
+  margin-top: auto;
+  align-self: stretch;
+  justify-content: flex-start;
+}
+
+.ctaCool {
+  background: linear-gradient(135deg, var(--blue-soft), var(--leaf));
+}
+
+.ctaWarm {
+  background: linear-gradient(135deg, var(--amber-soft), var(--clay-soft));
+}
+
+@media (max-width: 860px) {
+  .hero {
+    min-height: 0;
+  }
+
+  .hero::after {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--paper) 92%, transparent) 0%,
+      color-mix(in srgb, var(--paper) 80%, transparent) 60%,
+      var(--paper) 100%
+    );
+  }
+
+  .split,
+  .paths,
+  .ctas {
+    grid-template-columns: 1fr;
+  }
+
+  .split {
+    gap: var(--space-5);
+  }
+
+  .path {
+    min-height: 300px;
+  }
+
+  .quoteInner {
+    justify-items: start;
+  }
+}

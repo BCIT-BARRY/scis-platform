@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { beforeEach, expect, test, vi } from "vitest";
-import { recordCheckoutSession } from "./contributions";
+import { recordCheckoutSession, recordRenewalInvoice } from "./contributions";
 
 const mocks = vi.hoisted(() => ({
   getInitiative: vi.fn(),
@@ -66,4 +66,47 @@ test("a paid session for an unknown initiative throws so Stripe retries", async 
     "Unknown initiative",
   );
   expect(mocks.recordContribution).not.toHaveBeenCalled();
+});
+
+test("a lost webhook race returns the contribution the winner stored", async () => {
+  mocks.recordContribution.mockRejectedValue(
+    Object.assign(new Error("duplicate"), { code: "23505" }),
+  );
+  mocks.contributionByStripe
+    .mockResolvedValueOnce(undefined)
+    .mockResolvedValueOnce({ id: "winner" });
+
+  await expect(recordCheckoutSession(session())).resolves.toEqual({
+    id: "winner",
+  });
+  expect(mocks.contributionByStripe).toHaveBeenLastCalledWith(
+    "stripeSessionId",
+    "cs_test_1",
+  );
+});
+
+test("other write failures still throw", async () => {
+  mocks.recordContribution.mockRejectedValue(new Error("connection lost"));
+  await expect(recordCheckoutSession(session())).rejects.toThrow(
+    "connection lost",
+  );
+});
+
+test("a lost renewal race returns the stored invoice contribution", async () => {
+  mocks.recordContribution.mockRejectedValue({
+    cause: { code: "23505" },
+  });
+  mocks.contributionByStripe
+    .mockResolvedValueOnce(undefined)
+    .mockResolvedValueOnce({ id: "winner" });
+  const invoice = {
+    id: "in_1",
+    billing_reason: "subscription_cycle",
+    amount_paid: 1000,
+    parent: { subscription_details: { metadata: { initiativeId: "garden" } } },
+  } as unknown as Stripe.Invoice;
+
+  await expect(recordRenewalInvoice(invoice)).resolves.toEqual({
+    id: "winner",
+  });
 });

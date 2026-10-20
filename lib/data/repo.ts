@@ -88,6 +88,8 @@ export type Update = {
   createdAt: Date;
 };
 
+export type RecentUpdate = Update & { initiativeName: string };
+
 export type Resource = {
   id: string;
   title: string;
@@ -200,6 +202,7 @@ export interface Repo {
   setOfferStatus(id: string, status: Offer["status"]): Promise<void>;
   addUpdate(initiativeId: string, body: string): Promise<Update>;
   updatesFor(initiativeId: string): Promise<Update[]>;
+  recentUpdates(limit: number): Promise<RecentUpdate[]>;
   addNotification(
     notification: Omit<Notification, "id" | "createdAt">,
   ): Promise<void>;
@@ -222,6 +225,12 @@ export function matchesQuery(q: string | undefined, ...fields: string[]) {
   if (!q) return true;
   const needle = q.trim().toLowerCase();
   return fields.some((field) => field.toLowerCase().includes(needle));
+}
+
+export function isUniqueViolation(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const { code, cause } = error as { code?: unknown; cause?: unknown };
+  return code === "23505" || (cause !== undefined && isUniqueViolation(cause));
 }
 
 export const byRecent = <T extends { createdAt: Date }>(a: T, b: T) =>

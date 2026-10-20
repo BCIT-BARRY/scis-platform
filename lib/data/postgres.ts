@@ -2,10 +2,14 @@ import { and, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 import { db as connect } from "@/lib/db/client";
 import * as t from "@/lib/db/schema";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/domain/stages";
-import type { Initiative, Repo, User } from "./repo";
+import { INITIATIVE_TYPE_LABEL, INITIATIVE_TYPES } from "@/lib/domain/catalog";
+import { matchesQuery, type Initiative, type Repo, type User } from "./repo";
 
 type ProfileRow = typeof t.profiles.$inferSelect;
 type InitiativeRow = typeof t.initiatives.$inferSelect;
+
+export const likePattern = (q: string) =>
+  `%${q.trim().replace(/[\\%_]/g, "\\$&")}%`;
 
 export function postgresRepo(): Repo {
   const db = connect();
@@ -59,14 +63,21 @@ export function postgresRepo(): Repo {
     };
   };
 
-  const initiativeQuery = (q?: string) =>
-    q
+  const initiativeQuery = (q?: string) => {
+    const pattern = q && likePattern(q);
+    const typeLabels = INITIATIVE_TYPES.filter((type) =>
+      matchesQuery(q, INITIATIVE_TYPE_LABEL[type]),
+    );
+    return pattern
       ? or(
-          ilike(t.initiatives.name, `%${q.trim()}%`),
-          ilike(t.initiatives.city, `%${q.trim()}%`),
-          ilike(t.initiatives.type, `%${q.trim()}%`),
+          ilike(t.initiatives.name, pattern),
+          ilike(t.initiatives.city, pattern),
+          typeLabels.length
+            ? inArray(t.initiatives.type, typeLabels)
+            : undefined,
         )
       : undefined;
+  };
 
   const stripeColumn = {
     stripeSessionId: t.contributions.stripeSessionId,
@@ -335,6 +346,19 @@ export function postgresRepo(): Repo {
         .where(eq(t.updates.initiativeId, initiativeId))
         .orderBy(desc(t.updates.createdAt));
     },
+    async recentUpdates(limit) {
+      const rows = await db
+        .select({ update: t.updates, initiativeName: t.initiatives.name })
+        .from(t.updates)
+        .innerJoin(t.initiatives, eq(t.initiatives.id, t.updates.initiativeId))
+        .where(eq(t.initiatives.status, "published"))
+        .orderBy(desc(t.updates.createdAt))
+        .limit(limit);
+      return rows.map((r) => ({
+        ...r.update,
+        initiativeName: r.initiativeName,
+      }));
+    },
     async addNotification(notification) {
       await db.insert(t.notifications).values(notification);
     },
@@ -375,7 +399,7 @@ export function postgresRepo(): Repo {
         });
     },
     async listResources(filters = {}) {
-      const q = filters.q?.trim();
+      const pattern = filters.q?.trim() ? likePattern(filters.q) : undefined;
       const rows = await db
         .select()
         .from(t.resources)
@@ -383,12 +407,12 @@ export function postgresRepo(): Repo {
           and(
             filters.type ? eq(t.resources.type, filters.type) : undefined,
             filters.topic ? eq(t.resources.topic, filters.topic) : undefined,
-            q
+            pattern
               ? or(
-                  ilike(t.resources.title, `%${q}%`),
-                  ilike(t.resources.description, `%${q}%`),
-                  ilike(t.resources.topic, `%${q}%`),
-                  ilike(t.resources.type, `%${q}%`),
+                  ilike(t.resources.title, pattern),
+                  ilike(t.resources.description, pattern),
+                  ilike(t.resources.topic, pattern),
+                  ilike(t.resources.type, pattern),
                 )
               : undefined,
           ),

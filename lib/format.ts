@@ -17,3 +17,8 @@ const day = new Intl.DateTimeFormat("en-CA", {
 export const formatDollars = (cents: number) => cad.format(cents / 100);
 export const formatCents = (cents: number) => cadExact.format(cents / 100);
 export const formatDate = (date: Date) => day.format(date);
+
+export const maskEmail = (email: string) =>
+  email.replace(/^(.)[^@]*(@.+)$/, "$1***$2");
+
+export const firstName = (name: string) => name.split(" ")[0];
