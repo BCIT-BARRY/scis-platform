@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOutAction } from "@/app/actions/auth";
 import { getCurrentUser, homeFor } from "@/lib/auth";
+import { CtaLink } from "./CtaLink";
 import { MobileMenu } from "./MobileMenu";
 import { NavLink } from "./NavLink";
 import styles from "./SiteHeader.module.css";
@@ -33,9 +34,9 @@ export async function SiteHeader() {
       </button>
     </form>
   ) : (
-    <Link href="/login" className={styles.textLink}>
+    <CtaLink href="/login" className={styles.textLink} tag={false}>
       Log in
-    </Link>
+    </CtaLink>
   );
 
   const cta = user ? (
@@ -43,9 +44,9 @@ export async function SiteHeader() {
       {PORTAL_LABEL[user.role]}
     </NavLink>
   ) : (
-    <Link href="/signup" className="btn btn-nav">
+    <CtaLink href="/signup" className="btn btn-nav" tag={false}>
       Get started
-    </Link>
+    </CtaLink>
   );
 
   return (

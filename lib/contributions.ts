@@ -4,6 +4,26 @@ import {
   contributionByStripe,
   recordContribution,
 } from "@/lib/data/participation";
+import { isUniqueViolation, type Initiative } from "@/lib/data/repo";
+
+type StripeKey = "stripeSessionId" | "stripeInvoiceId";
+
+// The webhook and the confirmation page race; the loser returns the winner's row.
+async function recordOnce(
+  key: StripeKey,
+  initiative: Initiative,
+  input: Parameters<typeof recordContribution>[1],
+) {
+  try {
+    return await recordContribution(initiative, input);
+  } catch (error) {
+    const existing = isUniqueViolation(error)
+      ? await contributionByStripe(key, input[key] ?? "")
+      : undefined;
+    if (!existing) throw error;
+    return existing;
+  }
+}
 
 // Idempotent: Stripe retries webhooks and the confirmation page may arrive first.
 export async function recordCheckoutSession(session: Stripe.Checkout.Session) {
@@ -25,7 +45,7 @@ export async function recordCheckoutSession(session: Stripe.Checkout.Session) {
     typeof session.subscription === "string"
       ? session.subscription
       : (session.subscription?.id ?? null);
-  return recordContribution(initiative, {
+  return recordOnce("stripeSessionId", initiative, {
     userId: meta.userId || null,
     name: meta.name || session.customer_details?.name || "Supporter",
     email: session.customer_details?.email || meta.email || "",
@@ -53,7 +73,7 @@ export async function recordRenewalInvoice(invoice: Stripe.Invoice) {
     typeof details?.subscription === "string"
       ? details.subscription
       : (details?.subscription?.id ?? null);
-  return recordContribution(initiative, {
+  return recordOnce("stripeInvoiceId", initiative, {
     userId: meta.userId || null,
     name: meta.name || invoice.customer_name || "Supporter",
     email: meta.email || invoice.customer_email || "",

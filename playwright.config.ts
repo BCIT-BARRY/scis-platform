@@ -15,5 +15,6 @@ export default defineConfig({
     command: "pnpm start",
     url: "http://localhost:3000",
     reuseExistingServer: false,
+    env: { SEED_SAMPLE_DATA: "true" },
   },
 });

@@ -20,10 +20,11 @@ export function ProgressBar({
   stage,
   label,
 }: {
-  percent: number;
+  percent: number | null;
   stage: Stage;
   label: string;
 }) {
+  if (percent === null) return null;
   return (
     <div
       className="progress"

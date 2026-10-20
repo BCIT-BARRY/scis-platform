@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { repo, type Initiative, type InitiativeFilters } from "./index";
 
 export type { InitiativeFilters };
@@ -6,14 +7,10 @@ export { matchesQuery } from "./repo";
 export const listInitiatives = (filters: InitiativeFilters = {}) =>
   repo.listInitiatives(filters);
 
-export async function featuredInitiatives(limit: number) {
-  return (await repo.listInitiatives()).slice(0, limit);
-}
-
-export async function getPublicInitiative(id: string) {
+export const getPublicInitiative = cache(async (id: string) => {
   const initiative = await repo.getInitiative(id);
   return initiative?.status === "published" ? initiative : undefined;
-}
+});
 
 export const getInitiative = (id: string) => repo.getInitiative(id);
 
@@ -29,9 +26,7 @@ export const initiativesOwnedBy = (userId: string) =>
 export const updatesFor = (initiativeId: string) =>
   repo.updatesFor(initiativeId);
 
-export async function listedCount() {
-  return (await repo.listInitiatives()).length;
-}
+export const recentUpdates = (limit: number) => repo.recentUpdates(limit);
 
 export function slugBase(name: string) {
   const base = name

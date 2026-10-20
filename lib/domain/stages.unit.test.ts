@@ -26,10 +26,9 @@ describe("nextStage", () => {
 });
 
 describe("progressPercent", () => {
-  test("caps at 100 and treats no goal as complete", () => {
+  test("caps at 100", () => {
     expect(progressPercent(48, 50)).toBe(96);
     expect(progressPercent(80, 50)).toBe(100);
-    expect(progressPercent(0, null)).toBe(100);
   });
 });
 
