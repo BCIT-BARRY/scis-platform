@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
-import { version } from "./package.json";
+import { repository, version } from "./package.json";
 
 const heading = `## [${version}] - `;
 const releasedAt =
@@ -61,7 +61,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: {
     NEXT_PUBLIC_RELEASED_AT: releasedAt,
-    NEXT_PUBLIC_COMMIT_SHA: commitSha().slice(0, 7),
+    NEXT_PUBLIC_COMMIT_SHA: commitSha(),
+    NEXT_PUBLIC_REPOSITORY_URL: repository.url,
   },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   images: {

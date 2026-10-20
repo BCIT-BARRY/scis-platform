@@ -7,8 +7,17 @@ export function PreviewBanner() {
     <p className="announce">
       <strong>UNDER ACTIVE DEVELOPMENT</strong>
       <span>{version}</span>
-      {commit && <span className="announce-mono">{commit}</span>}
-      {released && <span>Released {released}</span>}
+      {commit && (
+        <a
+          className="announce-mono"
+          href={`${process.env.NEXT_PUBLIC_REPOSITORY_URL}/commit/${commit}`}
+        >
+          {commit.slice(0, 7)}
+        </a>
+      )}
+      {released && (
+        <span className="announce-release">Released {released}</span>
+      )}
     </p>
   );
 }
