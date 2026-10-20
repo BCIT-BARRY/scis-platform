@@ -67,21 +67,63 @@ export function renderSection(version, date, changesets) {
   return `## [${version}] - ${date}\n\n${groups.join("\n")}`;
 }
 
-export function insertSection(changelog, section) {
+export function releaseStamp(now = new Date()) {
+  const format = (options) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Vancouver",
+      ...options,
+    }).format(now);
+  const date = format({ year: "numeric", month: "2-digit", day: "2-digit" });
+  const time = format({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const zone = format({ timeZoneName: "short" }).split(" ").pop();
+  return `${date} @ ${time} ${zone}`;
+}
+
+export function versionLink(repoUrl, previous, version) {
+  return `[${version}]: ${repoUrl}/compare/${previous}...${version}`;
+}
+
+const LINK_DEFINITION = /^\[\d+\.\d+\.\d+\]: \S+$/m;
+
+export function insertSection(changelog, section, link) {
   const index = changelog.search(/^## \[/m);
-  if (index === -1) return `${changelog.trimEnd()}\n\n${section}`;
-  return `${changelog.slice(0, index)}${section}\n${changelog.slice(index)}`;
+  const result =
+    index === -1
+      ? `${changelog.trimEnd()}\n\n${section}`
+      : `${changelog.slice(0, index)}${section}\n${changelog.slice(index)}`;
+  if (!link) return result;
+  const links = result.search(LINK_DEFINITION);
+  return links === -1
+    ? `${result.trimEnd()}\n\n${link}\n`
+    : `${result.slice(0, links)}${link}\n${result.slice(links)}`;
 }
 
 export function extractSection(changelog, version) {
   const start = changelog.indexOf(`## [${version}]`);
   if (start === -1) throw new Error(`CHANGELOG.md has no ${version} section`);
-  const next = changelog.slice(start + 1).search(/^## \[/m);
-  const section =
-    next === -1
-      ? changelog.slice(start)
-      : changelog.slice(start, start + 1 + next);
-  return section.split("\n").slice(1).join("\n").trim();
+  const rest = changelog.slice(start + 1);
+  const ends = [rest.search(/^## \[/m), rest.search(LINK_DEFINITION)].filter(
+    (i) => i !== -1,
+  );
+  const section = ends.length
+    ? changelog.slice(start, start + 1 + Math.min(...ends))
+    : changelog.slice(start);
+  const body = section.trim().replace(/^#/gm, "##");
+  const link = changelog
+    .split("\n")
+    .find((line) => line.startsWith(`[${version}]: `));
+  return link ? `${body}\n\n${link}` : body;
+}
+
+export function sectionsSince(changelog, released) {
+  const versions = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\]/gm)].map(
+    (match) => match[1],
+  );
+  const end = versions.indexOf(released);
+  return versions
+    .slice(0, end === -1 ? versions.length : end)
+    .map((version) => extractSection(changelog, version))
+    .join("\n\n");
 }
 
 function readChangesets() {
@@ -93,7 +135,9 @@ function readChangesets() {
 
 function main([flag, arg]) {
   const changelog = readFileSync("CHANGELOG.md", "utf8");
-  const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+  const { version, repository } = JSON.parse(
+    readFileSync("package.json", "utf8"),
+  );
 
   if (flag === "--section") return console.log(extractSection(changelog, arg));
   if (flag === "--verify") {
@@ -110,10 +154,13 @@ function main([flag, arg]) {
   const bump = highestBump(changesets);
   if (!bump) throw new Error("No changeset with a version bump");
   const next = nextVersion(version, bump);
-  const date = new Date().toISOString().slice(0, 10);
   writeFileSync(
     "CHANGELOG.md",
-    insertSection(changelog, renderSection(next, date, changesets)),
+    insertSection(
+      changelog,
+      renderSection(next, releaseStamp(), changesets),
+      versionLink(repository.url, version, next),
+    ),
   );
   console.log(next);
 }

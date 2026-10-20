@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: scis-release-ship
@@ -28,6 +30,8 @@ jobs:
       - name: Ship PR
         env:
           GH_TOKEN: ${{ secrets.SCIS_RELEASE_TOKEN }}
+          READ_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
         run: |
           version=$(node -p "require('./package.json').version")
           released=$(git show origin/main:package.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
@@ -35,9 +39,12 @@ jobs:
             echo "dev $version equals main, nothing to ship"
             exit 0
           fi
-          if [ -n "$(gh pr list --base main --head dev --state open --json number --jq '.[].number')" ]; then
-            echo "Ship PR already open"
-            exit 0
+          GH_TOKEN="$READ_TOKEN" node scripts/release/scis-release-pr.mjs ship > "$RUNNER_TEMP/body.md"
+          gh label create release --color 5319E7 --description "Release cut or ship PR" --force
+          title="chore(release): ship $version to main"
+          existing=$(gh pr list --base main --head dev --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --title "$title" --body-file "$RUNNER_TEMP/body.md" --add-label release --add-assignee "$OWNER"
+          else
+            gh pr create --base main --head dev --title "$title" --body-file "$RUNNER_TEMP/body.md" --label release --assignee "$OWNER"
           fi
-          node scripts/release/scis-changelog.mjs --section "$version" > notes.md
-          gh pr create --base main --head dev --title "chore(release): ship $version to production" --body-file notes.md

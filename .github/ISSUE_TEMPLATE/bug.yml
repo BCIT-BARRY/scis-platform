@@ -1,5 +1,5 @@
-name: Bug report
-description: Something is broken
+name: SCIS Bug report
+description: Something in the SCIS Platform is broken
 labels: [bug]
 body:
   - type: textarea
@@ -37,6 +37,28 @@ body:
     attributes:
       label: Environment
       options: [Production, Staging, Local]
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - "P0: production down"
+        - "P1: blocks users"
+        - "P2: normal work"
+        - "P3: minor polish"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - "frontend: pages and components"
+        - "backend: APIs and data"
+        - "infra: CI/CD and hosting"
+        - "docs: documentation"
     validations:
       required: true
   - type: textarea

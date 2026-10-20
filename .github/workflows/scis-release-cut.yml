@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: scis-release-cut
@@ -22,6 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.SCIS_RELEASE_TOKEN }}
+          fetch-depth: 0
 
       - name: pnpm and Node.js 24
         uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
@@ -30,26 +33,29 @@ jobs:
           cache: true
           require-lockfile: true
 
-      - name: Cut PR
-        id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          github-token: ${{ secrets.SCIS_RELEASE_TOKEN }}
-          version-script: pnpm release:version
-          pr-title: "chore(release): cut version"
-          commit-message: "chore(release): cut version"
-          create-github-releases: false
-          push-git-tags: false
+      - name: Next version
+        id: next
+        run: |
+          pnpm exec changeset status --output "$RUNNER_TEMP/status.json" >/dev/null
+          echo "version=$(node -p "require(process.env.RUNNER_TEMP + '/status.json').releases[0]?.newVersion ?? ''")" >> "$GITHUB_OUTPUT"
 
-      - name: Cut PR title and notes
-        if: steps.changesets.outputs.pr-number
+      - name: Cut PR
+        if: steps.next.outputs.version
         env:
           GH_TOKEN: ${{ secrets.SCIS_RELEASE_TOKEN }}
-          PR: ${{ steps.changesets.outputs.pr-number }}
+          READ_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
         run: |
-          git fetch origin changeset-release/dev
-          # changesets/action leaves the versioned files modified in this throwaway workspace
-          git checkout --force FETCH_HEAD
+          pnpm release:version
           version=$(node -p "require('./package.json').version")
-          node scripts/release/scis-changelog.mjs --section "$version" > notes.md
-          gh pr edit "$PR" --title "chore(release): cut $version to dev" --body-file notes.md
+          title="chore(release): cut $version on dev"
+          git add --all
+          node scripts/release/scis-release-commit.mjs changeset-release/dev "$title"
+          GH_TOKEN="$READ_TOKEN" node scripts/release/scis-release-pr.mjs cut > "$RUNNER_TEMP/body.md"
+          gh label create release --color 5319E7 --description "Release cut or ship PR" --force
+          pr=$(gh pr list --head changeset-release/dev --base dev --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file "$RUNNER_TEMP/body.md" --add-label release --add-assignee "$OWNER"
+          else
+            gh pr create --base dev --head changeset-release/dev --title "$title" --body-file "$RUNNER_TEMP/body.md" --label release --assignee "$OWNER"
+          fi

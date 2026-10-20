@@ -1,0 +1,112 @@
+.legal {
+  --top: calc(146px - var(--header-h));
+  --gap: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: var(--top) 0 var(--section);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.top,
+.bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.rich {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 700px;
+  color: var(--ink-soft);
+}
+
+.rich h2,
+.rich h3 {
+  margin-top: 30px;
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: -0.08em;
+  line-height: 1.1;
+}
+
+.rich h2 {
+  font-size: 44px;
+}
+
+.rich h3 {
+  font-size: 36px;
+  line-height: 1.2;
+}
+
+.rich h2:first-child,
+.rich h3:first-child {
+  margin-top: 0;
+}
+
+.rich ul {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+
+.rich li {
+  position: relative;
+  padding-left: 21.3px;
+}
+
+.rich li::before {
+  content: "\00b7";
+  position: absolute;
+  left: 0;
+}
+
+@media (max-width: 1199.98px) {
+  .legal {
+    --top: calc(130px - var(--header-h));
+    --gap: 50px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .rich h2 {
+    font-size: 40px;
+  }
+
+  .rich h3 {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .legal {
+    --top: calc(100px - var(--header-h));
+    --gap: 40px;
+  }
+}
+
+@media (max-width: 809px) {
+  .rich h2 {
+    font-size: 32px;
+  }
+
+  .rich h3 {
+    font-size: 30px;
+  }
+}

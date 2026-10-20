@@ -1,21 +1,25 @@
 name: SCIS Board
 
 on:
-  issues:
-    types: [assigned]
   pull_request:
-    types: [opened, reopened, edited, closed]
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled, closed]
     branches:
       - dev
 
 permissions:
   contents: read
   issues: read
+  pull-requests: write
 
 jobs:
   board:
     name: Board
-    if: github.actor != 'dependabot[bot]'
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      github.head_ref != 'changeset-release/dev' &&
+      !contains(fromJSON('["synchronize","labeled","unlabeled"]'), github.event.action) &&
+      (github.event.action != 'edited' || github.event.changes.body) &&
+      (github.event.action != 'closed' || github.event.pull_request.merged)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -27,14 +31,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Assigned issue to In Progress
-        if: github.event_name == 'issues'
+      - name: Labels from referenced issues
+        if: github.event.action != 'closed'
         env:
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-        run: node scripts/board/scis-board.mjs issue "In Progress"
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/board/scis-pr-labels.mjs
 
       - name: Referenced issues to In Progress
-        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+        if: github.event.action != 'closed'
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/board/scis-board.mjs refs "In Progress"
@@ -44,3 +50,23 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/board/scis-board.mjs refs "In Staging"
+
+  labels:
+    name: Labels
+    needs: board
+    if: >-
+      always() &&
+      github.event.action != 'closed' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Priority and area labels present
+        run: node scripts/board/scis-labels-gate.mjs

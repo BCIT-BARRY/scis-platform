@@ -1,0 +1,282 @@
+.ribbon {
+  position: absolute;
+  top: calc(650px - var(--header-h));
+  right: -50px;
+  left: -50px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ribbon > div {
+  width: 100%;
+  rotate: none;
+}
+
+.ribbon text {
+  fill: #fff;
+}
+
+.counter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 30px;
+  width: 100%;
+}
+
+.teach {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px 80px;
+  width: 100%;
+  padding: 10px 20px 20px;
+}
+
+.teachCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 100px;
+  padding: 40px 30px 30px;
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.teach > :first-child {
+  rotate: 6deg;
+}
+
+.teach > :last-child {
+  rotate: -6deg;
+}
+
+.teachBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.teachBody p {
+  color: var(--ink-soft);
+}
+
+.teachBody h3 {
+  font-size: var(--fs-h5);
+}
+
+.story {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  align-items: center;
+  gap: 80px;
+  width: 100%;
+}
+
+.storyPhoto {
+  grid-column: span 4;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  aspect-ratio: 568.9 / 390;
+}
+
+.storyPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.storyText {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.storyHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.storyText p {
+  color: var(--ink-soft);
+}
+
+.storyCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.team {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 30px;
+  width: 100%;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 10px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+.personHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0 10px;
+}
+
+.personHead h3 {
+  font-size: var(--fs-h5);
+}
+
+.personHead p {
+  color: var(--ink-soft);
+}
+
+.person :global(.photo) {
+  width: 100%;
+  aspect-ratio: 1.04167;
+}
+
+.personBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 100%;
+  padding: 0 10px;
+}
+
+.personBody p {
+  color: var(--ink-soft);
+}
+
+.person:global(.tint-pine) .personHead p {
+  color: var(--card);
+}
+
+.person:global(.tint-pine) {
+  color: var(--card);
+}
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+  width: 100%;
+}
+
+@media (max-width: 1199.98px) {
+  .ribbon {
+    top: auto;
+    bottom: 0;
+  }
+
+  .teach {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px;
+    padding: 0;
+  }
+
+  .teach > :first-child,
+  .teach > :last-child {
+    rotate: none;
+  }
+
+  .teach > :last-child {
+    grid-column: span 2;
+  }
+
+  .teachCard {
+    padding: 20px;
+  }
+
+  .teachCard :global(.tile) {
+    width: 40px;
+    height: 40px;
+  }
+
+  .story {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 30px;
+  }
+
+  .storyPhoto {
+    grid-column: span 2;
+    aspect-ratio: 282 / 348;
+  }
+
+  .storyText {
+    grid-column: span 3;
+    gap: 30px;
+  }
+
+  .team {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero :global(.cloud-overlay) {
+    bottom: -5px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .ribbon {
+    display: none;
+  }
+
+  .counter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .teach {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .teach > :last-child {
+    grid-column: span 1;
+  }
+
+  .story {
+    grid-template-columns: 1fr;
+  }
+
+  .storyPhoto,
+  .storyText {
+    grid-column: span 1;
+  }
+
+  .storyPhoto {
+    aspect-ratio: 350 / 269.5;
+  }
+
+  .team,
+  .principles {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .teachCol {
+    gap: 30px;
+  }
+}

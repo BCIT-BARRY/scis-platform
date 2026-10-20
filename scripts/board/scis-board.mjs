@@ -10,7 +10,9 @@ export const STATUSES = [
 
 export function parseRefs(text) {
   const numbers = new Set();
-  for (const match of (text ?? "").matchAll(/\brefs?\b((?:\s*,?\s*#\d+)+)/gi)) {
+  for (const match of (text ?? "").matchAll(
+    /\b(?:refs?|(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?))\b((?:\s*,?\s*#\d+)+)/gi,
+  )) {
     for (const number of match[1].matchAll(/#(\d+)/g))
       numbers.add(Number(number[1]));
   }
@@ -21,7 +23,6 @@ export function isForward(current, target) {
   return STATUSES.indexOf(target) > STATUSES.indexOf(current ?? "Backlog");
 }
 
-// ponytail: title match, two open issues with one title both move; match by item id if that bites
 export function matchItems(items, title) {
   return items.filter((item) => item.type === "ISSUE" && item.title === title);
 }
@@ -197,8 +198,6 @@ async function main([command, arg]) {
   const board = await loadBoard();
   const items = await loadItems();
 
-  if (command === "issue")
-    return moveTitle(board, items, process.env.ISSUE_TITLE, arg);
   if (command === "refs") {
     for (const number of parseRefs(process.env.PR_BODY)) {
       const title = await issueTitle(number);

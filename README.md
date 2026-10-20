@@ -16,8 +16,11 @@ Active development.
 - Prettier
 - Vitest
 - Playwright
-
-Additional infrastructure and service integrations will be added.
+- Supabase Postgres and Auth
+- Drizzle ORM
+- Stripe
+- Resend
+- Google Maps
 
 ## Requirements
 
@@ -28,8 +31,57 @@ Additional infrastructure and service integrations will be added.
 
 ```bash
 pnpm install
+cp .env.example .env.local
 pnpm dev
 ```
+
+- With no services set, data lives in server memory and resets on restart.
+- Sample data: `SEED_SAMPLE_DATA=true` in `.env.local`. Development only.
+
+### Database
+
+Requires Docker for the local Supabase stack.
+
+```bash
+pnpm supabase:start
+pnpm db:migrate
+pnpm db:seed
+```
+
+- Set `DATABASE_URL` and the Supabase keys printed by `pnpm supabase:start` in `.env.local`.
+- Schema change: edit `lib/db/schema.ts`, then `pnpm db:generate`.
+- The app reads and writes only through `DATABASE_URL`. The public Supabase API has no table access.
+- Keep "Confirm email" on in Supabase Auth. Emails in `ADMIN_EMAILS` become Site Admins once their email is confirmed.
+
+### Email
+
+Production requires `RESEND_API_KEY`, `EMAIL_DOMAIN` (a domain verified in Resend) and `SCIS_CONTACT_EMAIL`. Addresses come from `lib/email/addresses.ts`.
+
+| Address                 | Sends                                                   |
+| ----------------------- | ------------------------------------------------------- |
+| `no-reply@EMAIL_DOMAIN` | Account confirmations, initiative notices, contact form |
+| `receipts@EMAIL_DOMAIN` | Contribution receipts                                   |
+| `support@EMAIL_DOMAIN`  | Reply to address on every message                       |
+
+- Contact form notices to `SCIS_CONTACT_EMAIL` reply to the visitor instead.
+- Every message is sent as HTML and plain text and tagged with its category.
+- Receipts carry an idempotency key, so webhook retries never send twice.
+- A production deploy missing any of the three variables fails the request instead of skipping the email.
+- In development without `RESEND_API_KEY`, the app writes emails to the server log.
+- The contact form sends one acknowledgement per address every 24 hours. Staff still get every message.
+- Supporter update emails are sent in batches of 100 with a `List-Unsubscribe` header pointing at `support@EMAIL_DOMAIN`.
+- Support turns updates off for anyone who replies with the word unsubscribe.
+
+#### Supabase Auth emails
+
+- Sign up, password reset, security notification and other Supabase Auth emails use the templates in `supabase/templates`.
+- Edit the copy in `lib/email/auth-templates.ts` and run `pnpm email:templates`. A test fails if the HTML drifts.
+- `supabase/config.toml` applies them to local Supabase only. Its mail viewer catches them.
+- The hosted project does not read the repo. Paste each file in the dashboard under Authentication, Email Templates, and copy its subject from `config.toml`.
+- Or call the Management API `PATCH /v1/projects/{ref}/config/auth` with the `mailer_subjects_*` and `mailer_templates_*_content` fields, using your own access token.
+- No token or secret lives in the repo.
+- The hosted project sends them over Resend SMTP from `no-reply@EMAIL_DOMAIN`.
+- Local config limits auth emails to one per 60 seconds and requires 8 character passwords, matching the app.
 
 ## Branches
 
@@ -39,16 +91,17 @@ pnpm dev
 
 ## Quality Gates
 
-| Quality gate | Workflow   | Runs on      | Local command                  |
-| ------------ | ---------- | ------------ | ------------------------------ |
-| `Format`     | `SCIS CI`  | PR to `dev`  | `pnpm format:check`            |
-| `Lint`       | `SCIS CI`  | PR to `dev`  | `pnpm lint`                    |
-| `Typecheck`  | `SCIS CI`  | PR to `dev`  | `pnpm typecheck`               |
-| `Test`       | `SCIS CI`  | PR to `dev`  | `pnpm test`                    |
-| `Build`      | `SCIS CI`  | PR to `dev`  | `pnpm build`                   |
-| `Changeset`  | `SCIS CI`  | PR to `dev`  | `pnpm changeset status`        |
-| `Validate`   | `SCIS CI`  | PR to `dev`  | none, requires all gates above |
-| `E2E`        | `SCIS E2E` | PR to `main` | `pnpm build && pnpm test:e2e`  |
+| Quality gate | Workflow     | Runs on      | Local command                  |
+| ------------ | ------------ | ------------ | ------------------------------ |
+| `Format`     | `SCIS CI`    | PR to `dev`  | `pnpm format:check`            |
+| `Lint`       | `SCIS CI`    | PR to `dev`  | `pnpm lint`                    |
+| `Typecheck`  | `SCIS CI`    | PR to `dev`  | `pnpm typecheck`               |
+| `Test`       | `SCIS CI`    | PR to `dev`  | `pnpm test`                    |
+| `Build`      | `SCIS CI`    | PR to `dev`  | `pnpm build`                   |
+| `Changeset`  | `SCIS CI`    | PR to `dev`  | `pnpm changeset status`        |
+| `Validate`   | `SCIS CI`    | PR to `dev`  | none, requires all gates above |
+| `Labels`     | `SCIS Board` | PR to `dev`  | none                           |
+| `E2E`        | `SCIS E2E`   | PR to `main` | `pnpm build && pnpm test:e2e`  |
 
 - Manual run: Actions tab, `SCIS E2E`, "Run workflow".
 - Formatting fix: `pnpm format`.
@@ -75,15 +128,21 @@ pnpm dev
 
 Board: [SCIS Platform](https://github.com/users/BCIT-BARRY/projects/8)
 
-| Status        | Moves when                                            |
-| ------------- | ----------------------------------------------------- |
-| Backlog       | Issue opened                                          |
-| In Progress   | Issue assigned, or a PR to `dev` with `Refs #N` opens |
-| In Staging    | That PR merges to `dev`                               |
-| In Production | Release tagged after ship to `main`                   |
-| Completed     | Maintainer drags the card, the issue closes           |
+| Status        | Moves when                                        |
+| ------------- | ------------------------------------------------- |
+| Backlog       | Issue opened                                      |
+| In Progress   | A PR to `dev` with `Refs #N` or `Closes #N` opens |
+| In Staging    | That PR merges to `dev`                           |
+| In Production | Release tagged after ship to `main`               |
+| Completed     | Maintainer drags the card after production        |
 
-- Issue forms: Bug report, Feature request, Task.
-- PR issue reference: `Refs #N`. `Closes #N` closes the issue on merge to `dev`.
-- Priority labels: `P0` critical, `P1` high, `P2` medium, `P3` low. Set at triage.
+- Issue forms: SCIS Bug report, SCIS Feature request, SCIS Task.
+- A PR that completes an issue says `Closes #N`. It links the PR under Development and closes the issue on merge to `dev`.
+- A PR with partial work says `Refs #N`.
+- Release PRs list the closed issues under Issues closed.
+- Priority labels: `P0` critical, `P1` high, `P2` medium, `P3` low.
 - Area labels: `area:frontend`, `area:backend`, `area:infra`, `area:docs`.
+- Issue forms require both. `SCIS Issue Labels` sets the labels from the answers.
+- The `Labels` check requires one priority label and one area label on every PR to `dev`.
+- A PR gets them from the issues it references. Add them in the PR sidebar when it references none.
+- Dependabot PRs and release PRs are exempt.

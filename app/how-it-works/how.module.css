@@ -1,0 +1,60 @@
+.steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 100px;
+  width: 100%;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 30px;
+  padding: 0 50px 0 0;
+}
+
+.left p {
+  color: var(--ink-soft);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 10px 0;
+  margin: 0;
+  list-style: none;
+}
+
+@media (min-width: 1200px) {
+  .flip .left {
+    order: 2;
+    padding: 0 0 0 50px;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 50px;
+  }
+
+  .left {
+    padding: 0 0 40px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .steps {
+    gap: 40px;
+  }
+
+  .left {
+    padding: 0;
+  }
+}
+
+.cards :global(.step) {
+  align-items: center;
+}
