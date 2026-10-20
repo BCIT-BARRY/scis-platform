@@ -1,0 +1,8 @@
+---
+"scis-platform": patch
+---
+
+Fixed: searching initiatives or resources with a null character no longer returns a server error
+Fixed: log in no longer sends people to another site when the next link holds a hidden tab or line break
+Fixed: the page heading on small phones no longer scrolls sideways on the membership and resources pages
+Changed: an empty resource library now says no resources yet instead of no match

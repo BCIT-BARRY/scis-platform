@@ -102,9 +102,15 @@ export default async function ResourcesPage({
 
         {resources.length === 0 ? (
           <Reveal delay={0.3} className={pages.empty}>
-            <EmptyState title="No resources match.">
-              Try a different topic or a broader search.
-            </EmptyState>
+            {library.length === 0 ? (
+              <EmptyState title="No resources yet.">
+                Guides, webinars, and toolkits will appear here.
+              </EmptyState>
+            ) : (
+              <EmptyState title="No resources match.">
+                Try a different topic or a broader search.
+              </EmptyState>
+            )}
           </Reveal>
         ) : (
           <div className={pages.team}>

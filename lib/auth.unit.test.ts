@@ -18,3 +18,10 @@ test("homeFor sends each role to its own portal", () => {
   expect(homeFor("organizer")).toBe("/organizer");
   expect(homeFor("admin")).toBe("/admin");
 });
+
+test("safeNext rejects control characters browsers strip from URLs", () => {
+  expect(safeNext("/\t/evil.example")).toBe("/dashboard");
+  expect(safeNext("/\n/evil.example")).toBe("/dashboard");
+  expect(safeNext("/\r\evil.example")).toBe("/dashboard");
+  expect(safeNext("/profile?tab=1")).toBe("/profile?tab=1");
+});
