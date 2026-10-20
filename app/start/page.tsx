@@ -9,7 +9,6 @@ import { Heading } from "@/components/site/Heading";
 import { Reveal } from "@/components/site/Reveal";
 import { getCurrentUser } from "@/lib/auth";
 import { getThresholds } from "@/lib/data/admin";
-import { ACCOUNTS_LIVE } from "@/lib/features";
 import { STAGE_LABEL } from "@/lib/domain/stages";
 import sharedWorkshop from "@/public/images/photo-shared-workshop.jpg";
 
@@ -102,7 +101,7 @@ export default async function StartPage() {
       action: { href: "/initiatives", label: "Browse initiatives" },
     },
   ];
-  if (ACCOUNTS_LIVE && !user) {
+  if (!user) {
     ways.push({
       title: "Create an organizer account",
       amount: "1",
@@ -114,7 +113,7 @@ export default async function StartPage() {
         "Request advancement",
       ],
       action: {
-        href: `/signup?role=organizer&next=${encodeURIComponent(proposeHref)}`,
+        href: "/signup?role=organizer",
         label: "Create an organizer account",
       },
     });
