@@ -2,7 +2,7 @@ name: SCIS Board
 
 on:
   pull_request:
-    types: [opened, reopened, edited, closed]
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled, closed]
     branches:
       - dev
 
@@ -17,6 +17,7 @@ jobs:
     if: >-
       github.actor != 'dependabot[bot]' &&
       github.head_ref != 'changeset-release/dev' &&
+      !contains(fromJSON('["synchronize","labeled","unlabeled"]'), github.event.action) &&
       (github.event.action != 'edited' || github.event.changes.body) &&
       (github.event.action != 'closed' || github.event.pull_request.merged)
     runs-on: ubuntu-latest
@@ -49,3 +50,23 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/board/scis-board.mjs refs "In Staging"
+
+  labels:
+    name: Labels
+    needs: board
+    if: >-
+      always() &&
+      github.event.action != 'closed' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Priority and area labels present
+        run: node scripts/board/scis-labels-gate.mjs

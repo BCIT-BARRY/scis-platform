@@ -16,6 +16,28 @@ body:
         - [ ]
     validations:
       required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - "P0: production down"
+        - "P1: blocks users"
+        - "P2: normal work"
+        - "P3: minor polish"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - "frontend: pages and components"
+        - "backend: APIs and data"
+        - "infra: CI/CD and hosting"
+        - "docs: documentation"
+    validations:
+      required: true
   - type: textarea
     id: notes
     attributes:

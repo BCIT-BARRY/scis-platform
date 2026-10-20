@@ -30,7 +30,7 @@ export function syncPlan(prLabels, issueLabels) {
   };
 }
 
-async function api(path, method = "GET", body) {
+export async function api(path, method = "GET", body) {
   const response = await fetch(
     `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${path}`,
     {
@@ -58,10 +58,13 @@ async function main() {
         .flatMap((issue) => issue.labels.map((label) => label.name))
     : titleLabels(process.env.PR_TITLE ?? "");
   const pr = await api(`/issues/${number}`);
-  const { add, remove } = syncPlan(
+  const plan = syncPlan(
     pr.labels.map((label) => label.name),
     issueLabels,
   );
+  const { add } = plan;
+  // Without referenced issues, labels set by hand in the sidebar are the source.
+  const remove = refs.length ? plan.remove : [];
   if (add.length)
     await api(`/issues/${number}/labels`, "POST", { labels: add });
   for (const name of remove) {
