@@ -1,0 +1,2 @@
+CREATE INDEX "messages_email_idx" ON "messages" USING btree (lower("email"),"created_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "supports_initiative_email_idx" ON "supports" USING btree ("initiative_id",lower("email"));

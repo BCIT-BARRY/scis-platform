@@ -12,7 +12,12 @@ import {
   contributionByStripe,
   getContribution,
 } from "@/lib/data/participation";
-import { formatCents, formatDate, maskEmail } from "@/lib/format";
+import {
+  formatCents,
+  formatDate,
+  maskEmail,
+  receiptReference,
+} from "@/lib/format";
 import { stripe, stripeMode } from "@/lib/stripe";
 
 export const metadata: Metadata = {
@@ -62,7 +67,7 @@ export default async function ConfirmationPage({
     ],
     ["Date", formatDate(contribution.createdAt)],
     ["Receipt sent to", maskEmail(contribution.email)],
-    ["Reference", contribution.id.slice(0, 8).toUpperCase()],
+    ["Reference", receiptReference(contribution.id)],
   ];
 
   return (

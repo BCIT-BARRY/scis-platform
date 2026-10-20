@@ -22,3 +22,5 @@ export const maskEmail = (email: string) =>
   email.replace(/^(.)[^@]*(@.+)$/, "$1***$2");
 
 export const firstName = (name: string) => name.split(" ")[0];
+
+export const receiptReference = (id: string) => id.slice(0, 8).toUpperCase();

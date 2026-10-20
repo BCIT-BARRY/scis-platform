@@ -52,7 +52,9 @@ async function notifyAdmins(text: string, href: string) {
     await sendEmail({
       to: admin.email,
       subject: text,
-      text: `${text}\n${href}`,
+      text,
+      category: "notice",
+      action: { label: "Open the admin dashboard", href },
     });
   }
 }
@@ -82,6 +84,7 @@ export async function createProposal(
     to: owner.email,
     subject: `We received your proposal: ${initiative.name}`,
     text: "SCIS reviews every proposal and replies by email within about a week.",
+    category: "account",
   });
   return initiative;
 }
@@ -109,6 +112,7 @@ export async function decideProposal(
     to: initiative.proposer.email,
     subject: `${initiative.name}: SCIS decision`,
     text,
+    category: "notice",
   });
 }
 
@@ -147,6 +151,7 @@ export async function decideAdvancement(
     to: initiative.proposer.email,
     subject: `${initiative.name}: stage review`,
     text,
+    category: "notice",
   });
 }
 

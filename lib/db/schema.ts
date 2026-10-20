@@ -8,8 +8,10 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 const createdAt = () =>
   timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -81,7 +83,13 @@ export const supports = pgTable(
     postalCode: text("postal_code").notNull().default(""),
     createdAt: createdAt(),
   },
-  (t) => [index("supports_initiative_idx").on(t.initiativeId)],
+  (t) => [
+    index("supports_initiative_idx").on(t.initiativeId),
+    uniqueIndex("supports_initiative_email_idx").on(
+      t.initiativeId,
+      sql`lower(${t.email})`,
+    ),
+  ],
 );
 
 export const contributions = pgTable(
@@ -171,13 +179,17 @@ export const auditLog = pgTable("audit_log", {
   createdAt: createdAt(),
 });
 
-export const messages = pgTable("messages", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
-  email: text("email").notNull(),
-  message: text("message").notNull(),
-  createdAt: createdAt(),
-});
+export const messages = pgTable(
+  "messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    message: text("message").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("messages_email_idx").on(sql`lower(${t.email})`, t.createdAt)],
+);
 
 export const savedInitiatives = pgTable(
   "saved_initiatives",
