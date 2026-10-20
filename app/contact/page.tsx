@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/site/ContactForm";
 import { CloudEdge, Hl, Icon } from "@/components/site/Decor";
@@ -8,12 +7,14 @@ import { Reveal } from "@/components/site/Reveal";
 import { getCurrentUser } from "@/lib/auth";
 import { CONTACT } from "@/lib/content";
 import styles from "./contact.module.css";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Contact",
   description:
     "Questions about the platform, partnership, or anything else? Send the SCIS team a note.",
-};
+  path: "/contact",
+});
 
 const AFTER = [
   {

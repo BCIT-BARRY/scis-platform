@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { CtaLink } from "@/components/site/CtaLink";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Hl } from "@/components/site/Decor";
@@ -8,12 +7,14 @@ import { PageHeader } from "@/components/ui/display";
 import { getCurrentUser } from "@/lib/auth";
 import { POOLED_SERVICES } from "@/lib/content";
 import styles from "./membership.module.css";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Membership",
   description:
     "Pooled member services for organizations in the Sharing & Circular network.",
-};
+  path: "/membership",
+});
 
 export default async function MembershipPage() {
   const user = await getCurrentUser();

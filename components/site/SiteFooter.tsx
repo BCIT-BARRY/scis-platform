@@ -1,28 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CONTACT, PAGES, POLICIES } from "@/lib/content";
 import { CloudEdge } from "./Decor";
 import styles from "./SiteFooter.module.css";
-
-const PAGES = [
-  { href: "/", label: "Home" },
-  { href: "/initiatives", label: "Initiatives" },
-  { href: "/start", label: "Start an initiative" },
-  { href: "/incubator", label: "Incubator" },
-  { href: "/membership", label: "Membership" },
-  { href: "/resources", label: "Resources" },
-  { href: "/events", label: "Events" },
-  { href: "/how-it-works", label: "How it works" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
-
-const POLICIES = [
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/accessibility", label: "Accessibility" },
-  { href: "/donation-policy", label: "Donations" },
-  { href: "/refunds", label: "Refunds" },
-];
 
 export function SiteFooter() {
   return (
@@ -41,9 +21,9 @@ export function SiteFooter() {
             </Link>
             <p className={styles.strong}>community infrastructure network</p>
             <address>
-              1308 Merritt Street, Victoria, BC V8X 2P6
+              {CONTACT.address}
               <br />
-              <a href="tel:+17788287033">(778) 828 7033</a>
+              <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
             </address>
             <p>
               A project of the Sharing and Circular Innovations Society, a BC

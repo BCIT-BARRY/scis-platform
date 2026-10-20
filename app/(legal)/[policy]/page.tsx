@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Heading } from "@/components/site/Heading";
 import { Reveal } from "@/components/site/Reveal";
+import { pageMetadata } from "@/lib/site";
 import styles from "./policy.module.css";
 
 const POLICIES = {
@@ -27,7 +28,9 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[policy]">): Promise<Metadata> {
   const { policy } = await params;
-  return isPolicy(policy) ? { title: POLICIES[policy] } : {};
+  return isPolicy(policy)
+    ? pageMetadata({ title: POLICIES[policy], path: `/${policy}` })
+    : {};
 }
 
 const SUMMARIES: Partial<Record<Policy, React.ReactNode[]>> = {

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { CtaProgram } from "@/components/initiatives/CtaProgram";
 import { PageHero } from "@/components/initiatives/PageHero";
@@ -11,12 +10,14 @@ import { getCurrentUser } from "@/lib/auth";
 import { getThresholds } from "@/lib/data/admin";
 import { STAGE_LABEL } from "@/lib/domain/stages";
 import sharedWorkshop from "@/public/images/photo-shared-workshop.jpg";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Start an initiative",
   description:
     "Propose a tool library, repair café, makerspace, or library of things for your community. See the four stages and what SCIS review involves.",
-};
+  path: "/start",
+});
 
 const TILE = ["tile-blue", "tile-leaf", "tile-violet", "tile-amber"];
 

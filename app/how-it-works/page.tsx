@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { StageTrack } from "@/components/initiatives/StageTrack";
 import { CtaBand } from "@/components/site/CtaBand";
@@ -10,12 +9,14 @@ import { PageHeader } from "@/components/ui/display";
 import { PLATFORM_GIVES } from "@/lib/content";
 import { getThresholds } from "@/lib/data/admin";
 import styles from "./how.module.css";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "How it works",
   description:
     "How supporters back local initiatives, how organizers propose and grow them, and how SCIS reviews each stage.",
-};
+  path: "/how-it-works",
+});
 
 const TILE = [
   "tile-blue",
