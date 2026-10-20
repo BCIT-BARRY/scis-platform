@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { requireInProduction } from "@/lib/env";
+import { siteUrl } from "@/lib/site";
 
 export const stripeMode = (): "stripe" | "direct" =>
   requireInProduction("STRIPE_SECRET_KEY") ? "stripe" : "direct";
@@ -9,9 +10,6 @@ export function stripe() {
     throw new Error("Stripe is not configured");
   return new Stripe(process.env.STRIPE_SECRET_KEY);
 }
-
-export const siteUrl = () =>
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function createCheckoutSession(input: {
   initiativeId: string;

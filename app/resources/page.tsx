@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaProgram } from "@/components/initiatives/CtaProgram";
 import { PageHero } from "@/components/initiatives/PageHero";
@@ -13,12 +12,14 @@ import {
   RESOURCE_TYPES,
 } from "@/lib/domain/catalog";
 import { listResources } from "@/lib/data/admin";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Resource library",
   description:
     "Practitioner guides, webinars, and toolkits for people running tool libraries, repair cafés, makerspaces, and libraries of things.",
-};
+  path: "/resources",
+});
 
 export default async function ResourcesPage({
   searchParams,

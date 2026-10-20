@@ -5,7 +5,7 @@ import { PreviewBanner } from "@/components/site/PreviewBanner";
 import { ScrollManager } from "@/components/site/ScrollManager";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { siteMetadata } from "@/lib/site";
+import { siteMetadata, siteViewport } from "@/lib/site";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -21,6 +21,7 @@ const instrument = Instrument_Sans({
 });
 
 export const metadata = siteMetadata;
+export const viewport = siteViewport;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

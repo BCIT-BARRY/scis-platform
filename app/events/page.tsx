@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand } from "@/components/site/CtaBand";
 import { Hl } from "@/components/site/Decor";
@@ -9,12 +8,14 @@ import { CONTACT } from "@/lib/content";
 import { recentUpdates } from "@/lib/data/initiatives";
 import { formatDate } from "@/lib/format";
 import styles from "./events.module.css";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Events",
   description:
     "SCIS gatherings, Affinity Circles, and the latest updates posted by initiatives on the platform.",
-};
+  path: "/events",
+});
 
 export default async function EventsPage() {
   const updates = await recentUpdates(6);

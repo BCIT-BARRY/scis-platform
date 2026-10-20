@@ -6,10 +6,10 @@ import { INITIATIVE_TYPE_LABEL } from "@/lib/domain/catalog";
 import {
   progressPercent,
   supporterGoal,
+  supportLine,
   type Thresholds,
 } from "@/lib/domain/stages";
 import type { Initiative } from "@/lib/data";
-import { supportLine } from "./InitiativeCard";
 import { TypeTile } from "./TypeTile";
 import { TYPE_VISUALS } from "./typeVisuals";
 import styles from "./pages.module.css";

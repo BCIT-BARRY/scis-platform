@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthLayout } from "@/components/account/AuthLayout";
 import { Hl } from "@/components/site/Decor";
 import { SignUpForm } from "@/components/site/AuthForms";
+import { pageMetadata } from "@/lib/site";
 import { getCurrentUser } from "@/lib/auth";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Sign up",
   description:
     "Create a supporter account to track what you back, or an organizer account to propose and manage an initiative.",
-};
+  path: "/signup",
+});
 
 export default async function SignUpPage({
   searchParams,

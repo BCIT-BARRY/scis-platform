@@ -4,18 +4,12 @@ import { INITIATIVE_TYPE_LABEL } from "@/lib/domain/catalog";
 import {
   progressPercent,
   supporterGoal,
+  supportLine,
   type Thresholds,
 } from "@/lib/domain/stages";
 import type { Initiative } from "@/lib/data";
 import { TypeTile } from "./TypeTile";
 import styles from "./initiatives.module.css";
-
-export function supportLine(initiative: Initiative, thresholds: Thresholds) {
-  const goal = supporterGoal(initiative.stage, thresholds);
-  return goal === null
-    ? "Open and running"
-    : `${initiative.supporters} of ${goal} supporters`;
-}
 
 export function InitiativeCard({
   initiative,

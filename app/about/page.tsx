@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { StageTrack } from "@/components/initiatives/StageTrack";
@@ -14,12 +13,14 @@ import { getThresholds } from "@/lib/data/admin";
 import team from "@/public/images/photo-volunteer-team-presenting.jpg";
 import workshop from "@/public/images/photo-members-workshop-table.jpg";
 import styles from "./about.module.css";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "About",
   description:
     "The Sharing and Circular Innovations Society helps communities develop, fund, and launch shared infrastructure like tool libraries and repair cafés.",
-};
+  path: "/about",
+});
 
 const TINT = ["tile-blue", "tile-leaf", "tile-violet", "tile-amber"];
 const CARD_TINT = ["tint-pine", "tint-leaf", "tint-violet", "tint-amber"];
