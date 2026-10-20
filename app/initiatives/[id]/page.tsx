@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { toggleSaveAction } from "@/app/actions/initiatives";
-import { supportLine } from "@/components/initiatives/InitiativeCard";
 import pages from "@/components/initiatives/pages.module.css";
 import { ProgramCard } from "@/components/initiatives/ProgramCard";
 import { ProposeCta } from "@/components/initiatives/ProposeCta";
@@ -32,9 +31,11 @@ import {
   progressPercent,
   STAGE_LABEL,
   supporterGoal,
+  supportLine,
   type Thresholds,
 } from "@/lib/domain/stages";
 import { formatDate, formatDollars } from "@/lib/format";
+import { clip, pageMetadata } from "@/lib/site";
 import communityMeeting from "@/public/images/photo-community-meeting.jpg";
 
 export async function generateMetadata({
@@ -42,12 +43,11 @@ export async function generateMetadata({
 }: PageProps<"/initiatives/[id]">): Promise<Metadata> {
   const initiative = await getPublicInitiative((await params).id);
   if (!initiative) return {};
-  const description = initiative.description.slice(0, 160);
-  return {
+  return pageMetadata({
     title: initiative.name,
-    description,
-    openGraph: { title: initiative.name, description },
-  };
+    description: clip(initiative.description),
+    path: `/initiatives/${initiative.id}`,
+  });
 }
 
 function needsNow(initiative: Initiative, thresholds: Thresholds) {

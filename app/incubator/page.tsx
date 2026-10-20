@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/site/ContactForm";
@@ -9,12 +8,14 @@ import { PageHeader } from "@/components/ui/display";
 import { getCurrentUser } from "@/lib/auth";
 import planningSession from "@/public/images/photo-planning-session.jpg";
 import styles from "./incubator.module.css";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Incubator",
   description:
     "The SCIS incubator: structured coaching and cohort support for new shared infrastructure initiatives.",
-};
+  path: "/incubator",
+});
 
 const WHAT = [
   {

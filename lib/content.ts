@@ -190,9 +190,38 @@ export const TYPE_COPY: Record<
   },
 };
 
+const POSTAL_ADDRESS = {
+  street: "1308 Merritt Street",
+  city: "Victoria",
+  region: "BC",
+  postalCode: "V8X 2P6",
+};
+
 export const CONTACT = {
-  address: "1308 Merritt Street, Victoria, BC V8X 2P6",
+  postalAddress: POSTAL_ADDRESS,
+  address: `${POSTAL_ADDRESS.street}, ${POSTAL_ADDRESS.city}, ${POSTAL_ADDRESS.region} ${POSTAL_ADDRESS.postalCode}`,
   phone: "(778) 828 7033",
   phoneHref: "tel:+17788287033",
   website: "https://www.sharingcircular.org",
 };
+
+export const PAGES = [
+  { href: "/", label: "Home" },
+  { href: "/initiatives", label: "Initiatives" },
+  { href: "/start", label: "Start an initiative" },
+  { href: "/incubator", label: "Incubator" },
+  { href: "/membership", label: "Membership" },
+  { href: "/resources", label: "Resources" },
+  { href: "/events", label: "Events" },
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+export const POLICIES = [
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/accessibility", label: "Accessibility" },
+  { href: "/donation-policy", label: "Donations" },
+  { href: "/refunds", label: "Refunds" },
+];

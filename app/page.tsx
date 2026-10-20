@@ -13,6 +13,9 @@ import { getThresholds } from "@/lib/data/admin";
 import { listInitiatives } from "@/lib/data/initiatives";
 import { INITIATIVE_TYPES } from "@/lib/domain/catalog";
 import { STAGE_LABEL } from "@/lib/domain/stages";
+import { jsonLdScript, organizationJsonLd, pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata({ path: "/" });
 
 export default async function Home() {
   const thresholds = await getThresholds();
@@ -57,6 +60,12 @@ export default async function Home() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(organizationJsonLd()),
+        }}
+      />
       <HeroSection />
       <TypesSection countByType={countByType} />
       <NumbersSection />

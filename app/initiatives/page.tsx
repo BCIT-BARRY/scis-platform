@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { InitiativeMap } from "@/components/initiatives/InitiativeMap";
 import { ProposeCta } from "@/components/initiatives/ProposeCta";
@@ -16,12 +15,14 @@ import {
 import { STAGE_LABEL, STAGES, type Stage } from "@/lib/domain/stages";
 import { getThresholds } from "@/lib/data/admin";
 import { listInitiatives } from "@/lib/data/initiatives";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Browse initiatives",
   description:
     "Find tool libraries, repair cafés, makerspaces, and libraries of things near you, and add your support.",
-};
+  path: "/initiatives",
+});
 
 const pick = <T extends string>(options: readonly T[], value: unknown) =>
   options.find((option) => option === value);

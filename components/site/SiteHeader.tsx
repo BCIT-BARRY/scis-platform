@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { signOutAction } from "@/app/actions/auth";
-import { getCurrentUser, homeFor } from "@/lib/auth";
-import { CtaLink } from "./CtaLink";
+import { getCurrentUser } from "@/lib/auth";
 import { MobileMenu } from "./MobileMenu";
 import { NavLink } from "./NavLink";
 import styles from "./SiteHeader.module.css";
@@ -17,12 +16,6 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
-const PORTAL_LABEL = {
-  supporter: "Dashboard",
-  organizer: "Organizer portal",
-  admin: "Admin",
-} as const;
-
 export async function SiteHeader() {
   const user = await getCurrentUser();
 
@@ -34,19 +27,19 @@ export async function SiteHeader() {
       </button>
     </form>
   ) : (
-    <CtaLink href="/login" className={styles.textLink} tag={false}>
+    <Link href="/login" className={styles.textLink}>
       Log in
-    </CtaLink>
+    </Link>
   );
 
   const cta = user ? (
-    <NavLink href={homeFor(user.role)} className="btn btn-nav">
-      {PORTAL_LABEL[user.role]}
+    <NavLink href="/dashboard" className="btn btn-nav">
+      Dashboard
     </NavLink>
   ) : (
-    <CtaLink href="/signup" className="btn btn-nav" tag={false}>
+    <Link href="/signup" className="btn btn-nav">
       Get started
-    </CtaLink>
+    </Link>
   );
 
   return (

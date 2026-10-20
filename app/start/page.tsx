@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { CtaProgram } from "@/components/initiatives/CtaProgram";
 import { PageHero } from "@/components/initiatives/PageHero";
@@ -9,15 +8,16 @@ import { Heading } from "@/components/site/Heading";
 import { Reveal } from "@/components/site/Reveal";
 import { getCurrentUser } from "@/lib/auth";
 import { getThresholds } from "@/lib/data/admin";
-import { ACCOUNTS_LIVE } from "@/lib/features";
 import { STAGE_LABEL } from "@/lib/domain/stages";
 import sharedWorkshop from "@/public/images/photo-shared-workshop.jpg";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Start an initiative",
   description:
     "Propose a tool library, repair café, makerspace, or library of things for your community. See the four stages and what SCIS review involves.",
-};
+  path: "/start",
+});
 
 const TILE = ["tile-blue", "tile-leaf", "tile-violet", "tile-amber"];
 
@@ -102,7 +102,7 @@ export default async function StartPage() {
       action: { href: "/initiatives", label: "Browse initiatives" },
     },
   ];
-  if (ACCOUNTS_LIVE && !user) {
+  if (!user) {
     ways.push({
       title: "Create an organizer account",
       amount: "1",
@@ -114,7 +114,7 @@ export default async function StartPage() {
         "Request advancement",
       ],
       action: {
-        href: `/signup?role=organizer&next=${encodeURIComponent(proposeHref)}`,
+        href: "/signup?role=organizer",
         label: "Create an organizer account",
       },
     });

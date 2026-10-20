@@ -18,6 +18,16 @@ export function supporterGoal(stage: Stage, thresholds: Thresholds) {
   return null;
 }
 
+export function supportLine(
+  initiative: { stage: Stage; supporters: number },
+  thresholds: Thresholds,
+) {
+  const goal = supporterGoal(initiative.stage, thresholds);
+  return goal === null
+    ? "Open and running"
+    : `${initiative.supporters} of ${goal} supporters`;
+}
+
 export function nextStage(stage: Stage): Stage | null {
   if (stage === "interest") return "forming";
   if (stage === "forming") return "active";
