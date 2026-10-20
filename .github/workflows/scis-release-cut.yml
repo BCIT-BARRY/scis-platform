@@ -46,15 +46,11 @@ jobs:
           READ_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --force-create changeset-release/dev
           pnpm release:version
           version=$(node -p "require('./package.json').version")
           title="chore(release): cut $version on dev"
           git add --all
-          git commit --quiet --message "$title"
-          git push --force origin changeset-release/dev
+          node scripts/release/scis-release-commit.mjs changeset-release/dev "$title"
           GH_TOKEN="$READ_TOKEN" node scripts/release/scis-release-pr.mjs cut > "$RUNNER_TEMP/body.md"
           gh label create release --color 5319E7 --description "Release cut or ship PR" --force
           pr=$(gh pr list --head changeset-release/dev --base dev --json number --jq '.[0].number')
