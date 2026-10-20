@@ -171,7 +171,7 @@ function footerPanel(siteUrl: string, footer: string[]) {
 <tr><td class="pad" style="padding:32px 40px 16px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td valign="middle" style="padding:0 16px 0 0;"><img src="${url}/email/seal@2x.png" width="56" height="56" alt="" style="display:block;border:0;border-radius:50%;"></td>
-<td valign="middle"><p style="margin:0;font:700 18px/22px ${DISPLAY_FONT};color:${COLOR.paper};">${escapeHtml(name)}</p><p style="margin:2px 0 0;font:400 14px/20px ${BODY_FONT};color:${COLOR.footerText};">${ADDRESS}</p></td>
+<td valign="middle"><p style="margin:0;font:700 18px/22px ${DISPLAY_FONT};color:${COLOR.paper};">${escapeHtml(name)}</p><p style="margin:2px 0 0;font:400 14px/20px ${BODY_FONT};color:${COLOR.footerText};"><a href="https://maps.google.com/?q=${encodeURIComponent(ADDRESS)}" style="color:${COLOR.footerText};text-decoration:none;">${ADDRESS}</a></p></td>
 </tr></table>
 </td></tr>
 <tr><td class="pad" style="padding:8px 40px 4px;font:500 14px/28px ${BODY_FONT};">${links}</td></tr>

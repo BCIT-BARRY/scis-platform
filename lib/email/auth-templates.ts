@@ -1,6 +1,5 @@
 import { ORGANIZATION, renderEmail, type EmailParts } from "./layout";
 
-const CONTACT = "{{ .SiteURL }}/contact";
 const SITE = "{{ .SiteURL }}";
 const LINK = "{{ .ConfirmationURL }}";
 
@@ -18,10 +17,14 @@ type Spec = {
   ignore?: string;
 };
 
-const NOT_YOU = `If this was not you, reset your password now and tell us at ${CONTACT}.`;
+const NOT_YOU =
+  "If this was not you, reset your password now and contact us from the link below.";
 const SECURITY_REASON =
   "You are receiving this email because of a change to your Sharing & Circular account.";
-const SECURITY_ACTION = { label: "Reset your password", href: `${SITE}/login` };
+const SECURITY_ACTION = {
+  label: "Reset your password",
+  href: `${SITE}/reset-password`,
+};
 
 const security = (subject: string, heading: string, detail: string): Spec => ({
   subject,
@@ -181,7 +184,6 @@ export const authTemplateHtml = (name: string) => {
     footer: [
       ORGANIZATION,
       [spec.reason, spec.ignore].filter(Boolean).join(" "),
-      `Need help? Reach us at ${CONTACT}.`,
     ],
   });
 };
