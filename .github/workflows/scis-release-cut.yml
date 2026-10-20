@@ -40,28 +40,26 @@ jobs:
           echo "version=$(node -p "require(process.env.RUNNER_TEMP + '/status.json').releases[0]?.newVersion ?? ''")" >> "$GITHUB_OUTPUT"
 
       - name: Cut PR
-        id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          github-token: ${{ secrets.SCIS_RELEASE_TOKEN }}
-          version-script: pnpm release:version
-          pr-title: "chore(release): cut ${{ steps.next.outputs.version || 'the next version' }} on dev"
-          commit-message: "chore(release): cut ${{ steps.next.outputs.version || 'the next version' }} on dev"
-          create-github-releases: false
-          push-git-tags: false
-
-      - name: Cut PR body, label and assignee
-        if: steps.changesets.outputs.pr-number
+        if: steps.next.outputs.version
         env:
           GH_TOKEN: ${{ secrets.SCIS_RELEASE_TOKEN }}
           READ_TOKEN: ${{ github.token }}
-          PR: ${{ steps.changesets.outputs.pr-number }}
           OWNER: ${{ github.repository_owner }}
         run: |
-          git fetch origin changeset-release/dev
-          # changesets/action leaves the versioned files modified in this throwaway workspace
-          git checkout --force FETCH_HEAD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --force-create changeset-release/dev
+          pnpm release:version
           version=$(node -p "require('./package.json').version")
+          title="chore(release): cut $version on dev"
+          git add --all
+          git commit --quiet --message "$title"
+          git push --force origin changeset-release/dev
           GH_TOKEN="$READ_TOKEN" node scripts/release/scis-release-pr.mjs cut > "$RUNNER_TEMP/body.md"
           gh label create release --color 5319E7 --description "Release cut or ship PR" --force
-          gh pr edit "$PR" --title "chore(release): cut $version on dev" --body-file "$RUNNER_TEMP/body.md" --add-label release --add-assignee "$OWNER"
+          pr=$(gh pr list --head changeset-release/dev --base dev --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file "$RUNNER_TEMP/body.md" --add-label release --add-assignee "$OWNER"
+          else
+            gh pr create --base dev --head changeset-release/dev --title "$title" --body-file "$RUNNER_TEMP/body.md" --label release --assignee "$OWNER"
+          fi
