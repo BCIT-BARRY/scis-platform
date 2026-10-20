@@ -61,16 +61,17 @@ pnpm db:seed
 
 ## Quality Gates
 
-| Quality gate | Workflow   | Runs on      | Local command                  |
-| ------------ | ---------- | ------------ | ------------------------------ |
-| `Format`     | `SCIS CI`  | PR to `dev`  | `pnpm format:check`            |
-| `Lint`       | `SCIS CI`  | PR to `dev`  | `pnpm lint`                    |
-| `Typecheck`  | `SCIS CI`  | PR to `dev`  | `pnpm typecheck`               |
-| `Test`       | `SCIS CI`  | PR to `dev`  | `pnpm test`                    |
-| `Build`      | `SCIS CI`  | PR to `dev`  | `pnpm build`                   |
-| `Changeset`  | `SCIS CI`  | PR to `dev`  | `pnpm changeset status`        |
-| `Validate`   | `SCIS CI`  | PR to `dev`  | none, requires all gates above |
-| `E2E`        | `SCIS E2E` | PR to `main` | `pnpm build && pnpm test:e2e`  |
+| Quality gate | Workflow     | Runs on      | Local command                  |
+| ------------ | ------------ | ------------ | ------------------------------ |
+| `Format`     | `SCIS CI`    | PR to `dev`  | `pnpm format:check`            |
+| `Lint`       | `SCIS CI`    | PR to `dev`  | `pnpm lint`                    |
+| `Typecheck`  | `SCIS CI`    | PR to `dev`  | `pnpm typecheck`               |
+| `Test`       | `SCIS CI`    | PR to `dev`  | `pnpm test`                    |
+| `Build`      | `SCIS CI`    | PR to `dev`  | `pnpm build`                   |
+| `Changeset`  | `SCIS CI`    | PR to `dev`  | `pnpm changeset status`        |
+| `Validate`   | `SCIS CI`    | PR to `dev`  | none, requires all gates above |
+| `Labels`     | `SCIS Board` | PR to `dev`  | none                           |
+| `E2E`        | `SCIS E2E`   | PR to `main` | `pnpm build && pnpm test:e2e`  |
 
 - Manual run: Actions tab, `SCIS E2E`, "Run workflow".
 - Formatting fix: `pnpm format`.
@@ -109,5 +110,9 @@ Board: [SCIS Platform](https://github.com/users/BCIT-BARRY/projects/8)
 - A PR that completes an issue says `Closes #N`. It links the PR under Development and closes the issue on merge to `dev`.
 - A PR with partial work says `Refs #N`.
 - Release PRs list the closed issues under Issues closed.
-- Priority labels: `P0` critical, `P1` high, `P2` medium, `P3` low. Set at triage.
+- Priority labels: `P0` critical, `P1` high, `P2` medium, `P3` low.
 - Area labels: `area:frontend`, `area:backend`, `area:infra`, `area:docs`.
+- Issue forms require both. `SCIS Issue Labels` sets the labels from the answers.
+- The `Labels` check requires one priority label and one area label on every PR to `dev`.
+- A PR gets them from the issues it references. Add them in the PR sidebar when it references none.
+- Dependabot PRs and release PRs are exempt.
