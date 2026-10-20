@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { offerAction } from "@/app/actions/initiatives";
-import {
-  ActionForm,
-  SubmitButton,
-  TextArea,
-  TextField,
-} from "@/components/ui/form";
+import { EmailField, NameField } from "@/components/ui/fields";
+import { ActionForm, SubmitButton, TextArea } from "@/components/ui/form";
+import { FormSuccess } from "@/components/ui/FormSuccess";
 import type { OfferKind } from "@/lib/domain/catalog";
+import { offerSchema } from "@/lib/validation";
 
 export function OfferForm({
   initiativeId,
@@ -24,33 +22,30 @@ export function OfferForm({
   return (
     <ActionForm
       action={offerAction.bind(null, initiativeId)}
+      schema={offerSchema}
       success={(firstName) => (
-        <>
-          <h2>Thanks, {firstName}.</h2>
-          <p className="muted">
+        <FormSuccess
+          icon="heart"
+          title={`Thanks, ${firstName}.`}
+          actions={
+            <Link
+              href={`/initiatives/${initiativeId}`}
+              className="btn btn-primary"
+            >
+              Back to the initiative
+            </Link>
+          }
+        >
+          <p>
             Your offer went straight to the organizers. They&apos;ll be in touch
             by email.
           </p>
-          <Link href={`/initiatives/${initiativeId}`} className="btn btn-ghost">
-            Back to the initiative
-          </Link>
-        </>
+        </FormSuccess>
       )}
     >
       <input type="hidden" name="kind" value={kind} />
-      <TextField
-        name="name"
-        label="Your name"
-        autoComplete="name"
-        defaultValue={defaults.name}
-      />
-      <TextField
-        name="email"
-        label="Email"
-        type="email"
-        autoComplete="email"
-        defaultValue={defaults.email}
-      />
+      <NameField label="Your name" defaultValue={defaults.name} />
+      <EmailField defaultValue={defaults.email} />
       <TextArea
         name="note"
         label={noteLabel}

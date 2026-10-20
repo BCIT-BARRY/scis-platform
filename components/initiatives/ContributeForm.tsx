@@ -1,6 +1,7 @@
 "use client";
 
 import { contributeAction } from "@/app/actions/initiatives";
+import { EmailField, NameField } from "@/components/ui/fields";
 import {
   ActionForm,
   ChoiceChips,
@@ -8,6 +9,8 @@ import {
   TextField,
 } from "@/components/ui/form";
 import { CONTRIBUTION_PRESETS } from "@/lib/domain/catalog";
+import { MASKS } from "@/lib/input";
+import { contributionSchema } from "@/lib/validation";
 
 const AMOUNTS = CONTRIBUTION_PRESETS.map((amount) => ({
   value: String(amount),
@@ -26,7 +29,10 @@ export function ContributeForm({
   defaults: { name?: string; email?: string };
 }) {
   return (
-    <ActionForm action={contributeAction.bind(null, initiativeId)}>
+    <ActionForm
+      action={contributeAction.bind(null, initiativeId)}
+      schema={contributionSchema}
+    >
       <ChoiceChips
         name="preset"
         legend="Amount"
@@ -37,6 +43,9 @@ export function ContributeForm({
         name="custom"
         label="Or enter another amount in dollars"
         inputMode="numeric"
+        autoComplete="off"
+        maxLength={5}
+        mask={MASKS.wholeNumber}
         required={false}
       />
       <ChoiceChips
@@ -45,17 +54,9 @@ export function ContributeForm({
         options={FREQUENCIES}
         defaultValue="once"
       />
-      <TextField
-        name="name"
-        label="Name"
-        autoComplete="name"
-        defaultValue={defaults.name}
-      />
-      <TextField
-        name="email"
+      <NameField label="Name" defaultValue={defaults.name} />
+      <EmailField
         label="Email for your receipt"
-        type="email"
-        autoComplete="email"
         defaultValue={defaults.email}
       />
       <SubmitButton

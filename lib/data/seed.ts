@@ -62,7 +62,7 @@ function initiative(
   return {
     status: "published",
     ownerId: null,
-    proposer: { name: "SCIS sample data", email: "sample@sharingcircular.org" },
+    proposer: { name: "SCIS sample data", email: "sample@example.org" },
     raisedCents: raised * 100,
     featured: false,
     advancementRequested: false,

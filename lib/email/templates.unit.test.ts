@@ -116,3 +116,9 @@ test("local Supabase matches the password rule and throttles auth emails", () =>
   expect(config).toContain("minimum_password_length = 8");
   expect(config).toMatch(/\[auth\.email\][\s\S]*?max_frequency = "60s"/);
 });
+
+test("the footer address opens Google Maps in a new tab", () => {
+  expect(authTemplateHtml("recovery")).toContain(
+    'href="https://www.google.com/maps/search/?api=1&amp;query=1308%20Merritt%20Street%2C%20Victoria%2C%20BC%20V8X%202P6" target="_blank" rel="noopener noreferrer"',
+  );
+});

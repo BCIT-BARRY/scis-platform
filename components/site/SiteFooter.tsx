@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CONTACT, PAGES, POLICIES } from "@/lib/content";
+import { siteHost, siteUrl } from "@/lib/site";
+import { AddressLink } from "./AddressLink";
 import { CloudEdge } from "./Decor";
 import styles from "./SiteFooter.module.css";
 
@@ -21,7 +23,7 @@ export function SiteFooter() {
             </Link>
             <p className={styles.strong}>community infrastructure network</p>
             <address>
-              {CONTACT.address}
+              <AddressLink />
               <br />
               <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
             </address>
@@ -64,8 +66,8 @@ export function SiteFooter() {
             Sharing &amp; Circular Innovations Society ©{" "}
             {new Date().getFullYear()}
           </p>
-          <a href="https://scis-platforms.vercel.app" className={styles.credit}>
-            scis-platforms.vercel.app
+          <a href={siteUrl()} className={styles.credit}>
+            {siteHost()}
           </a>
           <ul className={styles.policies}>
             {POLICIES.map((link) => (

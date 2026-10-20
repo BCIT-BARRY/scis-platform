@@ -786,7 +786,7 @@
 }
 
 .formCard :global(.chip) span {
-  min-height: 0;
+  min-height: 44px;
   padding: 10px 16px 10px 10px;
   gap: 6px;
   border: 0;

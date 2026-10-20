@@ -1,12 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { contactAction } from "@/app/actions/site";
-import {
-  ActionForm,
-  SubmitButton,
-  TextArea,
-  TextField,
-} from "@/components/ui/form";
+import { EmailField, NameField } from "@/components/ui/fields";
+import { ActionForm, SubmitButton, TextArea } from "@/components/ui/form";
+import { FormSuccess } from "@/components/ui/FormSuccess";
+import { contactSchema } from "@/lib/validation";
 
 export function ContactForm({
   defaults,
@@ -22,28 +21,25 @@ export function ContactForm({
   return (
     <ActionForm
       action={contactAction}
+      schema={contactSchema}
       success={() => (
-        <>
-          <h2>Message sent</h2>
-          <p className="muted">Thanks. We&apos;ll get back to you soon.</p>
-        </>
+        <FormSuccess
+          icon="check"
+          title="Message sent"
+          actions={
+            <Link href="/initiatives" className="btn btn-primary">
+              Browse initiatives
+            </Link>
+          }
+        >
+          <p>Thanks. We&apos;ll get back to you soon, by email.</p>
+        </FormSuccess>
       )}
     >
       {topic && <input type="hidden" name="topic" value={topic} />}
       <div className="form-pair">
-        <TextField
-          name="name"
-          label="Your name"
-          autoComplete="name"
-          defaultValue={defaults.name}
-        />
-        <TextField
-          name="email"
-          label="Email"
-          type="email"
-          autoComplete="email"
-          defaultValue={defaults.email}
-        />
+        <NameField label="Your name" defaultValue={defaults.name} />
+        <EmailField defaultValue={defaults.email} />
       </div>
       <TextArea name="message" label={messageLabel} maxLength={2000} />
       <SubmitButton className="btn-block">{submitLabel}</SubmitButton>

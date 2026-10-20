@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import { supportAction } from "@/app/actions/initiatives";
-import {
-  ActionForm,
-  Checkbox,
-  SubmitButton,
-  TextField,
-} from "@/components/ui/form";
+import { EmailField, NameField, PostalCodeField } from "@/components/ui/fields";
+import { ActionForm, Checkbox, SubmitButton } from "@/components/ui/form";
+import { FormSuccess } from "@/components/ui/FormSuccess";
+import { supportSchema } from "@/lib/validation";
 
 export function SupportForm({
   initiativeId,
@@ -23,39 +21,29 @@ export function SupportForm({
   return (
     <ActionForm
       action={supportAction.bind(null, initiativeId)}
+      schema={supportSchema(counting)}
       aria-label={counting ? "Add your name" : "Get involved"}
       success={(firstName) => (
-        <>
-          <h3>You&apos;re in, {firstName}!</h3>
-          <p className="muted">
+        <FormSuccess
+          icon="heart"
+          title={`You're in, ${firstName}!`}
+          actions={
+            <Link href="/initiatives" className="btn btn-primary">
+              Browse more initiatives
+            </Link>
+          }
+        >
+          <p>
             We&apos;ll keep you posted as {initiativeName} grows. Sharing it
             with neighbours is the fastest way to help.
           </p>
-          <Link href="/initiatives" className="btn btn-ghost btn-sm">
-            Browse more initiatives
-          </Link>
-        </>
+        </FormSuccess>
       )}
     >
-      <TextField
-        name="name"
-        label="Full name"
-        autoComplete="name"
-        defaultValue={defaults.name}
-      />
-      <TextField
-        name="email"
-        label="Email"
-        type="email"
-        autoComplete="email"
-        defaultValue={defaults.email}
-      />
-      <TextField
-        name="postalCode"
-        label="Postal code"
+      <NameField defaultValue={defaults.name} />
+      <EmailField defaultValue={defaults.email} />
+      <PostalCodeField
         hint="Confirms you're local. Never shown publicly."
-        autoComplete="postal-code"
-        maxLength={7}
         required={counting}
         defaultValue={defaults.postalCode}
       />

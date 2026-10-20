@@ -85,7 +85,7 @@ export async function signUpAction(
     }
     if (data.session) redirect("/dashboard");
     // Supabase answers the same for a taken email, so this never reveals one.
-    return { status: "success", message: profile.email };
+    return { status: "success", message: profile.email, values };
   }
 
   if (await findUserByEmail(profile.email)) {
@@ -156,7 +156,7 @@ export async function requestResetAction(
     });
   }
   // Same reply either way so the form never reveals which emails exist.
-  return { status: "success", message: email };
+  return { status: "success", message: email, values: parsed.values };
 }
 
 export async function updatePasswordAction(
