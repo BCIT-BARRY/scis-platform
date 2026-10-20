@@ -4,6 +4,30 @@ All notable changes to the SCIS Platform will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-10-19 @ 21:47 PDT
+
+### Added
+
+- Sign up, log in and password reset pages on Supabase Auth
+- Dashboard and profile for signed in members
+- Link previews with branded images for every page and initiative
+- App icons, web manifest, sitemap and robots rules
+- Organization structured data for search engines
+
+### Changed
+
+- Security notices link to the password reset page
+
+### Removed
+
+- Unused starter images
+
+### Fixed
+
+- Header Log in and Get started no longer render faded
+- Email footer address and contact copy no longer turn into default blue links in Gmail
+- The release cut commit is authored by the token owner again, so its squash merge has no bot co-author
+
 ## [0.3.0] - 2026-10-19 @ 20:57 PDT
 
 ### Added
@@ -113,6 +137,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Initial SCIS platform page
 - SCIS site and Open Graph metadata
 
+[0.4.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/BCIT-BARRY/scis-platform/releases/tag/0.1.0
