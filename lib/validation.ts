@@ -60,7 +60,7 @@ export const contributionSchema = z
   })
   .transform(({ preset, custom, ...rest }) => ({
     ...rest,
-    amount: Number(custom || preset),
+    amount: /^\d+$/.test(custom || preset) ? Number(custom || preset) : NaN,
   }))
   .refine(
     ({ amount }) => Number.isInteger(amount) && amount >= 1 && amount <= 10000,
