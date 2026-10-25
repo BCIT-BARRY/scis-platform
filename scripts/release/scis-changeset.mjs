@@ -12,7 +12,7 @@ if (subcommand === "status" && !args.some((arg) => arg.startsWith("--since"))) {
 
 if (adding) {
   console.log(
-    `Start each changeset line with ${GROUPS.map((group) => `${group}:`).join(", ")}`,
+    `After the prompt, edit the new file: ### ${GROUPS.join(", ")} headings, one "- " bullet per change`,
   );
 }
 
