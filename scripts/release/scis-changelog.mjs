@@ -23,19 +23,28 @@ export function parseChangeset(text, name) {
       .slice(1, end)
       .map((line) => line.match(/:\s*(patch|minor|major)\s*$/)?.[1])
       .find(Boolean) ?? null;
-  const entries = lines
-    .slice(end + 1)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const match = line.match(/^(\w+):\s+(.+)$/);
-      if (!match || !GROUPS.includes(match[1])) {
+  const entries = [];
+  let group = null;
+  for (const line of lines.slice(end + 1).map((l) => l.trim())) {
+    if (!line) continue;
+    const heading = line.match(/^###\s+(.+)$/)?.[1];
+    if (heading !== undefined) {
+      if (!GROUPS.includes(heading)) {
         throw new Error(
-          `${name}: "${line}" must start with ${GROUPS.join(", ")} and a colon`,
+          `${name}: "${line}" must be ### followed by ${GROUPS.join(", ")}`,
         );
       }
-      return { group: match[1], text: match[2] };
-    });
+      group = heading;
+      continue;
+    }
+    const text = line.match(/^-\s+(.+)$/)?.[1];
+    if (!text || !group) {
+      throw new Error(
+        `${name}: "${line}" must be a "- " bullet under a ### ${GROUPS.join(", ")} heading`,
+      );
+    }
+    entries.push({ group, text });
+  }
   if (bump && entries.length === 0) {
     throw new Error(`${name}: ${bump} bump needs at least one entry`);
   }
