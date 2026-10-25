@@ -221,6 +221,7 @@ export const PAGES = [
 export const POLICIES = [
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/cookies", label: "Cookies" },
   { href: "/accessibility", label: "Accessibility" },
   { href: "/donation-policy", label: "Donations" },
   { href: "/refunds", label: "Refunds" },
