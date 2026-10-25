@@ -27,10 +27,14 @@ export function CtaProgram({
       aria-labelledby="cta-heading"
     >
       <div className={styles.ctaDecor} aria-hidden="true">
-        <span className={styles.ctaArch} />
-        <span className={styles.ctaDash} />
-        <span className={styles.ctaStar} />
-        <span className={styles.ctaPeach} />
+        <div className={styles.ctaDecorHalf}>
+          <span className={styles.ctaArch} />
+          <span className={styles.ctaDash} />
+          <span className={styles.ctaStar} />
+        </div>
+        <div className={styles.ctaDecorHalf}>
+          <span className={styles.ctaPeach} />
+        </div>
       </div>
       <div className="container">
         <div className={styles.ctaInner}>

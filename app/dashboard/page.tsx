@@ -53,7 +53,7 @@ export default async function DashboardPage() {
 
   return (
     <AppPage
-      eyebrow="Supporter dashboard"
+      eyebrow="Your dashboard"
       title={
         <>
           Welcome back, <Hl>{firstName(user.name)}</Hl>

@@ -12,7 +12,8 @@ export const initialFormState: FormState = { status: "idle" };
 export function formValues(formData: FormData) {
   const values: Record<string, string> = {};
   for (const [key, value] of formData) {
-    if (typeof value === "string" && !key.startsWith("$")) values[key] = value;
+    if (typeof value === "string" && !key.startsWith("$"))
+      values[key] = value.replaceAll("\0", "");
   }
   return values;
 }
