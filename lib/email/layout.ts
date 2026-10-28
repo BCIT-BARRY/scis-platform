@@ -227,7 +227,7 @@ export function renderEmail(parts: EmailParts) {
 <style>${STYLE}</style>
 </head>
 <body class="pg" style="margin:0;padding:0;width:100%;background:${COLOR.paper};-webkit-text-size-adjust:100%;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${COLOR.paper};mso-hide:all;">${escapeHtml(preheader)}${"&#847;&zwnj;&nbsp;".repeat(40)}</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${COLOR.paper};mso-hide:all;">${escapeHtml(preheader)}${"&#847;&zwnj;&nbsp;&#8199;&#65279;".repeat(120)}</div>
 <table role="presentation" class="pg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLOR.paper}" style="background:${COLOR.paper};">
 <tr><td class="wrap" align="center" style="padding:24px 16px 48px;">
 <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
