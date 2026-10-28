@@ -145,7 +145,11 @@ test("supabase signup sends the confirmation callback and never creates a profil
       data: { name: "Pat Lee", role: "organizer", postalCode: "V8X 2P6" },
     },
   });
-  expect(state).toEqual({ status: "success", message: email });
+  expect(state).toEqual({
+    status: "success",
+    message: email,
+    values: expect.objectContaining({ email, password: "" }),
+  });
   expect(await repo.findUserByEmail(email)).toBeUndefined();
 });
 
@@ -231,7 +235,11 @@ test("supabase reset points the link at the callback and the update page", async
         "https://site.example.org/auth/callback?next=%2Freset-password%2Fupdate",
     },
   );
-  expect(state).toEqual({ status: "success", message: "pat@example.test" });
+  expect(state).toEqual({
+    status: "success",
+    message: "pat@example.test",
+    values: { email: "pat@example.test" },
+  });
 });
 
 test("local reset gives the same reply without calling Supabase", async () => {

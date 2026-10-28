@@ -1,12 +1,9 @@
 "use client";
 
 import { updateProfileAction } from "@/app/actions/account";
-import {
-  ActionForm,
-  Checkbox,
-  SubmitButton,
-  TextField,
-} from "@/components/ui/form";
+import { NameField, PostalCodeField } from "@/components/ui/fields";
+import { ActionForm, Checkbox, SubmitButton } from "@/components/ui/form";
+import { profileSchema } from "@/lib/validation";
 
 export function ProfileForm({
   defaults,
@@ -14,21 +11,9 @@ export function ProfileForm({
   defaults: { name: string; postalCode: string; emailUpdates: boolean };
 }) {
   return (
-    <ActionForm action={updateProfileAction}>
-      <TextField
-        name="name"
-        label="Full name"
-        autoComplete="name"
-        defaultValue={defaults.name}
-      />
-      <TextField
-        name="postalCode"
-        label="Postal code"
-        autoComplete="postal-code"
-        maxLength={7}
-        required={false}
-        defaultValue={defaults.postalCode}
-      />
+    <ActionForm action={updateProfileAction} schema={profileSchema}>
+      <NameField defaultValue={defaults.name} />
+      <PostalCodeField required={false} defaultValue={defaults.postalCode} />
       <fieldset className="field">
         <legend>Communication preferences</legend>
         <Checkbox name="emailUpdates" defaultChecked={defaults.emailUpdates}>

@@ -4,7 +4,6 @@ import { Hl } from "@/components/site/Decor";
 import { Heading } from "@/components/site/Heading";
 import { Reveal } from "@/components/site/Reveal";
 import { EmptyState, PageHeader } from "@/components/ui/display";
-import { CONTACT } from "@/lib/content";
 import { recentUpdates } from "@/lib/data/initiatives";
 import { formatDate } from "@/lib/format";
 import styles from "./events.module.css";
@@ -47,15 +46,11 @@ export default async function EventsPage() {
               <h3>The SCIS Summit</h3>
               <p>
                 SCIS hosts a summit for the shared infrastructure community. The
-                recap is published on the SCIS website.
+                recap is available from SCIS on request.
               </p>
-              <a
-                href={`${CONTACT.website}/scis-summit-recap`}
-                className="link-arrow"
-                rel="noreferrer"
-              >
-                Summit recap
-              </a>
+              <Link href="/contact" className="link-arrow">
+                Ask for the summit recap
+              </Link>
             </Reveal>
             <Reveal delay={0.3} className="paper-card tint-violet">
               <p className="eyebrow eyebrow-white">Affinity Circles</p>

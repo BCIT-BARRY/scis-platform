@@ -22,7 +22,7 @@ test("login page renders its form", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Log in" }),
   ).toBeVisible();
   await expect(page.getByLabel("Email")).toBeVisible();
-  await expect(page.getByLabel("Password")).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
 });
 
