@@ -9,7 +9,10 @@ type ProfileRow = typeof t.profiles.$inferSelect;
 type InitiativeRow = typeof t.initiatives.$inferSelect;
 
 export const likePattern = (q: string) =>
-  `%${q.trim().replace(/[\\%_]/g, "\\$&")}%`;
+  `%${q
+    .replaceAll("\0", "")
+    .trim()
+    .replace(/[\\%_]/g, "\\$&")}%`;
 
 export function postgresRepo(): Repo {
   const db = connect();

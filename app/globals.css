@@ -119,6 +119,12 @@
   }
 }
 
+@media (max-width: 374px) {
+  :root {
+    --fs-h1: 42px;
+  }
+}
+
 *,
 *::before,
 *::after {

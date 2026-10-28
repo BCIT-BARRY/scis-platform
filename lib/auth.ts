@@ -79,7 +79,7 @@ export const getCurrentUser = cache(async () => {
 });
 
 export function safeNext(next: unknown, fallback = "/dashboard") {
-  return typeof next === "string" && /^\/(?![/\\])/.test(next)
+  return typeof next === "string" && /^\/(?![/\\])[^\p{Cc}]*$/u.test(next)
     ? next
     : fallback;
 }
