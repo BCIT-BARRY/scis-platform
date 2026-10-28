@@ -54,10 +54,9 @@ async function notifyAdmins(text: string, href: string) {
       subject: text,
       eyebrow: "Admin alert",
       heading: text,
-      text: "Open the dashboard to review it and decide.",
+      text: "Review it and decide.",
       tone: "calm",
       category: "notice",
-      action: { label: "Open the admin dashboard", href },
     });
   }
 }
@@ -90,7 +89,7 @@ export async function createProposal(
     heading: "We got your proposal.",
     text: `Thank you for proposing ${initiative.name}. SCIS reviews every proposal and replies by email within about a week.`,
     category: "account",
-    action: { label: "Open the organizer portal", href: "/organizer" },
+    action: { label: "Open your dashboard", href: "/dashboard" },
   });
   return initiative;
 }
@@ -129,7 +128,12 @@ export async function decideProposal(
       : `SCIS reviewed ${initiative.name} and is not publishing it yet. Reply to this email and we will talk through next steps.`,
     category: "notice",
     ...(approved
-      ? { action: { label: "Open the organizer portal", href: "/organizer" } }
+      ? {
+          action: {
+            label: "View initiative",
+            href: `/initiatives/${initiative.id}`,
+          },
+        }
       : {}),
   });
 }
@@ -179,7 +183,12 @@ export async function decideAdvancement(
       : `SCIS reviewed ${initiative.name} and has follow up questions before advancement. Reply to this email and we will share them.`,
     category: "notice",
     ...(approved
-      ? { action: { label: "Open the organizer portal", href: "/organizer" } }
+      ? {
+          action: {
+            label: "View initiative",
+            href: `/initiatives/${initiative.id}`,
+          },
+        }
       : {}),
   });
 }

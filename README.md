@@ -120,7 +120,7 @@ Production requires `RESEND_API_KEY`, `EMAIL_DOMAIN` (a domain verified in Resen
 | 3. Ship      | Maintainer | Merges the ship PR `SCIS Release Ship` opens to `main`   |
 | 4. Tag       | Automatic  | `SCIS Release Tag` creates the tag and GitHub Release    |
 
-- Changeset lines: one per change, starting with `Added:`, `Changed:`, `Deprecated:`, `Removed:`, `Fixed:` or `Security:`.
+- Changeset body: `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` or `### Security` headings, one `- ` bullet per change.
 - No release note: `pnpm changeset --empty`.
 - Dependabot PRs: no changeset required.
 

@@ -1,7 +1,9 @@
 import { ORGANIZATION, renderEmail, type EmailParts } from "./layout";
 
 const SITE = "{{ .SiteURL }}";
-const LINK = "{{ .ConfirmationURL }}";
+// Token hash links verify on our own route, so no PKCE cookie from the sign up request is needed.
+const confirmLink = (type: string, next = "/dashboard") =>
+  `${SITE}/auth/confirm?token_hash={{ .TokenHash }}&type=${type}&next=${next}`;
 
 type Spec = {
   subject: string;
@@ -49,8 +51,8 @@ export const AUTH_TEMPLATES: Record<string, Spec> = {
     paragraphs: [
       "Confirm that {{ .Email }} is your address to finish creating your account.",
     ],
-    action: { label: "Confirm email", href: LINK },
-    linkFallback: LINK,
+    action: { label: "Confirm email", href: confirmLink("email") },
+    linkFallback: confirmLink("email"),
     welcome: true,
     reason:
       "You are receiving this email because someone used this address to create a Sharing & Circular account.",
@@ -64,8 +66,11 @@ export const AUTH_TEMPLATES: Record<string, Spec> = {
     paragraphs: [
       "Use the button to choose a new password for {{ .Email }}. The link works once.",
     ],
-    action: { label: "Choose a new password", href: LINK },
-    linkFallback: LINK,
+    action: {
+      label: "Choose a new password",
+      href: confirmLink("recovery", "/reset-password/update"),
+    },
+    linkFallback: confirmLink("recovery", "/reset-password/update"),
     reason:
       "You are receiving this email because someone asked to reset the password for this address.",
     ignore:
@@ -79,8 +84,8 @@ export const AUTH_TEMPLATES: Record<string, Spec> = {
     paragraphs: [
       "Use the button to sign in as {{ .Email }}. The link works once.",
     ],
-    action: { label: "Sign in", href: LINK },
-    linkFallback: LINK,
+    action: { label: "Sign in", href: confirmLink("email") },
+    linkFallback: confirmLink("email"),
     reason:
       "You are receiving this email because someone asked to sign in with this address.",
     ignore: "If that was not you, ignore this email.",
@@ -93,8 +98,8 @@ export const AUTH_TEMPLATES: Record<string, Spec> = {
     paragraphs: [
       "You asked to change your account email from {{ .Email }} to {{ .NewEmail }}.",
     ],
-    action: { label: "Confirm new email", href: LINK },
-    linkFallback: LINK,
+    action: { label: "Confirm new email", href: confirmLink("email_change") },
+    linkFallback: confirmLink("email_change"),
     reason:
       "You are receiving this email because someone asked to change the email address on a Sharing & Circular account.",
     ignore:
@@ -108,8 +113,11 @@ export const AUTH_TEMPLATES: Record<string, Spec> = {
     paragraphs: [
       "Accept the invitation to set up your account as {{ .Email }}.",
     ],
-    action: { label: "Accept invitation", href: LINK },
-    linkFallback: LINK,
+    action: {
+      label: "Accept invitation",
+      href: confirmLink("invite", "/reset-password/update"),
+    },
+    linkFallback: confirmLink("invite", "/reset-password/update"),
     welcome: true,
     reason:
       "You are receiving this email because someone invited this address to Sharing & Circular.",
