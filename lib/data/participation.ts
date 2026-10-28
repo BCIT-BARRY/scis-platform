@@ -49,7 +49,7 @@ async function emailOwner(
       heading: notice.heading,
       text: notice.body,
       category: "notice",
-      action: { label: "Manage initiative", href: manageHref(initiative) },
+      action: { label: "View initiative", href: publicHref(initiative) },
       replyTo: notice.replyTo,
     });
   }
@@ -73,7 +73,7 @@ export async function addSupport(
     subject: `New supporter for ${initiative.name}`,
     eyebrow: "New supporter",
     heading: text,
-    body: "Your community is growing. Open your manage page to see everyone who has backed it.",
+    body: "Your community is growing.",
   });
   await sendEmail({
     to: input.email,
@@ -104,7 +104,7 @@ export async function recordContribution(
       subject: `New contribution to ${initiative.name}`,
       eyebrow: "New contribution",
       heading: text,
-      body: "Every gift keeps it moving. Your manage page shows the full list.",
+      body: "Every gift keeps it moving.",
     });
   } catch (error) {
     console.error(

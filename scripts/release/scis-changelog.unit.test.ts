@@ -12,7 +12,7 @@ import {
 } from "./scis-changelog.mjs";
 
 const minor =
-  '---\n"scis-platform": minor\n---\n\nAdded: login page\nFixed: footer link\n';
+  '---\n"scis-platform": minor\n---\n\n### Added\n\n- login page\n\n### Fixed\n\n- footer link\n';
 
 describe("parseChangeset", () => {
   test("reads bump and grouped entries", () => {
@@ -40,8 +40,19 @@ describe("parseChangeset", () => {
 
   test("rejects an unknown group", () => {
     expect(() =>
-      parseChangeset('---\n"scis-platform": patch\n---\n\nAdd: x\n', "b.md"),
-    ).toThrow(/b\.md.*must start with/);
+      parseChangeset(
+        '---\n"scis-platform": patch\n---\n\n### Add\n\n- x\n',
+        "b.md",
+      ),
+    ).toThrow(/b\.md.*must be ###/);
+  });
+
+  test("rejects a bullet outside a heading and the old colon lines", () => {
+    for (const body of ["- x", "Fixed: x"]) {
+      expect(() =>
+        parseChangeset(`---\n"scis-platform": patch\n---\n\n${body}\n`, "d.md"),
+      ).toThrow(/d\.md.*bullet under a ###/);
+    }
   });
 
   test("rejects a bump with no entries", () => {
