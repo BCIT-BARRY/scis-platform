@@ -4,6 +4,42 @@ All notable changes to the SCIS Platform will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-10-27 @ 20:54 PDT
+
+### Added
+
+- Inline validation on every form with the same rules as the server
+- Show password toggle, caps lock warning and live password requirements
+- A centred success state with an illustration on every form
+
+### Changed
+
+- The development strip always shows on one row, with the version, a link to the commit and the release time
+- Link previews and mobile browsers use the SCIS green as the theme colour
+- Email fields reject spaces, postal codes format as you type
+- Phone numbers display as (778) 828-7033 everywhere
+- The sign up confirmation tells you where the link went and lets you try again or change the address
+- An empty resource library now says no resources yet instead of no match
+
+### Fixed
+
+- Contribution amounts accept plain digits only, so 1e3 no longer records $1,000
+- Form fields drop null bytes instead of failing to save
+- The cookie policy appears in the footer and sitemap
+- Emails no longer link to the organizer and admin areas before they exist
+- The dashboard title fits organizers and admins too
+- The closing star, stats and button on Start, Initiatives and Resources line up at every width
+- Sign up, password reset, invite and email change links sign people in instead of showing an expired link error
+- Inbox previews no longer show text from the email body
+- Email links ask for one click before signing in, so mail scanners no longer use them up
+- Contact page and footer link to the current site and open the address in Google Maps
+- Sign up success no longer shows two log in links
+- The initiatives map loads instead of showing an empty white panel
+- Searching initiatives or resources with a null character no longer returns a server error
+- Log in no longer sends people to another site when the next link holds a hidden tab or line break
+- The page heading on small phones no longer scrolls sideways on the membership and resources pages
+- Builds no longer fail when Google Fonts is unreachable
+
 ## [0.4.0] - 2026-10-19 @ 21:47 PDT
 
 ### Added
@@ -137,6 +173,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Initial SCIS platform page
 - SCIS site and Open Graph metadata
 
+[0.5.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.1.0...0.2.0
