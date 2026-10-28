@@ -91,6 +91,12 @@ export async function requireUser(roles: Role[] | null, next: string) {
   return user;
 }
 
+export async function requireAdmin() {
+  const user = await getCurrentUser();
+  if (user?.role !== "admin") notFound();
+  return user;
+}
+
 export async function startLocalSession(userId: string) {
   const secret = sessionSecret();
   if (!secret) throw new Error("SESSION_SECRET is not set");
