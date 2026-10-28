@@ -24,21 +24,24 @@ declare global {
   interface Window {
     google?: typeof google;
     __scisMapsReady?: Promise<void>;
+    __scisMapsInit?: () => void;
   }
 }
 
 function loadMaps(key: string) {
-  if (window.google?.maps) return Promise.resolve();
-  if (!window.__scisMapsReady) {
-    window.__scisMapsReady = new Promise<void>((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=marker&loading=async`;
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error("Google Maps failed to load"));
-      document.head.append(script);
-    });
-  }
+  window.__scisMapsReady ??= new Promise<void>((resolve, reject) => {
+    window.__scisMapsInit = () => {
+      Promise.all([
+        google.maps.importLibrary("maps"),
+        google.maps.importLibrary("marker"),
+      ]).then(() => resolve(), reject);
+    };
+    const script = document.createElement("script");
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&loading=async&callback=__scisMapsInit`;
+    script.async = true;
+    script.onerror = () => reject(new Error("Google Maps failed to load"));
+    document.head.append(script);
+  });
   return window.__scisMapsReady;
 }
 
@@ -75,7 +78,7 @@ export function GoogleMap({ pins, apiKey }: { pins: Pin[]; apiKey: string }) {
             title: `${pin.name}, ${pin.city}`,
             content: dot,
           });
-          marker.addListener("click", () => {
+          marker.addEventListener("gmp-click", () => {
             router.push(`/initiatives/${pin.id}`);
           });
           markers.push(marker);
