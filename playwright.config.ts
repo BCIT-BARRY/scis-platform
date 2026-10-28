@@ -1,20 +1,26 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 const isCI = !!process.env.CI;
+const baseURL = `http://localhost:${process.env.PORT ?? 3000}`;
 
 export default defineConfig({
   testDir: "./e2e",
   forbidOnly: isCI,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL,
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "pnpm start",
-    url: "http://localhost:3000",
+    // pnpm start moves next into its own process group, which Playwright cannot kill, so teardown hangs
+    command: "node node_modules/next/dist/bin/next start",
+    url: baseURL,
     reuseExistingServer: false,
-    env: { SEED_SAMPLE_DATA: "true" },
+    env: {
+      SEED_SAMPLE_DATA: "true",
+      SESSION_SECRET: randomBytes(32).toString("hex"),
+    },
   },
 });
