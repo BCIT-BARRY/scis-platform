@@ -199,3 +199,15 @@ export const profileSchema = z.object({
   postalCode: optionalPostalCode,
   emailUpdates: z.literal("on").optional(),
 });
+
+const supporterCount = z
+  .string()
+  .trim()
+  .regex(/^\d{1,6}$/, "Enter a whole number from 1 to 999999")
+  .transform(Number)
+  .pipe(z.number().min(1, "Enter a whole number from 1 to 999999"));
+
+export const thresholdsSchema = z.object({
+  interest: supporterCount,
+  forming: supporterCount,
+});
