@@ -110,6 +110,7 @@ Production requires `RESEND_API_KEY`, `EMAIL_DOMAIN` (a domain verified in Resen
 - Component tests: `*.component.test.tsx`.
 - E2E tests: `e2e/`, run against a production build.
 - First E2E run: `pnpm exec playwright install chromium`.
+- E2E port: `PORT=3100 pnpm test:e2e`, default 3000.
 
 ## Releases
 
