@@ -37,7 +37,7 @@ This file is the reference for the platform look and feel. It supersedes issue #
 
 - Display font: Bricolage Grotesque, token `--font-display`. Used for headings.
 - Body font: Instrument Sans, token `--font-body`. Body size is 16px, line height 1.4.
-- Fonts load in `app/layout.tsx` through `next/font/google`.
+- Fonts load in `app/layout.tsx` through `next/font/local` from `app/fonts/`.
 
 | Token            | 1200px and up | 810 to 1199px | Under 810px |
 | ---------------- | ------------- | ------------- | ----------- |

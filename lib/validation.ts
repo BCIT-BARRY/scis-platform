@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { collapseSpaces } from "@/lib/input";
 import {
   INITIATIVE_TYPES,
   OFFER_KINDS,
@@ -8,20 +9,32 @@ import {
 
 const name = z
   .string()
-  .trim()
-  .min(1, "Please enter your name")
-  .max(100, "Keep your name under 100 characters");
+  .transform(collapseSpaces)
+  .pipe(
+    z
+      .string()
+      .min(1, "Please enter your name")
+      .max(100, "Keep your name under 100 characters")
+      .regex(/\p{L}/u, "Use letters in your name"),
+  );
 const email = z
   .string()
   .trim()
   .toLowerCase()
+  .min(1, "Enter your email address")
   .pipe(z.email("Enter a valid email address"));
 const optionalPostalCode = z
   .string()
-  .trim()
-  .toUpperCase()
-  .regex(/^([A-Z]\d[A-Z] ?\d[A-Z]\d)?$/, "Enter a valid Canadian postal code")
-  .transform((code) => code && `${code.slice(0, 3)} ${code.slice(-3)}`);
+  .transform((code) => code.replace(/\s+/g, "").toUpperCase())
+  .pipe(
+    z
+      .string()
+      .regex(
+        /^([A-Z]\d[A-Z]\d[A-Z]\d)?$/,
+        "Enter a valid Canadian postal code",
+      ),
+  )
+  .transform((code) => code && `${code.slice(0, 3)} ${code.slice(3)}`);
 const consent = z.literal("on", {
   error: "Please agree before continuing",
 });
@@ -60,7 +73,7 @@ export const contributionSchema = z
   })
   .transform(({ preset, custom, ...rest }) => ({
     ...rest,
-    amount: Number(custom || preset),
+    amount: /^\d+$/.test(custom || preset) ? Number(custom || preset) : NaN,
   }))
   .refine(
     ({ amount }) => Number.isInteger(amount) && amount >= 1 && amount <= 10000,
@@ -140,10 +153,19 @@ export const settingsSchema = z.object({
   forming: threshold,
 });
 
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 128;
+export const PASSWORD_RULES = [
+  {
+    label: `At least ${PASSWORD_MIN} characters`,
+    met: (value: string) => value.length >= PASSWORD_MIN,
+  },
+];
+
 const password = z
   .string()
-  .min(8, "Use at least 8 characters")
-  .max(128, "Keep your password under 128 characters");
+  .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters`)
+  .max(PASSWORD_MAX, `Keep your password under ${PASSWORD_MAX} characters`);
 
 export const signupSchema = z.object({
   name,
@@ -163,7 +185,10 @@ export const loginSchema = z.object({
 export const resetRequestSchema = z.object({ email });
 
 export const newPasswordSchema = z
-  .object({ password, confirm: z.string() })
+  .object({
+    password,
+    confirm: z.string().min(1, "Confirm your new password"),
+  })
   .refine((v) => v.password === v.confirm, {
     path: ["confirm"],
     message: "Passwords do not match",

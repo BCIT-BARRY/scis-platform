@@ -4,10 +4,11 @@ import { CloudEdge, Hl, Icon } from "@/components/site/Decor";
 import { FaqSection } from "@/components/site/FaqSection";
 import { Heading } from "@/components/site/Heading";
 import { Reveal } from "@/components/site/Reveal";
+import { AddressLink } from "@/components/site/AddressLink";
 import { getCurrentUser } from "@/lib/auth";
 import { CONTACT } from "@/lib/content";
 import styles from "./contact.module.css";
-import { pageMetadata } from "@/lib/site";
+import { pageMetadata, siteHost, siteUrl } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -79,9 +80,7 @@ export default async function ContactPage() {
                   </span>
                   <div className={styles.text}>
                     <span>Website</span>
-                    <a href={CONTACT.website} rel="noreferrer">
-                      sharingcircular.org
-                    </a>
+                    <a href={siteUrl()}>{siteHost()}</a>
                   </div>
                 </div>
                 <div className={styles.row}>
@@ -99,7 +98,9 @@ export default async function ContactPage() {
                   </span>
                   <div className={styles.text}>
                     <span>Where</span>
-                    <address>{CONTACT.address}</address>
+                    <address>
+                      <AddressLink />
+                    </address>
                   </div>
                 </div>
               </Reveal>

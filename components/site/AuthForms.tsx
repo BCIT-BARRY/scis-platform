@@ -8,16 +8,63 @@ import {
   updatePasswordAction,
 } from "@/app/actions/auth";
 import {
+  EmailField,
+  NameField,
+  PasswordField,
+  PostalCodeField,
+} from "@/components/ui/fields";
+import {
   ActionForm,
   ChoiceChips,
   SubmitButton,
-  TextField,
+  type SuccessControls,
 } from "@/components/ui/form";
+import { FormSuccess } from "@/components/ui/FormSuccess";
+import {
+  loginSchema,
+  newPasswordSchema,
+  resetRequestSchema,
+  signupSchema,
+} from "@/lib/validation";
 
 const ROLES = [
   { value: "supporter", label: "Support initiatives" },
   { value: "organizer", label: "Propose or run an initiative" },
 ];
+
+function InboxHelp({
+  controls,
+  retryFocus,
+}: {
+  controls: SuccessControls;
+  retryFocus: string;
+}) {
+  return (
+    <>
+      <p className="small muted">
+        No email after a minute? Check spam, or{" "}
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => controls.reset({}, retryFocus)}
+        >
+          try again
+        </button>
+        .
+      </p>
+      <p className="small muted">
+        Wrong address?{" "}
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => controls.reset({ email: "" }, "email")}
+        >
+          Use a different email
+        </button>
+      </p>
+    </>
+  );
+}
 
 export function SignUpForm({
   defaultRole,
@@ -27,15 +74,15 @@ export function SignUpForm({
   return (
     <ActionForm
       action={signUpAction}
-      success={(email) => (
-        <>
-          <h2>Check your email</h2>
-          <p className="muted">
-            If {email} is new here, we sent a confirmation link to finish
-            creating your account. Already registered?{" "}
-            <Link href="/login">Log in</Link>.
+      schema={signupSchema}
+      success={(email, controls) => (
+        <FormSuccess icon="mail" title="Check your inbox">
+          <p>
+            We sent a confirmation link to <strong>{email}</strong>. Open it to
+            finish creating your account.
           </p>
-        </>
+          <InboxHelp controls={controls} retryFocus="password" />
+        </FormSuccess>
       )}
     >
       <ChoiceChips
@@ -44,21 +91,11 @@ export function SignUpForm({
         options={ROLES}
         defaultValue={defaultRole}
       />
-      <TextField name="name" label="Full name" autoComplete="name" />
-      <TextField name="email" label="Email" type="email" autoComplete="email" />
-      <TextField
-        name="password"
-        label="Password"
-        type="password"
-        autoComplete="new-password"
-        hint="At least 8 characters."
-      />
-      <TextField
-        name="postalCode"
-        label="Postal code"
+      <NameField />
+      <EmailField />
+      <PasswordField showRules />
+      <PostalCodeField
         hint="Helps us show initiatives near you."
-        autoComplete="postal-code"
-        maxLength={7}
         required={false}
       />
       <p className="small muted">
@@ -75,15 +112,10 @@ export function SignUpForm({
 
 export function LogInForm({ next }: { next: string }) {
   return (
-    <ActionForm action={logInAction}>
+    <ActionForm action={logInAction} schema={loginSchema}>
       {next && <input type="hidden" name="next" value={next} />}
-      <TextField name="email" label="Email" type="email" autoComplete="email" />
-      <TextField
-        name="password"
-        label="Password"
-        type="password"
-        autoComplete="current-password"
-      />
+      <EmailField />
+      <PasswordField current />
       <p className="small">
         <Link href="/reset-password">Forgot your password?</Link>
       </p>
@@ -98,16 +130,26 @@ export function ResetRequestForm() {
   return (
     <ActionForm
       action={requestResetAction}
-      success={(email) => (
-        <>
-          <h2>Check your email</h2>
-          <p className="muted">
-            If {email} has an account, a reset link is on its way.
+      schema={resetRequestSchema}
+      success={(email, controls) => (
+        <FormSuccess
+          icon="mail"
+          title="Check your inbox"
+          actions={
+            <Link href="/login" className="btn btn-ghost">
+              Back to log in
+            </Link>
+          }
+        >
+          <p>
+            If an account exists for <strong>{email}</strong>, a reset link is
+            on its way.
           </p>
-        </>
+          <InboxHelp controls={controls} retryFocus="email" />
+        </FormSuccess>
       )}
     >
-      <TextField name="email" label="Email" type="email" autoComplete="email" />
+      <EmailField />
       <SubmitButton pendingLabel="Sending…" className="btn-block">
         Send reset link
       </SubmitButton>
@@ -117,19 +159,12 @@ export function ResetRequestForm() {
 
 export function NewPasswordForm() {
   return (
-    <ActionForm action={updatePasswordAction}>
-      <TextField
-        name="password"
-        label="New password"
-        type="password"
-        autoComplete="new-password"
-        hint="At least 8 characters."
-      />
-      <TextField
+    <ActionForm action={updatePasswordAction} schema={newPasswordSchema}>
+      <PasswordField label="New password" showRules />
+      <PasswordField
         name="confirm"
         label="Confirm new password"
-        type="password"
-        autoComplete="new-password"
+        matches="password"
       />
       <SubmitButton pendingLabel="Saving…" className="btn-block">
         Save new password

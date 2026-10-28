@@ -1,4 +1,4 @@
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { BLOCK_SELECTOR } from "@/lib/motion";
 import { PageMotion } from "@/components/site/PageMotion";
 import { PreviewBanner } from "@/components/site/PreviewBanner";
@@ -8,16 +8,16 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { siteMetadata, siteViewport } from "@/lib/site";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
+const bricolage = localFont({
+  src: "./fonts/BricolageGrotesque.woff2",
   variable: "--font-bricolage",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
 });
 
-const instrument = Instrument_Sans({
+const instrument = localFont({
+  src: "./fonts/InstrumentSans.woff2",
   variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "400 600",
 });
 
 export const metadata = siteMetadata;

@@ -1,5 +1,6 @@
 "use server";
 
+import type { EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import {
   authMode,
@@ -19,6 +20,13 @@ import {
   resetRequestSchema,
   signupSchema,
 } from "@/lib/validation";
+
+const OTP_TYPES: EmailOtpType[] = [
+  "email",
+  "recovery",
+  "invite",
+  "email_change",
+];
 
 const siteUrl = () =>
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -85,7 +93,7 @@ export async function signUpAction(
     }
     if (data.session) redirect("/dashboard");
     // Supabase answers the same for a taken email, so this never reveals one.
-    return { status: "success", message: profile.email };
+    return { status: "success", message: profile.email, values };
   }
 
   if (await findUserByEmail(profile.email)) {
@@ -141,6 +149,23 @@ export async function logInAction(
   redirect(safeNext(formData.get("next")));
 }
 
+export async function confirmLinkAction(formData: FormData) {
+  const tokenHash = formData.get("token_hash");
+  const type = OTP_TYPES.find((t) => t === formData.get("type"));
+  const next = safeNext(formData.get("next"));
+  if (typeof tokenHash === "string" && tokenHash && type) {
+    if (authMode() === "supabase") {
+      const supabase = await supabaseServer();
+      const { error } = await supabase.auth.verifyOtp({
+        type,
+        token_hash: tokenHash,
+      });
+      if (!error) redirect(next);
+    }
+  }
+  redirect(`/login?error=link&next=${encodeURIComponent(next)}`);
+}
+
 export async function requestResetAction(
   _: FormState,
   formData: FormData,
@@ -156,7 +181,7 @@ export async function requestResetAction(
     });
   }
   // Same reply either way so the form never reveals which emails exist.
-  return { status: "success", message: email };
+  return { status: "success", message: email, values: parsed.values };
 }
 
 export async function updatePasswordAction(

@@ -1,4 +1,5 @@
 import type { InitiativeType } from "@/lib/domain/catalog";
+import { formatPhone } from "@/lib/phone";
 
 export const HERO_EYEBROW = "Tool libraries · repair cafés · makerspaces";
 export const HERO_EYEBROW_MORE = " · libraries of things";
@@ -197,12 +198,15 @@ const POSTAL_ADDRESS = {
   postalCode: "V8X 2P6",
 };
 
+const ADDRESS = `${POSTAL_ADDRESS.street}, ${POSTAL_ADDRESS.city}, ${POSTAL_ADDRESS.region} ${POSTAL_ADDRESS.postalCode}`;
+const PHONE_E164 = "+17788287033";
+
 export const CONTACT = {
   postalAddress: POSTAL_ADDRESS,
-  address: `${POSTAL_ADDRESS.street}, ${POSTAL_ADDRESS.city}, ${POSTAL_ADDRESS.region} ${POSTAL_ADDRESS.postalCode}`,
-  phone: "(778) 828 7033",
-  phoneHref: "tel:+17788287033",
-  website: "https://www.sharingcircular.org",
+  address: ADDRESS,
+  mapsHref: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`,
+  phone: formatPhone(PHONE_E164),
+  phoneHref: `tel:${PHONE_E164}`,
 };
 
 export const PAGES = [
@@ -221,6 +225,7 @@ export const PAGES = [
 export const POLICIES = [
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/cookies", label: "Cookies" },
   { href: "/accessibility", label: "Accessibility" },
   { href: "/donation-policy", label: "Donations" },
   { href: "/refunds", label: "Refunds" },

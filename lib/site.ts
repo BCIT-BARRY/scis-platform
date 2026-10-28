@@ -6,6 +6,7 @@ export const siteName = "Sharing & Circular";
 export const orgName = "Sharing and Circular Innovations Society";
 export const siteUrl = () =>
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+export const siteHost = () => new URL(siteUrl()).host;
 
 const description =
   "Find, support, and start tool libraries, repair cafés, makerspaces, and libraries of things near you, with the Sharing and Circular Innovations Society.";
@@ -25,7 +26,7 @@ export const siteMetadata = {
   twitter: { card: "summary_large_image", title: siteName, description },
 } satisfies Metadata;
 
-export const siteViewport: Viewport = { themeColor: BRAND.paper };
+export const siteViewport: Viewport = { themeColor: BRAND.pineDeep };
 
 // Page level openGraph replaces the layout one, so every page repeats the shared fields.
 export function pageMetadata({
@@ -68,7 +69,6 @@ export function organizationJsonLd() {
     url: siteUrl(),
     logo: `${siteUrl()}/images/site-logo-full.png`,
     telephone: CONTACT.phoneHref.replace("tel:", ""),
-    sameAs: [CONTACT.website],
     address: {
       "@type": "PostalAddress",
       streetAddress: street,

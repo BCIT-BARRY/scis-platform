@@ -5,11 +5,11 @@ import { AUTH_TEMPLATES, authTemplateHtml } from "./auth-templates";
 const variable = (name: string) => new RegExp(`\\{\\{\\s*\\.${name}\\s*\\}\\}`);
 
 const TEMPLATES = {
-  confirmation: variable("ConfirmationURL"),
-  recovery: variable("ConfirmationURL"),
-  magic_link: variable("ConfirmationURL"),
-  email_change: variable("ConfirmationURL"),
-  invite: variable("ConfirmationURL"),
+  confirmation: variable("TokenHash"),
+  recovery: variable("TokenHash"),
+  magic_link: variable("TokenHash"),
+  email_change: variable("TokenHash"),
+  invite: variable("TokenHash"),
   reauthentication: variable("Token"),
   password_changed_notification: variable("Email"),
   email_changed_notification: variable("OldEmail"),
@@ -115,4 +115,10 @@ test("visible template copy has no dashes and short sentences", () => {
 test("local Supabase matches the password rule and throttles auth emails", () => {
   expect(config).toContain("minimum_password_length = 8");
   expect(config).toMatch(/\[auth\.email\][\s\S]*?max_frequency = "60s"/);
+});
+
+test("the footer address opens Google Maps in a new tab", () => {
+  expect(authTemplateHtml("recovery")).toContain(
+    'href="https://www.google.com/maps/search/?api=1&amp;query=1308%20Merritt%20Street%2C%20Victoria%2C%20BC%20V8X%202P6" target="_blank" rel="noopener noreferrer"',
+  );
 });

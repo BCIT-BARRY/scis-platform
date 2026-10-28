@@ -3,6 +3,7 @@ import { repo } from "@/lib/data";
 import { initialFormState } from "@/lib/forms";
 import { verifyPassword } from "@/lib/password";
 import {
+  confirmLinkAction,
   logInAction,
   requestResetAction,
   signUpAction,
@@ -17,6 +18,7 @@ const supabase = vi.hoisted(() => ({
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
   getUser: vi.fn(),
+  verifyOtp: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -76,6 +78,7 @@ beforeEach(() => {
     supabase.resetPasswordForEmail,
     supabase.updateUser,
     supabase.getUser,
+    supabase.verifyOtp,
   ]) {
     mock.mockReset();
   }
@@ -142,7 +145,11 @@ test("supabase signup sends the confirmation callback and never creates a profil
       data: { name: "Pat Lee", role: "organizer", postalCode: "V8X 2P6" },
     },
   });
-  expect(state).toEqual({ status: "success", message: email });
+  expect(state).toEqual({
+    status: "success",
+    message: email,
+    values: expect.objectContaining({ email, password: "" }),
+  });
   expect(await repo.findUserByEmail(email)).toBeUndefined();
 });
 
@@ -228,7 +235,11 @@ test("supabase reset points the link at the callback and the update page", async
         "https://site.example.org/auth/callback?next=%2Freset-password%2Fupdate",
     },
   );
-  expect(state).toEqual({ status: "success", message: "pat@example.test" });
+  expect(state).toEqual({
+    status: "success",
+    message: "pat@example.test",
+    values: { email: "pat@example.test" },
+  });
 });
 
 test("local reset gives the same reply without calling Supabase", async () => {
@@ -305,4 +316,52 @@ test("supabase password update calls updateUser for the session member", async (
   expect(supabase.updateUser).toHaveBeenCalledWith({
     password: "new password",
   });
+});
+
+test("a confirm link verifies only on submit and goes to next", async () => {
+  supabase.mode = "supabase";
+  supabase.verifyOtp.mockResolvedValue({ error: null });
+  await expect(
+    redirectsTo(
+      confirmLinkAction(
+        form({
+          token_hash: "abc",
+          type: "recovery",
+          next: "/reset-password/update",
+        }),
+      ),
+    ),
+  ).resolves.toBe("redirect:/reset-password/update");
+  expect(supabase.verifyOtp).toHaveBeenCalledWith({
+    type: "recovery",
+    token_hash: "abc",
+  });
+});
+
+test("a used confirm link goes to log in with an error and keeps next", async () => {
+  supabase.mode = "supabase";
+  supabase.verifyOtp.mockResolvedValue({ error: { code: "otp_expired" } });
+  await expect(
+    redirectsTo(
+      confirmLinkAction(
+        form({ token_hash: "abc", type: "email", next: "/dashboard" }),
+      ),
+    ),
+  ).resolves.toBe("redirect:/login?error=link&next=%2Fdashboard");
+});
+
+test("a confirm link refuses an unknown type and an open redirect", async () => {
+  supabase.mode = "supabase";
+  supabase.verifyOtp.mockResolvedValue({ error: null });
+  await expect(
+    redirectsTo(confirmLinkAction(form({ token_hash: "abc", type: "sms" }))),
+  ).resolves.toBe("redirect:/login?error=link&next=%2Fdashboard");
+  expect(supabase.verifyOtp).not.toHaveBeenCalled();
+  await expect(
+    redirectsTo(
+      confirmLinkAction(
+        form({ token_hash: "abc", type: "email", next: "//evil.test" }),
+      ),
+    ),
+  ).resolves.toBe("redirect:/dashboard");
 });

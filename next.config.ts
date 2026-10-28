@@ -1,4 +1,25 @@
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+import { repository, version } from "./package.json";
+
+const heading = `## [${version}] - `;
+const releasedAt =
+  readFileSync("CHANGELOG.md", "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith(heading))
+    ?.slice(heading.length)
+    .trim() ?? "";
+
+function commitSha() {
+  if (process.env.VERCEL_GIT_COMMIT_SHA)
+    return process.env.VERCEL_GIT_COMMIT_SHA;
+  try {
+    return execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
+  } catch {
+    return "";
+  }
+}
 
 const scriptSrc = [
   "'self'",
@@ -38,6 +59,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
+  env: {
+    NEXT_PUBLIC_RELEASED_AT: releasedAt,
+    NEXT_PUBLIC_COMMIT_SHA: commitSha(),
+    NEXT_PUBLIC_REPOSITORY_URL: repository.url,
+  },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   images: {
     qualities: [75, 90],

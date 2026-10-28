@@ -79,7 +79,7 @@ export const getCurrentUser = cache(async () => {
 });
 
 export function safeNext(next: unknown, fallback = "/dashboard") {
-  return typeof next === "string" && /^\/(?![/\\])/.test(next)
+  return typeof next === "string" && /^\/(?![/\\])[^\p{Cc}]*$/u.test(next)
     ? next
     : fallback;
 }
@@ -111,12 +111,6 @@ export async function signOut() {
     await supabase.auth.signOut();
   }
   (await cookies()).delete(COOKIE);
-}
-
-export function homeFor(role: Role) {
-  if (role === "admin") return "/admin";
-  if (role === "organizer") return "/organizer";
-  return "/dashboard";
 }
 
 export async function requireOwnedInitiative(initiativeId: string) {
