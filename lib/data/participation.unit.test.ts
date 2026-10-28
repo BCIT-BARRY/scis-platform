@@ -221,6 +221,8 @@ test("an offer notice carries the stored fallback note and replies to the volunt
 
   const payload = send.mock.calls[0][0];
   expect(payload.replyTo).toBe("sam@example.org");
+  expect(payload.html).toContain("/initiatives/tool-library");
+  expect(payload.html).not.toContain("/organizer");
   expect(payload.text).toContain("Sam (sam@example.org): Volunteer offer");
   expect(repo.addOffer).toHaveBeenCalledWith(
     expect.objectContaining({ note: "Volunteer offer" }),

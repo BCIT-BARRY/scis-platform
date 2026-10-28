@@ -113,12 +113,6 @@ export async function signOut() {
   (await cookies()).delete(COOKIE);
 }
 
-export function homeFor(role: Role) {
-  if (role === "admin") return "/admin";
-  if (role === "organizer") return "/organizer";
-  return "/dashboard";
-}
-
 export async function requireOwnedInitiative(initiativeId: string) {
   const user = await requireUser(
     ["organizer"],

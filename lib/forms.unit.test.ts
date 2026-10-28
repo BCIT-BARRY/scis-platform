@@ -61,6 +61,40 @@ test("contribution prefers a custom amount over the preset", () => {
   expect(invalid.ok).toBe(false);
 });
 
+test.each([
+  { custom: "1e3" },
+  { custom: "0x10" },
+  { custom: "", preset: "1e3" },
+])("contribution rejects amounts that are not plain digits: %o", (amounts) => {
+  const result = parseForm(
+    contributionSchema,
+    form({
+      preset: "25",
+      frequency: "once",
+      name: "Jamie",
+      email: "jamie@example.com",
+      ...amounts,
+    }),
+  );
+  expect(result.ok).toBe(false);
+});
+
+test("form values drop null bytes", () => {
+  const result = parseForm(
+    supportSchema(false),
+    form({
+      name: "Ja\0mie",
+      email: "jamie@example.com\0",
+      postalCode: "",
+      consent: "on",
+    }),
+  );
+  expect(result.ok && result.data).toMatchObject({
+    name: "Jamie",
+    email: "jamie@example.com",
+  });
+});
+
 test("proposal rejects an unknown initiative type", () => {
   const result = parseForm(
     proposalSchema,
