@@ -119,6 +119,12 @@
   }
 }
 
+@media (max-width: 374px) {
+  :root {
+    --fs-h1: 42px;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -1515,10 +1521,12 @@ html:has(.announce) {
   scroll-padding-top: 136px;
 }
 
-/* Announcement strip for test mode */
+/* Development strip with version, commit and release time */
 .announce {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: hidden;
   justify-content: center;
   gap: var(--space-1) var(--space-3);
   padding: 8px var(--gutter);
@@ -1534,6 +1542,24 @@ html:has(.announce) {
 
 .announce a {
   color: inherit;
+}
+
+.announce-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  opacity: 0.8;
+}
+
+@media (max-width: 560px) {
+  .announce-release {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .announce {
+    font-size: 11px;
+    gap: var(--space-2);
+  }
 }
 
 .section-label {

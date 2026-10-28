@@ -12,3 +12,10 @@ test("safeNext keeps same site paths and rejects open redirects", () => {
   expect(safeNext("https://evil.example")).toBe("/dashboard");
   expect(safeNext(undefined, "/admin")).toBe("/admin");
 });
+
+test("safeNext rejects control characters browsers strip from URLs", () => {
+  expect(safeNext("/\t/evil.example")).toBe("/dashboard");
+  expect(safeNext("/\n/evil.example")).toBe("/dashboard");
+  expect(safeNext("/\r\evil.example")).toBe("/dashboard");
+  expect(safeNext("/profile?tab=1")).toBe("/profile?tab=1");
+});
