@@ -25,7 +25,7 @@ export const siteMetadata = {
   twitter: { card: "summary_large_image", title: siteName, description },
 } satisfies Metadata;
 
-export const siteViewport: Viewport = { themeColor: BRAND.paper };
+export const siteViewport: Viewport = { themeColor: BRAND.pineDeep };
 
 // Page level openGraph replaces the layout one, so every page repeats the shared fields.
 export function pageMetadata({
