@@ -12,7 +12,20 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      testIgnore: /admin\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    // Admin decisions change public listings on the shared server, so they run last
+    {
+      name: "admin",
+      testMatch: /admin\.spec\.ts/,
+      dependencies: ["chromium"],
+      use: { ...devices["Desktop Chrome"] },
+    },
+  ],
   webServer: {
     // pnpm start moves next into its own process group, which Playwright cannot kill, so teardown hangs
     command: "node node_modules/next/dist/bin/next start",
