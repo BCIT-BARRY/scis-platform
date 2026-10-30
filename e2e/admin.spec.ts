@@ -285,9 +285,6 @@ test("contributions show per initiative and download as CSV", async ({
   await logInAsAdmin(page);
   await page.goto("/admin/contributions");
   await expect(page.getByRole("heading", { name: /^Total \$/ })).toBeVisible();
-  await expect(
-    page.getByRole("listitem").filter({ hasText: "Westshore Makerspace" }),
-  ).toContainText("$140 from 2 contributions");
 
   const all = page.waitForEvent("download");
   await page.getByRole("link", { name: "Export all as CSV" }).click();
@@ -303,6 +300,26 @@ test("contributions show per initiative and download as CSV", async ({
   const oneCsv = readFileSync((await (await one).path())!, "utf8");
   expect(oneCsv).toContain("Westshore Makerspace");
   expect(oneCsv).not.toContain("Fernwood Tool Library");
+
+  // Other specs add contributions first, so the expected total comes from the export itself.
+  const [header, ...rows] = oneCsv.trim().split(/\r?\n/);
+  const columns = header.split(",");
+  const fromEnd = columns.indexOf("Amount (CAD)") - columns.length;
+  const cents = rows.reduce(
+    (sum, row) => sum + Math.round(Number(row.split(",").at(fromEnd)) * 100),
+    0,
+  );
+  const dollars = new Intl.NumberFormat("en-CA", {
+    style: "currency",
+    currency: "CAD",
+    maximumFractionDigits: 0,
+  }).format(cents / 100);
+  expect(rows.length).toBeGreaterThan(0);
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Westshore Makerspace" }),
+  ).toContainText(
+    `${dollars} from ${rows.length} contribution${rows.length === 1 ? "" : "s"}`,
+  );
 });
 
 test("an admin features, archives and flags an initiative, each audited", async ({
