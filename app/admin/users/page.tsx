@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { setSuspendedAction } from "@/app/actions/admin";
 import { AdminPage } from "@/components/admin/AdminPage";
+import { InviteStaffForm } from "@/components/admin/InviteStaffForm";
 import { Hl } from "@/components/site/Decor";
 import { EmptyState } from "@/components/ui/display";
 import { requireAdmin } from "@/lib/auth";
-import { allUsers } from "@/lib/data/admin";
+import { allUsers, pendingInvites } from "@/lib/data/admin";
 import { ROLE_LABEL } from "@/lib/domain/catalog";
 import { formatDate } from "@/lib/format";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default async function AdminUsersPage() {
   const admin = await requireAdmin();
-  const users = await allUsers();
+  const [users, invited] = await Promise.all([allUsers(), pendingInvites()]);
 
   return (
     <AdminPage
@@ -25,6 +26,11 @@ export default async function AdminUsersPage() {
         </>
       }
     >
+      <section className="card stack" aria-labelledby="invite-heading">
+        <h2 id="invite-heading">Invite staff</h2>
+        <InviteStaffForm />
+      </section>
+
       <section className="card stack" aria-labelledby="users-heading">
         <h2 id="users-heading">
           {users.length} {users.length === 1 ? "user" : "users"}
@@ -42,7 +48,9 @@ export default async function AdminUsersPage() {
                   </p>
                 </div>
                 <span className="pill pill-neutral">
-                  {ROLE_LABEL[user.role]}
+                  {invited.includes(user.email)
+                    ? "Invited"
+                    : ROLE_LABEL[user.role]}
                 </span>
                 {user.suspended && (
                   <span className="pill pill-danger">Suspended</span>

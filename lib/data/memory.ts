@@ -30,6 +30,7 @@ export type MemoryDb = {
   resources: Resource[];
   notifications: Notification[];
   audit: AuditEntry[];
+  adminEmails: string[];
   messages: ContactMessage[];
   attempts: { id: string; key: string; createdAt: Date }[];
   suppressions: Set<string>;
@@ -46,6 +47,7 @@ export const emptyDb = (): MemoryDb => ({
   resources: [],
   notifications: [],
   audit: [],
+  adminEmails: [],
   messages: [],
   attempts: [],
   suppressions: new Set(),
@@ -113,6 +115,15 @@ export function memoryRepo(db: MemoryDb): Repo {
     },
     async usersByRole(role) {
       return db.users.filter((u) => u.role === role);
+    },
+    async addAdminEmail(email) {
+      const address = email.toLowerCase();
+      if (!db.adminEmails.includes(address)) db.adminEmails.push(address);
+    },
+    async pendingInvites() {
+      return db.adminEmails.filter((address) =>
+        db.users.some((u) => u.email === address && u.passwordHash === null),
+      );
     },
 
     async listInitiatives(filters = {}) {

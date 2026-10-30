@@ -231,6 +231,8 @@ export const loginSchema = z.object({
 
 export const resetRequestSchema = z.object({ email });
 
+export const inviteStaffSchema = z.object({ email });
+
 export const newPasswordSchema = z
   .object({
     password,

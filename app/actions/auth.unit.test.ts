@@ -314,6 +314,24 @@ test("local password update replaces the hash for the signed in member", async (
   expect(verifyPassword("new password", user?.passwordHash ?? null)).toBe(true);
 });
 
+test.each([
+  ["/admin", "redirect:/admin"],
+  ["https://evil.example", "redirect:/dashboard"],
+])("password update sends %s to %s", async (next, destination) => {
+  await redirectsTo(
+    signUpAction(initialFormState, form({ ...signup, email: unique() })),
+  );
+
+  expect(
+    await redirectsTo(
+      updatePasswordAction(
+        initialFormState,
+        form({ password: "new password", confirm: "new password", next }),
+      ),
+    ),
+  ).toBe(destination);
+});
+
 test("password update needs matching passwords", async () => {
   const email = unique();
   await redirectsTo(signUpAction(initialFormState, form({ ...signup, email })));

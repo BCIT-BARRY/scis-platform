@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { alert, logIn as submitLogin, SAMPLE_SUPPORTER } from "./helpers";
+import {
+  alert,
+  emailFor,
+  logIn as submitLogin,
+  SAMPLE_SUPPORTER,
+} from "./helpers";
 
 const ADMIN_ROUTES = [
   "/admin",
@@ -231,6 +236,38 @@ test("suspending a user blocks sign in and restoring lets them back, both audite
 
   await page.context().clearCookies();
   await logIn(page, SAMPLE_SUPPORTER.email, SAMPLE_SUPPORTER.password);
+});
+
+test("inviting staff lists a pending invite and writes the audit log", async ({
+  page,
+}, testInfo) => {
+  const email = emailFor(testInfo, "staff");
+  await logInAsAdmin(page);
+  await page.goto("/admin/users");
+  const invite = page.getByRole("region", { name: "Invite staff" });
+  const send = invite.getByRole("button", { name: "Send invite" });
+
+  await invite.getByLabel("Staff email").fill("not an email");
+  await send.click();
+  await expect(invite.getByText("Enter a valid email address")).toBeVisible();
+
+  await invite.getByLabel("Staff email").fill(email);
+  await send.click();
+  await expect(invite.getByRole("status")).toContainText(
+    `Invite sent to ${email}.`,
+  );
+  await expect(invite.getByLabel("Staff email")).toHaveValue("");
+  await expect(
+    page.getByRole("listitem").filter({ hasText: email }),
+  ).toContainText("Invited");
+  await expectAuditEntry(page, "Invited staff", email);
+
+  await page.goto("/admin/users");
+  await invite.getByLabel("Staff email").fill(email);
+  await send.click();
+  await expect(invite.getByRole("status")).toContainText(
+    "Already has an account. Now a Site Admin.",
+  );
 });
 
 test("adding, editing and removing a resource shows on the public library", async ({

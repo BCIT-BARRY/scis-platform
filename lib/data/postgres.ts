@@ -182,6 +182,17 @@ export function postgresRepo(): Repo {
         .where(eq(t.profiles.role, role));
       return Promise.all(rows.map(toUser));
     },
+    async addAdminEmail(email) {
+      await db.execute(
+        sql`INSERT INTO admin_emails (email) VALUES (${email.toLowerCase()}) ON CONFLICT DO NOTHING`,
+      );
+    },
+    async pendingInvites() {
+      const rows = await db.execute<{ email: string }>(
+        sql`SELECT a.email FROM admin_emails a JOIN profiles p ON p.email = a.email WHERE p.role <> 'admin'`,
+      );
+      return rows.map((row) => row.email);
+    },
 
     async listInitiatives(filters = {}) {
       const rows = await db

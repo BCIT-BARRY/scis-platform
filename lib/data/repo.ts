@@ -180,6 +180,10 @@ export interface Repo {
   ): Promise<Pick<User, "id" | "email" | "emailUpdates">[]>;
   allUsers(): Promise<User[]>;
   usersByRole(role: Role): Promise<User[]>;
+  // Lowercases the address. A repeat changes nothing.
+  addAdminEmail(email: string): Promise<void>;
+  // Invited addresses whose account has not finished joining as a Site Admin.
+  pendingInvites(): Promise<string[]>;
 
   listInitiatives(filters?: InitiativeFilters): Promise<Initiative[]>;
   getInitiative(id: string): Promise<Initiative | undefined>;

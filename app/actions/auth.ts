@@ -248,5 +248,5 @@ export async function updatePasswordAction(
   } else {
     await setPasswordHash(user.id, hashPassword(parsed.data.password));
   }
-  redirect("/dashboard");
+  redirect(safeNext(formData.get("next")));
 }
