@@ -551,6 +551,25 @@ export function postgresRepo(): Repo {
     async removeAttempt(id) {
       await db.delete(t.attempts).where(eq(t.attempts.id, id));
     },
+    async suppressEmail(email) {
+      await db
+        .insert(t.emailSuppressions)
+        .values({ email: email.toLowerCase() })
+        .onConflictDoNothing();
+    },
+    async suppressedEmails(emails) {
+      if (emails.length === 0) return new Set();
+      const rows = await db
+        .select({ email: t.emailSuppressions.email })
+        .from(t.emailSuppressions)
+        .where(
+          inArray(
+            t.emailSuppressions.email,
+            emails.map((e) => e.toLowerCase()),
+          ),
+        );
+      return new Set(rows.map((row) => row.email));
+    },
   };
 }
 

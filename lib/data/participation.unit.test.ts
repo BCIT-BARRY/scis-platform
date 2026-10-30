@@ -16,6 +16,7 @@ const repo = vi.hoisted(() => ({
   getUser: vi.fn(),
   supportsFor: vi.fn(),
   userContacts: vi.fn(),
+  suppressedEmails: vi.fn(),
 }));
 vi.mock("resend", () => ({
   Resend: class {
@@ -66,6 +67,7 @@ beforeEach(() => {
   });
   repo.supportsFor.mockResolvedValue([]);
   repo.userContacts.mockResolvedValue([]);
+  repo.suppressedEmails.mockResolvedValue(new Set());
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -345,4 +347,24 @@ test("an update reaches each address once, skips opted out accounts and is batch
   ]);
   expect(payloads[0].headers["List-Unsubscribe"]).toContain("unsubscribe");
   expect(options).toEqual({ idempotencyKey: "update-u1-0" });
+});
+
+test("an update skips suppressed addresses, guests included", async () => {
+  const { postUpdate } = await load();
+  repo.supportsFor.mockResolvedValue([
+    { userId: null, email: "Guest@Example.org" },
+    { userId: null, email: "keep@example.org" },
+  ]);
+  repo.suppressedEmails.mockResolvedValue(new Set(["guest@example.org"]));
+
+  await postUpdate(initiative, "We opened the doors.");
+
+  expect(repo.suppressedEmails).toHaveBeenCalledWith([
+    "guest@example.org",
+    "keep@example.org",
+  ]);
+  const [payloads] = batchSend.mock.calls[0];
+  expect(payloads.map((p: { to: string }) => p.to)).toEqual([
+    "keep@example.org",
+  ]);
 });

@@ -251,6 +251,8 @@ export interface Repo {
   // Also drops attempts older than a day so the table stays small.
   addAttempt(key: string): Promise<string>;
   removeAttempt(id: string): Promise<void>;
+  suppressEmail(email: string): Promise<void>;
+  suppressedEmails(emails: string[]): Promise<Set<string>>;
 }
 
 export const ATTEMPT_RETENTION_MS = 24 * 60 * 60 * 1000;

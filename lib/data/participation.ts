@@ -276,17 +276,20 @@ export async function postUpdate(initiative: Initiative, body: string) {
       emails.add((user?.email ?? support.email).toLowerCase());
     }
   }
+  const suppressed = await repo.suppressedEmails([...emails]);
   await sendEmailBatch(
-    [...emails].map((to) => ({
-      to,
-      subject: `Update from ${initiative.name}`,
-      eyebrow: "Update",
-      heading: `${initiative.name} has news.`,
-      text: body,
-      category: "notice" as const,
-      action: { label: "Read more", href: publicHref(initiative) },
-      unsubscribe: true,
-    })),
+    [...emails]
+      .filter((to) => !suppressed.has(to))
+      .map((to) => ({
+        to,
+        subject: `Update from ${initiative.name}`,
+        eyebrow: "Update",
+        heading: `${initiative.name} has news.`,
+        text: body,
+        category: "notice" as const,
+        action: { label: "Read more", href: publicHref(initiative) },
+        unsubscribe: true,
+      })),
     `update-${update.id}`,
   );
   return update;

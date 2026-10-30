@@ -32,6 +32,7 @@ export type MemoryDb = {
   audit: AuditEntry[];
   messages: ContactMessage[];
   attempts: { id: string; key: string; createdAt: Date }[];
+  suppressions: Set<string>;
   thresholds: Thresholds;
 };
 
@@ -47,6 +48,7 @@ export const emptyDb = (): MemoryDb => ({
   audit: [],
   messages: [],
   attempts: [],
+  suppressions: new Set(),
   thresholds: { ...DEFAULT_THRESHOLDS },
 });
 
@@ -365,6 +367,16 @@ export function memoryRepo(db: MemoryDb): Repo {
     },
     async removeAttempt(attemptId) {
       db.attempts = db.attempts.filter((a) => a.id !== attemptId);
+    },
+    async suppressEmail(email) {
+      db.suppressions.add(email.toLowerCase());
+    },
+    async suppressedEmails(emails) {
+      return new Set(
+        emails
+          .map((e) => e.toLowerCase())
+          .filter((e) => db.suppressions.has(e)),
+      );
     },
   };
 }

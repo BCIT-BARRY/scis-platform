@@ -25,15 +25,16 @@ const scriptSrc = [
   "'self'",
   "'unsafe-inline'",
   "https://maps.googleapis.com",
+  "https://maps.gstatic.com",
   ...(process.env.NODE_ENV === "development" ? ["'unsafe-eval'"] : []),
 ];
 
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src ${scriptSrc.join(" ")}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.gstatic.com",
   "img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com",
-  "connect-src 'self' https://*.supabase.co https://*.googleapis.com https://*.google.com",
+  "connect-src 'self' https://*.supabase.co https://*.googleapis.com https://*.google.com https://maps.gstatic.com",
   "font-src 'self' https://fonts.gstatic.com",
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",

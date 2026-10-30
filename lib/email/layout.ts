@@ -63,6 +63,13 @@ const ENTITIES: Record<string, string> = {
 export const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => ENTITIES[char]);
 
+const linkUrls = (escaped: string) =>
+  escaped.replace(
+    /https?:\/\/[^\s<]+/g,
+    (href) =>
+      `<a href="${href}" style="color:${COLOR.leaf};text-decoration:underline;">${href}</a>`,
+  );
+
 const multiline = (text: string) => escapeHtml(text).replace(/\n/g, "<br>");
 
 export type EmailDetail = { label: string; value: string; large?: boolean };
@@ -165,7 +172,7 @@ function footerPanel(siteUrl: string, footer: string[]) {
   const reasons = lines
     .map(
       (line) =>
-        `<p style="margin:0 0 8px;font:400 13px/21px ${BODY_FONT};color:${COLOR.footerFaint};">${escapeHtml(line)}</p>`,
+        `<p style="margin:0 0 8px;font:400 13px/21px ${BODY_FONT};color:${COLOR.footerFaint};">${linkUrls(escapeHtml(line))}</p>`,
     )
     .join("");
   return `<table role="presentation" class="ft" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLOR.pineDeep}" style="background:${COLOR.pineDeep};border-radius:28px;margin-top:12px;">
