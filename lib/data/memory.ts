@@ -308,6 +308,10 @@ export function memoryRepo(db: MemoryDb): Repo {
       db.resources.push(created);
       return created;
     },
+    async updateResource(resourceId, patch) {
+      const target = db.resources.find((r) => r.id === resourceId);
+      if (target) Object.assign(target, patch);
+    },
     async removeResource(resourceId) {
       db.resources = db.resources.filter((r) => r.id !== resourceId);
     },

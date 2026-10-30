@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/admin/initiatives", label: "Initiatives" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/resources", label: "Resources" },
+  { href: "/admin/contributions", label: "Contributions" },
   { href: "/admin/settings", label: "Settings" },
 ];
 

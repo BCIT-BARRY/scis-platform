@@ -1,10 +1,13 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { alert, logIn as submitLogin, SAMPLE_SUPPORTER } from "./helpers";
 
 const ADMIN_ROUTES = [
   "/admin",
   "/admin/initiatives",
   "/admin/users",
   "/admin/resources",
+  "/admin/contributions",
   "/admin/settings",
 ];
 
@@ -100,7 +103,12 @@ test("the admin sees overview, initiatives, users, resources and settings", asyn
     page.getByRole("heading", { level: 1, name: "Admin resources" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Repair café starter guide" }),
+    page.getByText("Repair café starter guide").first(),
+  ).toBeVisible();
+
+  await nav.getByRole("link", { name: "Contributions" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Admin contributions" }),
   ).toBeVisible();
 
   await nav.getByRole("link", { name: "Settings" }).click();
@@ -189,4 +197,139 @@ test("settings save the stage thresholds and write the audit log", async ({
   await forming.fill("300");
   await save.click();
   await expect(page.getByRole("status")).toContainText("Saved.");
+});
+
+test("suspending a user blocks sign in and restoring lets them back, both audited", async ({
+  page,
+}) => {
+  await logInAsAdmin(page);
+  await page.goto("/admin/users");
+  const self = page
+    .getByRole("listitem")
+    .filter({ hasText: "admin@scis-platforms.com" });
+  await expect(self.getByRole("button")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Suspend Jamie Chen" }).click();
+  await expect(
+    page.getByRole("button", { name: "Restore Jamie Chen" }),
+  ).toBeVisible();
+  await expectAuditEntry(page, "Suspended user", "jamie@example.com");
+
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await submitLogin(page, SAMPLE_SUPPORTER);
+  await expect(alert(page)).toContainText("This account is suspended.");
+
+  await page.context().clearCookies();
+  await logInAsAdmin(page);
+  await page.goto("/admin/users");
+  await page.getByRole("button", { name: "Restore Jamie Chen" }).click();
+  await expect(
+    page.getByRole("button", { name: "Suspend Jamie Chen" }),
+  ).toBeVisible();
+  await expectAuditEntry(page, "Restored user", "jamie@example.com");
+
+  await page.context().clearCookies();
+  await logIn(page, SAMPLE_SUPPORTER.email, SAMPLE_SUPPORTER.password);
+});
+
+test("adding, editing and removing a resource shows on the public library", async ({
+  page,
+}) => {
+  await logInAsAdmin(page);
+  await page.goto("/admin/resources");
+
+  const add = page.getByRole("region", { name: "Add a resource" });
+  await add.getByLabel("Title").fill("E2E grant guide");
+  await add.getByLabel("Type").selectOption({ label: "Guide" });
+  await add.getByLabel("Topic").selectOption({ label: "Funding" });
+  await add.getByLabel("Description").fill("How to write a grant.");
+  await add.getByRole("button", { name: "Add resource" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Resource added" }),
+  ).toBeVisible();
+  await page.goto("/resources");
+  await expect(
+    page.getByRole("heading", { name: "E2E grant guide" }),
+  ).toBeVisible();
+
+  await page.goto("/admin/resources");
+  await page.getByText("Edit E2E grant guide").click();
+  const editor = page.locator("details[open]");
+  await editor.getByLabel("Title").fill("E2E grant basics");
+  await editor.getByRole("button", { name: "Save resource" }).click();
+  await expect(editor.getByRole("status")).toContainText("Saved.");
+  await page.goto("/resources");
+  await expect(
+    page.getByRole("heading", { name: "E2E grant basics" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "E2E grant guide" }),
+  ).toHaveCount(0);
+
+  await page.goto("/admin/resources");
+  await page.getByRole("button", { name: "Remove E2E grant basics" }).click();
+  await expect(
+    page.getByRole("button", { name: "Remove E2E grant basics" }),
+  ).toHaveCount(0);
+  await page.goto("/resources");
+  await expect(
+    page.getByRole("heading", { name: "E2E grant basics" }),
+  ).toHaveCount(0);
+  await expectAuditEntry(page, "Removed resource", "E2E grant basics");
+});
+
+test("contributions show per initiative and download as CSV", async ({
+  page,
+}) => {
+  await logInAsAdmin(page);
+  await page.goto("/admin/contributions");
+  await expect(page.getByRole("heading", { name: /^Total \$/ })).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Westshore Makerspace" }),
+  ).toContainText("$140 from 2 contributions");
+
+  const all = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Export all as CSV" }).click();
+  const allCsv = readFileSync((await (await all).path())!, "utf8");
+  expect(allCsv).toContain("Date,Initiative,Name,Email,Amount (CAD),Frequency");
+  expect(allCsv).toContain("Westshore Makerspace");
+  expect(allCsv).toContain("Fernwood Tool Library");
+
+  const one = page.waitForEvent("download");
+  await page
+    .getByRole("link", { name: "Export CSV Westshore Makerspace" })
+    .click();
+  const oneCsv = readFileSync((await (await one).path())!, "utf8");
+  expect(oneCsv).toContain("Westshore Makerspace");
+  expect(oneCsv).not.toContain("Fernwood Tool Library");
+});
+
+test("an admin features, archives and flags an initiative, each audited", async ({
+  page,
+}) => {
+  const name = "Esquimalt Tool Share";
+  const button = (label: string) =>
+    page.getByRole("button", { name: `${label} ${name}`, exact: true });
+  await logInAsAdmin(page);
+  await page.goto("/admin/initiatives");
+
+  await button("Feature").click();
+  await expect(button("Unfeature")).toBeVisible();
+  await button("Flag").click();
+  await expect(button("Clear flag")).toBeVisible();
+  await button("Archive").click();
+  await expect(button("Restore")).toBeVisible();
+  const archived = await page.goto("/initiatives/esquimalt-tool-share");
+  expect(archived?.status()).toBe(404);
+  await expectAuditEntry(page, "Set featured", name);
+  await expectAuditEntry(page, "Set flagged", name);
+  await expectAuditEntry(page, "Set archived", name);
+
+  await page.goto("/admin/initiatives");
+  await button("Restore").click();
+  await expect(button("Archive")).toBeVisible();
+  await button("Unfeature").click();
+  await button("Clear flag").click();
+  await expect(button("Flag")).toBeVisible();
 });
