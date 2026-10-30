@@ -6,6 +6,7 @@ import {
   confirmLinkAction,
   logInAction,
   requestResetAction,
+  resendConfirmationAction,
   signUpAction,
   updatePasswordAction,
 } from "./auth";
@@ -16,6 +17,7 @@ const supabase = vi.hoisted(() => ({
   signUp: vi.fn(),
   signInWithPassword: vi.fn(),
   resetPasswordForEmail: vi.fn(),
+  resend: vi.fn(),
   updateUser: vi.fn(),
   getUser: vi.fn(),
   verifyOtp: vi.fn(),
@@ -76,6 +78,7 @@ beforeEach(() => {
     supabase.signUp,
     supabase.signInWithPassword,
     supabase.resetPasswordForEmail,
+    supabase.resend,
     supabase.updateUser,
     supabase.getUser,
     supabase.verifyOtp,
@@ -240,6 +243,37 @@ test("supabase reset points the link at the callback and the update page", async
     message: "pat@example.test",
     values: { email: "pat@example.test" },
   });
+});
+
+test("supabase resend sends a new signup email to the same address", async () => {
+  supabase.mode = "supabase";
+  supabase.resend.mockResolvedValue({ error: null });
+
+  const state = await resendConfirmationAction(
+    initialFormState,
+    form({ email: "pat@example.test" }),
+  );
+
+  expect(supabase.resend).toHaveBeenCalledWith({
+    type: "signup",
+    email: "pat@example.test",
+    options: { emailRedirectTo: "https://site.example.org/auth/callback" },
+  });
+  expect(state.status).toBe("success");
+  expect(state.message).toBe("We sent a new email to pat@example.test.");
+});
+
+test("supabase resend gives the same reply when Supabase refuses", async () => {
+  supabase.mode = "supabase";
+  supabase.resend.mockResolvedValue({ error: { message: "User not found" } });
+
+  const state = await resendConfirmationAction(
+    initialFormState,
+    form({ email: "nobody@example.test" }),
+  );
+
+  expect(state.status).toBe("success");
+  expect(state.message).toBe("We sent a new email to nobody@example.test.");
 });
 
 test("local reset gives the same reply without calling Supabase", async () => {

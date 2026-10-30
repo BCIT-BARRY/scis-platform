@@ -184,6 +184,30 @@ export async function requestResetAction(
   return { status: "success", message: email, values: parsed.values };
 }
 
+export async function resendConfirmationAction(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = parseForm(resetRequestSchema, formData);
+  if (!parsed.ok) return scrub(parsed.state);
+  const { email } = parsed.data;
+
+  if (authMode() === "supabase") {
+    const supabase = await supabaseServer();
+    await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${siteUrl()}/auth/callback` },
+    });
+  }
+  // Same reply either way so the form never reveals which emails exist.
+  return {
+    status: "success",
+    message: `We sent a new email to ${email}.`,
+    values: parsed.values,
+  };
+}
+
 export async function updatePasswordAction(
   _: FormState,
   formData: FormData,

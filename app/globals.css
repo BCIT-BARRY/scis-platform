@@ -509,7 +509,9 @@ textarea {
 }
 
 .heading > span {
-  white-space: pre;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .heading-hero {
@@ -1482,6 +1484,7 @@ a.chip[aria-current="true"] {
 
 .rows > li > div {
   min-width: 0;
+  overflow-wrap: anywhere;
   flex: 1 1 220px;
 }
 

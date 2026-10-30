@@ -31,6 +31,30 @@ test.describe("sign up", () => {
     ).toBeVisible();
   });
 
+  test("a one word name of 100 characters stays inside the dashboard at every width", async ({
+    page,
+  }, testInfo) => {
+    await signUp(page, {
+      name: "Wolfe".padEnd(100, "x"),
+      email: emailFor(testInfo),
+    });
+    const heading = page.getByRole("heading", { level: 1 });
+
+    for (const width of [375, 810, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(heading).toBeVisible();
+      const overflow = await page.evaluate(() => {
+        const h1 = document.querySelector("h1")!;
+        const root = document.documentElement;
+        return {
+          page: root.scrollWidth - root.clientWidth,
+          heading: h1.scrollWidth - h1.clientWidth,
+        };
+      });
+      expect(overflow).toEqual({ page: 0, heading: 0 });
+    }
+  });
+
   test("rejects an email that is already registered", async ({ page }) => {
     await page.goto("/signup");
     await page.getByLabel("Full name").fill("Jamie Again");
@@ -375,6 +399,21 @@ test.describe("email links", () => {
     await expect(alert(page)).toContainText(
       "That link has expired or was already used.",
     );
+  });
+
+  test("a recovery link says it continues to the password reset", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/auth/confirm?token_hash=abc123&type=recovery&next=%2Freset-password%2Fupdate",
+    );
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Reset your password" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Continue to reset password" }),
+    ).toBeVisible();
   });
 
   test("the auth callback without a code sends the visitor to log in with a notice", async ({
