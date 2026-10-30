@@ -263,6 +263,19 @@ test("supabase resend sends a new signup email to the same address", async () =>
   expect(state.message).toBe("We sent a new email to pat@example.test.");
 });
 
+test("supabase resend gives the same reply when Supabase refuses", async () => {
+  supabase.mode = "supabase";
+  supabase.resend.mockResolvedValue({ error: { message: "User not found" } });
+
+  const state = await resendConfirmationAction(
+    initialFormState,
+    form({ email: "nobody@example.test" }),
+  );
+
+  expect(state.status).toBe("success");
+  expect(state.message).toBe("We sent a new email to nobody@example.test.");
+});
+
 test("local reset gives the same reply without calling Supabase", async () => {
   const state = await requestResetAction(
     initialFormState,

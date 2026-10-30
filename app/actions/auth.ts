@@ -194,18 +194,13 @@ export async function resendConfirmationAction(
 
   if (authMode() === "supabase") {
     const supabase = await supabaseServer();
-    const { error } = await supabase.auth.resend({
+    await supabase.auth.resend({
       type: "signup",
       email,
       options: { emailRedirectTo: `${siteUrl()}/auth/callback` },
     });
-    if (error) {
-      return failed(
-        "We could not send a new email. Wait a minute and try again.",
-        parsed.values,
-      );
-    }
   }
+  // Same reply either way so the form never reveals which emails exist.
   return {
     status: "success",
     message: `We sent a new email to ${email}.`,
