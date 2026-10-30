@@ -3,6 +3,19 @@ export const stripWhitespace = (value: string) => value.replace(/\s+/g, "");
 export const collapseSpaces = (value: string) =>
   value.trim().replace(/\s+/g, " ");
 
+const unseen = /[\u200B-\u200D\uFEFF]|(?![\t\n\r])\p{Cc}/gu;
+
+export const cleanLine = (value: string) =>
+  collapseSpaces(value.replace(unseen, ""));
+
+export const cleanBlock = (value: string) =>
+  value
+    .replace(unseen, "")
+    .split(/\r\n|\r|\n/)
+    .map(collapseSpaces)
+    .filter(Boolean)
+    .join("\n");
+
 const postalCharacters = (value: string) =>
   value.replace(/[^a-z0-9]/gi, "").toUpperCase();
 
@@ -18,7 +31,7 @@ export type Mask = {
 };
 
 export const MASKS = {
-  name: { blur: collapseSpaces },
+  name: { blur: cleanLine },
   email: { filter: stripWhitespace },
   postalCode: { filter: postalCharacters, format: formatPostalCode },
   wholeNumber: { filter: (value: string) => value.replace(/\D/g, "") },

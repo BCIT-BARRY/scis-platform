@@ -22,6 +22,13 @@
       "when": 1792457763272,
       "tag": "0002_supports_unique_email",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793000000000,
+      "tag": "0003_input_limits",
+      "breakpoints": true
     }
   ]
 }

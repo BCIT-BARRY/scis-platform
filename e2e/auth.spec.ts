@@ -104,6 +104,25 @@ test.describe("sign up", () => {
     await expect(page).toHaveURL(/\/signup$/);
   });
 
+  test("rejects a junk name inline and does not submit it", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/signup");
+    const name = page.getByLabel("Full name");
+    await name.fill("a".repeat(44));
+    await name.blur();
+
+    await expect(
+      page.getByText("Check your name for repeated letters"),
+    ).toBeVisible();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+
+    await page.getByLabel("Email", { exact: true }).fill(emailFor(testInfo));
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page).toHaveURL(/\/signup$/);
+  });
+
   test("preselects the organizer role from the query string", async ({
     page,
   }) => {
