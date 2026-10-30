@@ -16,15 +16,26 @@ export default async function ConfirmPage({
   searchParams,
 }: PageProps<"/auth/confirm">) {
   const params = await searchParams;
+  const recovery = params.type === "recovery";
   return (
     <AuthLayout
       eyebrow="Account"
       title={
-        <>
-          One more <Hl size="hero">step</Hl>
-        </>
+        recovery ? (
+          <>
+            Reset your <Hl size="hero">password</Hl>
+          </>
+        ) : (
+          <>
+            One more <Hl size="hero">step</Hl>
+          </>
+        )
       }
-      lede="Continue to finish signing in."
+      lede={
+        recovery
+          ? "Continue to choose a new password."
+          : "Continue to finish signing in."
+      }
     >
       <form action={confirmLinkAction}>
         {FIELDS.map((name) => {
@@ -39,7 +50,7 @@ export default async function ConfirmPage({
           );
         })}
         <SubmitButton className="btn-block" pendingLabel="Continuing…">
-          Continue
+          {recovery ? "Continue to reset password" : "Continue"}
         </SubmitButton>
       </form>
     </AuthLayout>

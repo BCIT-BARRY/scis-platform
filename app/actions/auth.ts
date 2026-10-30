@@ -184,6 +184,35 @@ export async function requestResetAction(
   return { status: "success", message: email, values: parsed.values };
 }
 
+export async function resendConfirmationAction(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = parseForm(resetRequestSchema, formData);
+  if (!parsed.ok) return scrub(parsed.state);
+  const { email } = parsed.data;
+
+  if (authMode() === "supabase") {
+    const supabase = await supabaseServer();
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${siteUrl()}/auth/callback` },
+    });
+    if (error) {
+      return failed(
+        "We could not send a new email. Wait a minute and try again.",
+        parsed.values,
+      );
+    }
+  }
+  return {
+    status: "success",
+    message: `We sent a new email to ${email}.`,
+    values: parsed.values,
+  };
+}
+
 export async function updatePasswordAction(
   _: FormState,
   formData: FormData,
