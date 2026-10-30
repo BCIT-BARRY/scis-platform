@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } },
   test: {
+    env: { THROTTLE_IP_MAX: "1000" },
     projects: [
       {
         extends: true,

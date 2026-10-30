@@ -1,9 +1,26 @@
-import { and, desc, eq, gt, ilike, inArray, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  lt,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { db as connect } from "@/lib/db/client";
 import * as t from "@/lib/db/schema";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/domain/stages";
 import { INITIATIVE_TYPE_LABEL, INITIATIVE_TYPES } from "@/lib/domain/catalog";
-import { matchesQuery, type Initiative, type Repo, type User } from "./repo";
+import {
+  ATTEMPT_RETENTION_MS,
+  matchesQuery,
+  type Initiative,
+  type Repo,
+  type User,
+} from "./repo";
 
 type ProfileRow = typeof t.profiles.$inferSelect;
 type InitiativeRow = typeof t.initiatives.$inferSelect;
@@ -466,6 +483,21 @@ export function postgresRepo(): Repo {
           ),
         );
       return row.count;
+    },
+    async countAttempts(key, since) {
+      const [row] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(t.attempts)
+        .where(and(eq(t.attempts.key, key), gt(t.attempts.createdAt, since)));
+      return row.count;
+    },
+    async addAttempt(key) {
+      await db.insert(t.attempts).values({ key });
+      await db
+        .delete(t.attempts)
+        .where(
+          lt(t.attempts.createdAt, new Date(Date.now() - ATTEMPT_RETENTION_MS)),
+        );
     },
   };
 }

@@ -417,5 +417,6 @@ export function sampleDb(): MemoryDb {
     ],
     audit: [],
     messages: [],
+    attempts: [],
   };
 }

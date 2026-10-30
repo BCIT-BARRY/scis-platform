@@ -12,8 +12,9 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { createUser, findUserByEmail, setPasswordHash } from "@/lib/data/users";
-import { parseForm, type FormState } from "@/lib/forms";
+import { blocked, parseForm, type FormState } from "@/lib/forms";
 import { supabaseServer } from "@/lib/supabase";
+import { throttled } from "@/lib/throttle";
 import {
   loginSchema,
   newPasswordSchema,
@@ -70,6 +71,7 @@ export async function signUpAction(
   if (!parsed.ok) return scrub(parsed.state);
   const { password, ...profile } = parsed.data;
   const values = { ...parsed.values, password: "" };
+  if (await throttled("signup", profile.email)) return blocked(values);
 
   if (authMode() === "supabase") {
     const supabase = await supabaseServer();
@@ -173,6 +175,7 @@ export async function requestResetAction(
   const parsed = parseForm(resetRequestSchema, formData);
   if (!parsed.ok) return scrub(parsed.state);
   const { email } = parsed.data;
+  if (await throttled("reset", email)) return blocked(parsed.values);
 
   if (authMode() === "supabase") {
     const supabase = await supabaseServer();

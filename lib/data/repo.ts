@@ -222,7 +222,12 @@ export interface Repo {
     message: Omit<ContactMessage, "id" | "createdAt">,
   ): Promise<ContactMessage>;
   countMessagesSince(email: string, since: Date): Promise<number>;
+  countAttempts(key: string, since: Date): Promise<number>;
+  // Also drops attempts older than a day so the table stays small.
+  addAttempt(key: string): Promise<void>;
 }
+
+export const ATTEMPT_RETENTION_MS = 24 * 60 * 60 * 1000;
 
 export function matchesQuery(q: string | undefined, ...fields: string[]) {
   if (!q) return true;

@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { geocodeCity } from "@/lib/maps";
+import { notifyAdmins } from "./admin";
 import { repo, type Initiative, type InitiativeFilters } from "./index";
 
 export type { InitiativeFilters };
@@ -46,7 +48,28 @@ export async function slugify(name: string) {
   return slug;
 }
 
-export const editInitiative = (
+export async function editInitiative(
   initiative: Initiative,
   input: Pick<Initiative, "name" | "city" | "description">,
-) => repo.updateInitiative(initiative.id, input);
+) {
+  const cityChanged = input.city !== initiative.city;
+  const needsReview =
+    initiative.status === "published" &&
+    (cityChanged ||
+      input.name !== initiative.name ||
+      input.description !== initiative.description);
+  const notifyStaff = needsReview && !initiative.flagged;
+  const location = cityChanged ? await geocodeCity(input.city) : undefined;
+  await repo.updateInitiative(initiative.id, {
+    ...input,
+    ...(cityChanged && {
+      lat: location?.lat ?? null,
+      lng: location?.lng ?? null,
+    }),
+    ...(needsReview && { flagged: true }),
+  });
+  if (notifyStaff) {
+    await notifyAdmins(`Edited after publishing: ${input.name}.`, "/admin");
+  }
+  return needsReview;
+}

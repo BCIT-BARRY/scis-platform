@@ -46,7 +46,7 @@ export async function saveThresholds(actor: User, thresholds: Thresholds) {
 export const pendingProposals = () => repo.pendingProposals();
 export const advancementRequests = () => repo.advancementRequests();
 
-async function notifyAdmins(text: string, href: string) {
+export async function notifyAdmins(text: string, href: string) {
   for (const admin of await repo.usersByRole("admin")) {
     await notify(admin.id, text, href);
     await sendEmail({

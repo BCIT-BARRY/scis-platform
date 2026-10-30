@@ -4,6 +4,7 @@ import {
 } from "@/lib/domain/catalog";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/domain/stages";
 import {
+  ATTEMPT_RETENTION_MS,
   byRecent,
   matchesQuery,
   type AuditEntry,
@@ -30,6 +31,7 @@ export type MemoryDb = {
   notifications: Notification[];
   audit: AuditEntry[];
   messages: ContactMessage[];
+  attempts: { key: string; createdAt: Date }[];
   thresholds: Thresholds;
 };
 
@@ -44,6 +46,7 @@ export const emptyDb = (): MemoryDb => ({
   notifications: [],
   audit: [],
   messages: [],
+  attempts: [],
   thresholds: { ...DEFAULT_THRESHOLDS },
 });
 
@@ -318,6 +321,15 @@ export function memoryRepo(db: MemoryDb): Repo {
         (m) =>
           m.email.toLowerCase() === email.toLowerCase() && m.createdAt > since,
       ).length;
+    },
+    async countAttempts(key, since) {
+      return db.attempts.filter((a) => a.key === key && a.createdAt > since)
+        .length;
+    },
+    async addAttempt(key) {
+      const cutoff = Date.now() - ATTEMPT_RETENTION_MS;
+      db.attempts = db.attempts.filter((a) => a.createdAt.getTime() > cutoff);
+      db.attempts.push({ key, createdAt: new Date() });
     },
   };
 }
