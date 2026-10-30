@@ -194,6 +194,7 @@ export async function resendConfirmationAction(
   const parsed = parseForm(resetRequestSchema, formData);
   if (!parsed.ok) return scrub(parsed.state);
   const { email } = parsed.data;
+  if (await throttled("resend", email)) return blocked(parsed.values);
 
   if (authMode() === "supabase") {
     const supabase = await supabaseServer();
