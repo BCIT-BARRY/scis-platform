@@ -3,6 +3,7 @@ name: SCIS E2E
 on:
   pull_request:
     branches:
+      - dev
       - main
 
   workflow_dispatch:
@@ -15,8 +16,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: App changes
+    if: ${{ github.event_name == 'pull_request' && github.base_ref == 'dev' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Changed paths
+        id: diff
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git diff --name-only "origin/$BASE...HEAD" > changed.txt
+          app='^(app|components|lib|e2e|drizzle|public|scripts/db)/|^(package\.json|pnpm-lock\.yaml|next\.config\.ts|playwright\.config\.ts|instrumentation\.ts|tsconfig\.json)$'
+          if grep -q -E "$app" changed.txt; then echo "app=true" >> "$GITHUB_OUTPUT"; else echo "app=false" >> "$GITHUB_OUTPUT"; fi
+
   e2e:
     name: E2E
+    needs: changes
+    # Dev PRs that touch no app code skip E2E; main (release) and manual runs always run it. Cut PR only changes CHANGELOG.md, package.json version and consumed changesets.
+    if: >-
+      ${{ always() && needs.changes.result != 'failure' &&
+      !(github.head_ref == 'changeset-release/dev' && github.event.pull_request.user.login == vars.SCIS_RELEASE_BOT) &&
+      (github.event_name != 'pull_request' || github.base_ref != 'dev' || needs.changes.outputs.app == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,8 +59,24 @@ jobs:
           cache: true
           require-lockfile: true
 
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Playwright browser cache
+        id: browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
       - name: Playwright Chromium
+        if: steps.browsers.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium
+
+      - name: Playwright system dependencies
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
 
       - name: Next.js build
         run: pnpm build
