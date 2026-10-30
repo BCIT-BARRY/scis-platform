@@ -1,6 +1,7 @@
 import { requireInProduction } from "@/lib/env";
 
-export type EmailCategory = "account" | "notice" | "receipt" | "contact";
+export type EmailCategory =
+  "account" | "notice" | "receipt" | "contact" | "alert";
 
 export const SENDER_NAME = "Sharing & Circular";
 

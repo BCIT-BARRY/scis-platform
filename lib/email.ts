@@ -22,6 +22,8 @@ const REASON: Record<EmailCategory, string> = {
     "You are receiving this receipt because you made a contribution through Sharing & Circular.",
   contact:
     "You are receiving this email because someone sent a message through the Sharing & Circular contact form.",
+  alert:
+    "You are receiving this alert because you are a Site Admin of Sharing & Circular.",
 };
 
 const EYEBROW: Record<EmailCategory, string> = {
@@ -29,6 +31,7 @@ const EYEBROW: Record<EmailCategory, string> = {
   notice: "Community update",
   receipt: "Receipt",
   contact: "Contact form",
+  alert: "Error alert",
 };
 
 const SIGNOFF = ["With thanks,", "The Sharing & Circular team"];
@@ -43,6 +46,7 @@ const REPLY_LINE: Record<EmailCategory, string> = {
   notice: "Reply to this email to reach our team.",
   receipt: "Reply to this email to reach our team.",
   contact: "Reply to this email to answer the sender.",
+  alert: "Search the Vercel logs for the digest to find the cause.",
 };
 
 export const emailMode: "resend" | "log" = process.env.RESEND_API_KEY
@@ -68,7 +72,9 @@ function render(message: EmailMessage) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const { category, text: body, details } = message;
   const subject = message.subject.replace(/\s+/g, " ").trim();
-  const tone = message.tone ?? (category === "contact" ? "calm" : "warm");
+  const tone =
+    message.tone ??
+    (category === "contact" || category === "alert" ? "calm" : "warm");
   const action = message.action && {
     label: message.action.label,
     href: message.action.href.startsWith("/")
