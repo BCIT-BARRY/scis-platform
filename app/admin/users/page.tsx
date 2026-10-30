@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { setSuspendedAction } from "@/app/actions/admin";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { Hl } from "@/components/site/Decor";
 import { EmptyState } from "@/components/ui/display";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminUsersPage() {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const users = await allUsers();
 
   return (
@@ -45,6 +46,20 @@ export default async function AdminUsersPage() {
                 </span>
                 {user.suspended && (
                   <span className="pill pill-danger">Suspended</span>
+                )}
+                {user.id !== admin.id && (
+                  <form action={setSuspendedAction}>
+                    <input type="hidden" name="id" value={user.id} />
+                    <input
+                      type="hidden"
+                      name="suspended"
+                      value={String(!user.suspended)}
+                    />
+                    <button className="btn btn-ghost btn-sm">
+                      {user.suspended ? "Restore" : "Suspend"}
+                      <span className="visually-hidden"> {user.name}</span>
+                    </button>
+                  </form>
                 )}
               </li>
             ))}

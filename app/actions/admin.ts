@@ -4,14 +4,20 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import {
+  addResource,
   decideAdvancement,
   decideProposal,
+  removeResource,
   saveThresholds,
+  setInitiativeFlag,
+  setSuspended,
+  updateResource,
 } from "@/lib/data/admin";
 import { getInitiative } from "@/lib/data/initiatives";
+import { getUser } from "@/lib/data/users";
 import { nextStage } from "@/lib/domain/stages";
 import { parseForm, type FormState } from "@/lib/forms";
-import { thresholdsSchema } from "@/lib/validation";
+import { resourceSchema, thresholdsSchema } from "@/lib/validation";
 
 const reviewSchema = z.object({
   id: z.string().min(1).max(120),
@@ -55,4 +61,65 @@ export async function saveThresholdsAction(
   await saveThresholds(actor, parsed.data);
   revalidatePath("/", "layout");
   return { status: "success", message: "Saved.", values: parsed.values };
+}
+
+const suspendSchema = z.object({
+  id: z.string().min(1),
+  suspended: z.enum(["true", "false"]),
+});
+
+export async function setSuspendedAction(formData: FormData) {
+  const actor = await requireAdmin();
+  const parsed = suspendSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success || parsed.data.id === actor.id) return;
+  const target = await getUser(parsed.data.id);
+  if (!target) return;
+  await setSuspended(actor, target, parsed.data.suspended === "true");
+  revalidatePath("/admin/users");
+}
+
+const flagSchema = z.object({
+  id: z.string().min(1),
+  flag: z.enum(["featured", "archived", "flagged"]),
+  on: z.enum(["true", "false"]),
+});
+
+export async function setInitiativeFlagAction(formData: FormData) {
+  const actor = await requireAdmin();
+  const parsed = flagSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const initiative = await getInitiative(parsed.data.id);
+  if (!initiative) return;
+  await setInitiativeFlag(
+    actor,
+    initiative,
+    parsed.data.flag,
+    parsed.data.on === "true",
+  );
+  revalidatePath("/", "layout");
+}
+
+export async function saveResourceAction(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const actor = await requireAdmin();
+  const parsed = parseForm(resourceSchema, formData);
+  if (!parsed.ok) return parsed.state;
+  const id = formData.get("id");
+  if (typeof id === "string" && id) {
+    await updateResource(actor, id, parsed.data);
+  } else {
+    await addResource(actor, parsed.data);
+  }
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Saved.", values: parsed.values };
+}
+
+export async function removeResourceAction(formData: FormData) {
+  const actor = await requireAdmin();
+  const id = formData.get("id");
+  if (typeof id !== "string" || !id) return;
+  await removeResource(actor, id);
+  revalidatePath("/", "layout");
 }

@@ -465,6 +465,9 @@ export function postgresRepo(): Repo {
       const [row] = await db.insert(t.resources).values(resource).returning();
       return row as Awaited<ReturnType<Repo["addResource"]>>;
     },
+    async updateResource(id, patch) {
+      await db.update(t.resources).set(patch).where(eq(t.resources.id, id));
+    },
     async removeResource(id) {
       await db.delete(t.resources).where(eq(t.resources.id, id));
     },

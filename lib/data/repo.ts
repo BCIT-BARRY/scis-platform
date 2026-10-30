@@ -217,6 +217,10 @@ export interface Repo {
   listResources(filters?: ResourceFilters): Promise<Resource[]>;
   getResource(id: string): Promise<Resource | undefined>;
   addResource(resource: Omit<Resource, "id" | "createdAt">): Promise<Resource>;
+  updateResource(
+    id: string,
+    patch: Omit<Resource, "id" | "createdAt">,
+  ): Promise<void>;
   removeResource(id: string): Promise<void>;
   saveContactMessage(
     message: Omit<ContactMessage, "id" | "createdAt">,

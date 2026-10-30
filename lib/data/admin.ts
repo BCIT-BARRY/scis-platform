@@ -8,7 +8,7 @@ import {
   type ResourceFilters,
   type User,
 } from "./index";
-import { notify } from "./participation";
+import { contributionsFor, notify } from "./participation";
 
 export type { ResourceFilters };
 
@@ -218,6 +218,8 @@ export async function setSuspended(
   suspended: boolean,
 ) {
   assertAdmin(actor);
+  if (actor.id === target.id)
+    throw new Error("Admins cannot suspend themselves");
   await repo.setUserAccess(target.id, { suspended });
   await audit(
     actor,
@@ -248,10 +250,36 @@ export async function addResource(
   await audit(actor, "Added resource", input.title);
 }
 
+export async function updateResource(
+  actor: User,
+  resourceId: string,
+  input: Omit<Resource, "id" | "createdAt">,
+) {
+  assertAdmin(actor);
+  if (!(await repo.getResource(resourceId))) return;
+  await repo.updateResource(resourceId, input);
+  await audit(actor, "Edited resource", input.title);
+}
+
 export async function removeResource(actor: User, resourceId: string) {
   assertAdmin(actor);
   const resource = await repo.getResource(resourceId);
   if (!resource) return;
   await repo.removeResource(resourceId);
   await audit(actor, "Removed resource", resource.title);
+}
+
+export async function contributionReport() {
+  const initiatives = await repo.allInitiatives();
+  const groups = await Promise.all(
+    initiatives.map(async (initiative) => ({
+      initiative,
+      contributions: await contributionsFor(initiative.id),
+    })),
+  );
+  return groups.map(({ initiative, contributions }) => ({
+    initiative,
+    contributions,
+    totalCents: contributions.reduce((sum, c) => sum + c.amountCents, 0),
+  }));
 }
