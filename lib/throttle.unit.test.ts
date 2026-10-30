@@ -73,3 +73,15 @@ test("one email has an overall cap across addresses", async () => {
   request.ip = "198.51.100.3";
   expect(await throttled("reset", email)).toBe(true);
 });
+
+test("refused requests from one address cannot fill the overall email cap", async () => {
+  vi.stubEnv("THROTTLE_EMAIL_MAX", "1");
+  vi.stubEnv("THROTTLE_EMAIL_TOTAL_MAX", "2");
+  const email = `${crypto.randomUUID()}@example.test`;
+  request.ip = "198.51.100.20";
+  expect(await throttled("reset", email)).toBe(false);
+  for (let n = 0; n < 5; n++)
+    expect(await throttled("reset", email)).toBe(true);
+  request.ip = "198.51.100.21";
+  expect(await throttled("reset", email)).toBe(false);
+});

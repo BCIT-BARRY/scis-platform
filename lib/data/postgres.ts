@@ -492,12 +492,19 @@ export function postgresRepo(): Repo {
       return row.count;
     },
     async addAttempt(key) {
-      await db.insert(t.attempts).values({ key });
+      const [row] = await db
+        .insert(t.attempts)
+        .values({ key })
+        .returning({ id: t.attempts.id });
       await db
         .delete(t.attempts)
         .where(
           lt(t.attempts.createdAt, new Date(Date.now() - ATTEMPT_RETENTION_MS)),
         );
+      return row.id;
+    },
+    async removeAttempt(id) {
+      await db.delete(t.attempts).where(eq(t.attempts.id, id));
     },
   };
 }

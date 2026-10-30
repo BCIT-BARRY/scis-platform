@@ -20,21 +20,38 @@ async function clientIp() {
   }
 }
 
-async function over(key: string, max: number, windowMs: number) {
-  const since = new Date(Date.now() - windowMs);
-  await repo.addAttempt(key);
-  return (await repo.countAttempts(key, since)) > max;
+export type Limited = "ip" | "email" | null;
+
+export async function throttle(
+  scope: string,
+  email?: string,
+): Promise<Limited> {
+  const ip = (await clientIp()) ?? "unknown";
+  const recorded: string[] = [];
+  // Recording before counting closes the race; a refused request then removes its own records so it never counts.
+  const over = async (key: string, max: number, windowMs: number) => {
+    recorded.push(await repo.addAttempt(key));
+    const since = new Date(Date.now() - windowMs);
+    return (await repo.countAttempts(key, since)) > max;
+  };
+  const refuse = async (reason: Limited) => {
+    await Promise.all(recorded.map((id) => repo.removeAttempt(id)));
+    return reason;
+  };
+
+  if (await over(`ip:${ip}`, limit("THROTTLE_IP_MAX", 10), MINUTE_MS)) {
+    return refuse("ip");
+  }
+  if (!email) return null;
+  const address = `email:${scope}:${email.toLowerCase()}`;
+  if (await over(`${address}:${ip}`, limit("THROTTLE_EMAIL_MAX", 5), HOUR_MS)) {
+    return refuse("email");
+  }
+  if (await over(address, limit("THROTTLE_EMAIL_TOTAL_MAX", 20), HOUR_MS)) {
+    return refuse("email");
+  }
+  return null;
 }
 
-export async function throttled(scope: string, email?: string) {
-  const ip = (await clientIp()) ?? "unknown";
-  if (await over(`ip:${ip}`, limit("THROTTLE_IP_MAX", 10), MINUTE_MS)) {
-    return true;
-  }
-  if (!email) return false;
-  const address = `email:${scope}:${email.toLowerCase()}`;
-  if (await over(address, limit("THROTTLE_EMAIL_TOTAL_MAX", 20), HOUR_MS)) {
-    return true;
-  }
-  return over(`${address}:${ip}`, limit("THROTTLE_EMAIL_MAX", 5), HOUR_MS);
-}
+export const throttled = async (scope: string, email?: string) =>
+  (await throttle(scope, email)) !== null;

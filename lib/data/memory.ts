@@ -31,7 +31,7 @@ export type MemoryDb = {
   notifications: Notification[];
   audit: AuditEntry[];
   messages: ContactMessage[];
-  attempts: { key: string; createdAt: Date }[];
+  attempts: { id: string; key: string; createdAt: Date }[];
   thresholds: Thresholds;
 };
 
@@ -329,7 +329,12 @@ export function memoryRepo(db: MemoryDb): Repo {
     async addAttempt(key) {
       const cutoff = Date.now() - ATTEMPT_RETENTION_MS;
       db.attempts = db.attempts.filter((a) => a.createdAt.getTime() > cutoff);
-      db.attempts.push({ key, createdAt: new Date() });
+      const attempt = { id: id(), key, createdAt: new Date() };
+      db.attempts.push(attempt);
+      return attempt.id;
+    },
+    async removeAttempt(attemptId) {
+      db.attempts = db.attempts.filter((a) => a.id !== attemptId);
     },
   };
 }

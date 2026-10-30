@@ -399,3 +399,17 @@ test("a confirm link refuses an unknown type and an open redirect", async () => 
     ),
   ).resolves.toBe("redirect:/dashboard");
 });
+
+test("a flooded email gets the normal reply and no reset is sent", async () => {
+  supabase.mode = "supabase";
+  vi.stubEnv("THROTTLE_EMAIL_MAX", "0");
+
+  const state = await requestResetAction(
+    initialFormState,
+    form({ email: "flooded@example.test" }),
+  );
+
+  expect(state.status).toBe("success");
+  expect(state.message).toBe("flooded@example.test");
+  expect(supabase.resetPasswordForEmail).not.toHaveBeenCalled();
+});
