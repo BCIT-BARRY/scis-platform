@@ -274,7 +274,7 @@ export function memoryRepo(db: MemoryDb): Repo {
       db.audit.push({ id: id(), createdAt: new Date(), ...entry });
     },
     async auditLog(limit) {
-      return db.audit.toSorted(byRecent).slice(0, limit);
+      return db.audit.toReversed().toSorted(byRecent).slice(0, limit);
     },
     async getThresholds() {
       return db.thresholds;
