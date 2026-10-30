@@ -143,7 +143,7 @@ export async function inviteStaffAction(
   if (await throttled("invite", email)) return blocked(parsed.values);
   const local = authMode() === "local";
   const existing = await findUserByEmail(email);
-  let confirmed = true;
+  let confirmed = local;
 
   if (!local && !existing) {
     const { error } = await supabaseAdmin().auth.admin.inviteUserByEmail(
