@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/site/Decor";
 import { MASKS } from "@/lib/input";
-import { PASSWORD_MAX, PASSWORD_RULES } from "@/lib/validation";
+import {
+  LOGIN_PASSWORD_MAX,
+  PASSWORD_MAX,
+  PASSWORD_RULES,
+} from "@/lib/validation";
 import { useField } from "./form-context";
 import { TextField, type TextFieldProps } from "./form";
 
@@ -140,7 +144,7 @@ export function PasswordField({
       autoCapitalize="none"
       autoCorrect="off"
       spellCheck={false}
-      maxLength={PASSWORD_MAX}
+      maxLength={current ? LOGIN_PASSWORD_MAX : PASSWORD_MAX}
       meta={meta || undefined}
       errorHidden={showRules}
       onKeyDown={(event) => setCapsLock(event.getModifierState("CapsLock"))}

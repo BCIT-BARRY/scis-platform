@@ -57,7 +57,7 @@ test("an ADMIN_EMAILS address that signed up without confirming gets a 404", asy
   page,
 }) => {
   await page.goto("/signup");
-  await page.getByLabel("Full name").fill("E2E Admin");
+  await page.getByLabel("Full name").fill("Avery Admin");
   await page.getByLabel("Email", { exact: true }).fill("e2e-admin@example.com");
   await page.getByLabel("Password", { exact: true }).fill("e2e-password-1");
   await page.getByRole("button", { name: "Create account" }).click();

@@ -31,11 +31,12 @@ test.describe("sign up", () => {
     ).toBeVisible();
   });
 
-  test("a one word name of 100 characters stays inside the dashboard at every width", async ({
+  test("the longest allowed name stays inside the dashboard at every width", async ({
     page,
   }, testInfo) => {
+    const alphabet = "abcdefghijklmnopqrstuvwxyzabcdefgh";
     await signUp(page, {
-      name: "Wolfe".padEnd(100, "x"),
+      name: `W${alphabet.slice(0, 29)} X${alphabet.slice(1, 29)}`,
       email: emailFor(testInfo),
     });
     const heading = page.getByRole("heading", { level: 1 });
@@ -101,6 +102,25 @@ test.describe("sign up", () => {
     await expect(
       page.getByText("Enter a valid Canadian postal code"),
     ).toBeVisible();
+    await expect(page).toHaveURL(/\/signup$/);
+  });
+
+  test("rejects a junk name inline and does not submit it", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/signup");
+    const name = page.getByLabel("Full name");
+    await name.fill("a".repeat(44));
+    await name.blur();
+
+    await expect(
+      page.getByText("Check your name for repeated letters").first(),
+    ).toBeVisible();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+
+    await page.getByLabel("Email", { exact: true }).fill(emailFor(testInfo));
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Create account" }).click();
     await expect(page).toHaveURL(/\/signup$/);
   });
 
