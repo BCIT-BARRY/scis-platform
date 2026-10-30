@@ -191,6 +191,16 @@ export const messages = pgTable(
   (t) => [index("messages_email_idx").on(sql`lower(${t.email})`, t.createdAt)],
 );
 
+export const attempts = pgTable(
+  "attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    key: text("key").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("attempts_key_idx").on(t.key, t.createdAt)],
+);
+
 export const savedInitiatives = pgTable(
   "saved_initiatives",
   {

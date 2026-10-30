@@ -12,8 +12,9 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { createUser, findUserByEmail, setPasswordHash } from "@/lib/data/users";
-import { parseForm, type FormState } from "@/lib/forms";
+import { blocked, parseForm, type FormState } from "@/lib/forms";
 import { supabaseServer } from "@/lib/supabase";
+import { throttle } from "@/lib/throttle";
 import {
   loginSchema,
   newPasswordSchema,
@@ -70,6 +71,10 @@ export async function signUpAction(
   if (!parsed.ok) return scrub(parsed.state);
   const { password, ...profile } = parsed.data;
   const values = { ...parsed.values, password: "" };
+  const limited = await throttle("signup", profile.email);
+  if (limited === "ip") return blocked(values);
+  // Same reply as a real send, so a flood on one address never shows its owner a block.
+  if (limited) return { status: "success", message: profile.email, values };
 
   if (authMode() === "supabase") {
     const supabase = await supabaseServer();
@@ -173,6 +178,10 @@ export async function requestResetAction(
   const parsed = parseForm(resetRequestSchema, formData);
   if (!parsed.ok) return scrub(parsed.state);
   const { email } = parsed.data;
+  const limited = await throttle("reset", email);
+  if (limited === "ip") return blocked(parsed.values);
+  if (limited)
+    return { status: "success", message: email, values: parsed.values };
 
   if (authMode() === "supabase") {
     const supabase = await supabaseServer();
@@ -191,6 +200,15 @@ export async function resendConfirmationAction(
   const parsed = parseForm(resetRequestSchema, formData);
   if (!parsed.ok) return scrub(parsed.state);
   const { email } = parsed.data;
+  const limited = await throttle("resend", email);
+  if (limited === "ip") return blocked(parsed.values);
+  if (limited) {
+    return {
+      status: "success",
+      message: `We sent a new email to ${email}.`,
+      values: parsed.values,
+    };
+  }
 
   if (authMode() === "supabase") {
     const supabase = await supabaseServer();

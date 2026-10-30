@@ -33,6 +33,8 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       SEED_SAMPLE_DATA: "true",
+      FORM_MIN_FILL_MS: "0",
+      THROTTLE_IP_MAX: "1000",
       ADMIN_EMAILS: "e2e-admin@example.com",
       SESSION_SECRET: randomBytes(32).toString("hex"),
     },

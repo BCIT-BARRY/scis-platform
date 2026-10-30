@@ -18,7 +18,9 @@ import { Icon } from "@/components/site/Decor";
 import {
   fieldErrors,
   formValues,
+  HONEYPOT_FIELD,
   initialFormState,
+  STARTED_FIELD,
   type FormState,
 } from "@/lib/forms";
 import type { Mask } from "@/lib/input";
@@ -218,6 +220,16 @@ export function ActionForm({
         <div aria-live="polite" className="visually-hidden">
           <p key={announcement.count}>{announcement.text}</p>
         </div>
+        <div aria-hidden className="visually-hidden">
+          <input name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" />
+        </div>
+        <input
+          type="hidden"
+          name={STARTED_FIELD}
+          ref={(input) => {
+            if (input && !input.value) input.defaultValue = String(Date.now());
+          }}
+        />
         {children}
       </form>
     </FormContext>

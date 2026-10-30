@@ -104,6 +104,29 @@ test("a supporter who proposes becomes an organizer", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("a fourth pending proposal is refused", async ({ page }) => {
+  await page.goto("/signup");
+  await page.getByLabel("Full name").fill("Dana Pike");
+  await page.getByLabel("Email", { exact: true }).fill(email("dana"));
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+
+  for (const name of ["Cap One", "Cap Two", "Cap Three", "Cap Four"]) {
+    await page.goto("/organizer/initiatives/new");
+    await page.getByLabel("Type").selectOption({ label: "Makerspace" });
+    await page.getByLabel("Initiative name").fill(name);
+    await page.getByLabel("City").fill("Victoria, BC");
+    await page.getByRole("button", { name: "Submit proposal" }).click();
+    if (name !== "Cap Four") await expect(page).toHaveURL(/\/manage$/);
+  }
+
+  await expect(page.getByRole("alert").and(page.locator(".alert"))).toHaveText(
+    /3 proposals under review/,
+  );
+  await expect(page).toHaveURL(/\/organizer\/initiatives\/new$/);
+});
+
 test("an invalid proposal shows inline errors", async ({ page }) => {
   await logIn(page, "priya@example.com");
   await page.goto("/organizer/initiatives/new");
