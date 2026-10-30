@@ -197,7 +197,14 @@ export function memoryRepo(db: MemoryDb): Repo {
           code: "23505",
         });
       }
-      const created = { id: id(), createdAt: new Date(), ...contribution };
+      const created: Contribution = {
+        id: id(),
+        createdAt: new Date(),
+        stripePaymentIntentId: null,
+        refundedCents: 0,
+        receiptResentAt: null,
+        ...contribution,
+      };
       db.contributions.push(created);
       const target = initiative(created.initiativeId);
       if (target) target.raisedCents += created.amountCents;
@@ -208,6 +215,25 @@ export function memoryRepo(db: MemoryDb): Repo {
     },
     async contributionByStripe(key, value) {
       return db.contributions.find((c) => c[key] === value);
+    },
+    async refundContribution(contributionId, refundedCents) {
+      const found = db.contributions.find((c) => c.id === contributionId);
+      if (!found) return;
+      const total = Math.min(refundedCents, found.amountCents);
+      if (total <= found.refundedCents) return;
+      const addedCents = total - found.refundedCents;
+      found.refundedCents = total;
+      const target = initiative(found.initiativeId);
+      if (target) target.raisedCents -= addedCents;
+      return { contribution: found, addedCents };
+    },
+    async claimReceiptResend(contributionId, resentBefore) {
+      const found = db.contributions.find((c) => c.id === contributionId);
+      if (!found) return false;
+      if (found.receiptResentAt && found.receiptResentAt > resentBefore)
+        return false;
+      found.receiptResentAt = new Date();
+      return true;
     },
     async contributionsFor(initiativeId) {
       return db.contributions

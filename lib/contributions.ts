@@ -3,8 +3,10 @@ import { getInitiative } from "@/lib/data/initiatives";
 import {
   contributionByStripe,
   recordContribution,
+  refundContribution,
 } from "@/lib/data/participation";
 import { isUniqueViolation, type Initiative } from "@/lib/data/repo";
+import { stripe } from "@/lib/stripe";
 
 type StripeKey = "stripeSessionId" | "stripeInvoiceId";
 
@@ -55,7 +57,41 @@ export async function recordCheckoutSession(session: Stripe.Checkout.Session) {
     stripeInvoiceId:
       typeof session.invoice === "string" ? session.invoice : null,
     stripeSubscriptionId: subscriptionId,
+    stripePaymentIntentId:
+      typeof session.payment_intent === "string"
+        ? session.payment_intent
+        : (session.payment_intent?.id ?? null),
   });
+}
+
+// Subscription payments store an invoice id, not a payment intent, so those need a Stripe lookup.
+async function contributionForCharge(charge: Stripe.Charge) {
+  const intentId =
+    typeof charge.payment_intent === "string"
+      ? charge.payment_intent
+      : charge.payment_intent?.id;
+  if (!intentId) return undefined;
+  const direct = await contributionByStripe("stripePaymentIntentId", intentId);
+  if (direct) return direct;
+  const { data } = await stripe().invoicePayments.list({
+    payment: { type: "payment_intent", payment_intent: intentId },
+    limit: 1,
+  });
+  const invoice = data[0]?.invoice;
+  const invoiceId = typeof invoice === "string" ? invoice : invoice?.id;
+  return invoiceId
+    ? contributionByStripe("stripeInvoiceId", invoiceId)
+    : undefined;
+}
+
+// Idempotent: amount_refunded is a running total, so a retry or a stale event changes nothing.
+export async function recordRefund(charge: Stripe.Charge) {
+  const contribution = await contributionForCharge(charge);
+  if (!contribution) {
+    console.error(`Refunded charge ${charge.id} has no known contribution`);
+    return null;
+  }
+  return refundContribution(contribution, charge.amount_refunded);
 }
 
 // Monthly renewals arrive as invoice.paid without a checkout session.
