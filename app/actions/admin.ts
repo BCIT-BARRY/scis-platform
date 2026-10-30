@@ -17,7 +17,8 @@ import {
 import { getInitiative } from "@/lib/data/initiatives";
 import { findUserByEmail, getUser } from "@/lib/data/users";
 import { nextStage } from "@/lib/domain/stages";
-import { parseForm, type FormState } from "@/lib/forms";
+import { blocked, parseForm, type FormState } from "@/lib/forms";
+import { throttled } from "@/lib/throttle";
 import { siteUrl } from "@/lib/site";
 import { authMode, supabaseAdmin } from "@/lib/supabase";
 import {
@@ -139,9 +140,12 @@ export async function inviteStaffAction(
   const parsed = parseForm(inviteStaffSchema, formData);
   if (!parsed.ok) return parsed.state;
   const { email } = parsed.data;
+  if (await throttled("invite", email)) return blocked(parsed.values);
   const local = authMode() === "local";
+  const existing = await findUserByEmail(email);
+  let confirmed = true;
 
-  if (!local && !(await findUserByEmail(email))) {
+  if (!local && !existing) {
     const { error } = await supabaseAdmin().auth.admin.inviteUserByEmail(
       email,
       { redirectTo: `${siteUrl()}/auth/callback?next=/reset-password/update` },
@@ -155,14 +159,20 @@ export async function inviteStaffAction(
       };
     }
   }
+  if (!local && existing) {
+    const { data } = await supabaseAdmin().auth.admin.getUserById(existing.id);
+    confirmed = Boolean(data.user?.email_confirmed_at);
+  }
 
-  const outcome = await inviteStaff(actor, email, local);
+  const outcome = await inviteStaff(actor, email, local, confirmed);
   revalidatePath("/admin/users");
   return {
     status: "success",
     message:
       outcome === "existing"
-        ? "Already has an account. Now a Site Admin."
+        ? confirmed
+          ? "Already has an account. Now a Site Admin."
+          : "Already signed up. Becomes a Site Admin once the email is confirmed."
         : `Invite sent to ${email}.`,
     values: { email: "" },
   };

@@ -157,3 +157,18 @@ test("the contribution report totals each initiative", async () => {
   expect(makerspace?.totalCents).toBe(14000);
   expect(makerspace?.contributions).toHaveLength(2);
 });
+
+test("an unconfirmed existing account is listed but not promoted yet", async () => {
+  const staff = await admin();
+  const jamie = await repo.createUser({
+    name: "Unconfirmed Person",
+    email: "unconfirmed.staff@example.test",
+    role: "supporter",
+    postalCode: "",
+  });
+
+  expect(await inviteStaff(staff, jamie.email, true, false)).toBe("existing");
+
+  expect((await repo.getUser(jamie.id))?.role).toBe("supporter");
+  expect(await pendingInvites()).toContain(jamie.email);
+});

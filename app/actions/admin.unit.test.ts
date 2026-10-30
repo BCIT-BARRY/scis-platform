@@ -11,13 +11,19 @@ const session = vi.hoisted(() => ({ role: "admin" as User["role"] }));
 const supabase = vi.hoisted(() => ({
   mode: "local" as "local" | "supabase",
   inviteUserByEmail: vi.fn(),
+  getUserById: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/supabase", () => ({
   authMode: () => supabase.mode,
   supabaseAdmin: () => ({
-    auth: { admin: { inviteUserByEmail: supabase.inviteUserByEmail } },
+    auth: {
+      admin: {
+        inviteUserByEmail: supabase.inviteUserByEmail,
+        getUserById: supabase.getUserById,
+      },
+    },
   }),
 }));
 vi.mock("@/lib/auth", async () => {
@@ -78,6 +84,9 @@ beforeEach(async () => {
   session.role = "admin";
   supabase.mode = "local";
   supabase.inviteUserByEmail.mockReset().mockResolvedValue({ error: null });
+  supabase.getUserById.mockReset().mockResolvedValue({
+    data: { user: { email_confirmed_at: "2026-10-30" } },
+  });
   staff =
     (await repo.findUserByEmail("staff.actions@example.org")) ??
     (await repo.createUser({
@@ -344,4 +353,35 @@ test("a failed supabase invite shows an error and records nothing", async () => 
     postalCode: "",
   });
   expect(await repo.pendingInvites()).not.toContain(email.toLowerCase());
+});
+
+test("supabase invite of an unconfirmed account does not promote it yet", async () => {
+  supabase.mode = "supabase";
+  const jamie = (await repo.allUsers()).find((u) => u.role === "supporter")!;
+  supabase.getUserById.mockResolvedValue({
+    data: { user: { email_confirmed_at: null } },
+  });
+
+  const result = await invite(jamie.email);
+
+  expect(result).toMatchObject({
+    status: "success",
+    message:
+      "Already signed up. Becomes a Site Admin once the email is confirmed.",
+  });
+  expect((await repo.getUser(jamie.id))?.role).toBe("supporter");
+  expect(supabase.inviteUserByEmail).not.toHaveBeenCalled();
+});
+
+test("supabase invite of a confirmed account promotes it", async () => {
+  supabase.mode = "supabase";
+  const jamie = (await repo.allUsers()).find((u) => u.role === "supporter")!;
+  supabase.getUserById.mockResolvedValue({
+    data: { user: { email_confirmed_at: "2026-10-30T00:00:00Z" } },
+  });
+
+  const result = await invite(jamie.email);
+
+  expect(result.message).toBe("Already has an account. Now a Site Admin.");
+  expect((await repo.getUser(jamie.id))?.role).toBe("admin");
 });
