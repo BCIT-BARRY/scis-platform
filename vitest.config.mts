@@ -24,6 +24,21 @@ export default defineConfig({
           setupFiles: ["./vitest.setup.ts"],
         },
       },
+      ...(process.env.SUPABASE_LOCAL === "1"
+        ? [
+            {
+              extends: true as const,
+              test: {
+                name: "supabase",
+                environment: "node" as const,
+                include: ["tests/supabase/**/*.supabase.test.ts"],
+                testTimeout: 30_000,
+                hookTimeout: 120_000,
+                fileParallelism: false,
+              },
+            },
+          ]
+        : []),
     ],
   },
 });

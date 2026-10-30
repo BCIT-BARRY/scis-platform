@@ -2,16 +2,17 @@ import postgres from "postgres";
 import { sslFor } from "../../lib/db/ssl";
 import { DEFAULT_THRESHOLDS } from "../../lib/domain/stages";
 import { sampleDb } from "../../lib/data/seed";
+import { assertSampleSeedAllowed } from "./seed-guard";
 
-// Never use --sample on the live database.
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
+const sample = process.argv.includes("--sample");
+if (sample) assertSampleSeedAllowed(url, process.env.NODE_ENV);
 const sql = postgres(url, {
   max: 1,
   onnotice: () => {},
   ssl: sslFor(url),
 });
-const sample = process.argv.includes("--sample");
 
 await sql`INSERT INTO settings (key, value) VALUES ('thresholds', ${sql.json(DEFAULT_THRESHOLDS)}) ON CONFLICT (key) DO NOTHING`;
 
@@ -36,7 +37,7 @@ if (sample) {
   }
   const ids = new Map(db.users.map((u) => [u.id, crypto.randomUUID()]));
   for (const u of db.users) {
-    await sql`INSERT INTO profiles (id, name, email, role, postal_code) VALUES (${ids.get(u.id)!}, ${u.name}, ${u.email}, ${u.role}, ${u.postalCode}) ON CONFLICT (email) DO NOTHING`;
+    await sql`INSERT INTO profiles (id, name, email, role, postal_code, password_hash) VALUES (${ids.get(u.id)!}, ${u.name}, ${u.email}, ${u.role}, ${u.postalCode}, ${u.passwordHash}) ON CONFLICT (email) DO NOTHING`;
   }
   for (const i of db.initiatives) {
     await sql`INSERT INTO initiatives (id, name, type, stage, status, city, lat, lng, description, owner_id, proposer_name, proposer_email, supporters, raised_cents, featured, advancement_requested, flagged, created_at)
@@ -57,6 +58,9 @@ if (sample) {
   }
   for (const r of db.resources) {
     await sql`INSERT INTO resources (title, type, topic, description, url, created_at) VALUES (${r.title}, ${r.type}, ${r.topic}, ${r.description}, ${r.url}, ${r.createdAt})`;
+  }
+  for (const n of db.notifications) {
+    await sql`INSERT INTO notifications (user_id, text, href, created_at) VALUES (${ids.get(n.userId)!}, ${n.text}, ${n.href}, ${n.createdAt})`;
   }
   console.log("sample data loaded");
 }
