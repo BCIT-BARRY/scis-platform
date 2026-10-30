@@ -4,7 +4,10 @@ import { POST } from "./route";
 const alertError = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/error-alert", () => ({ alertError }));
 
-const post = (body: string, headers: Record<string, string> = {}) =>
+const post = (
+  body: string,
+  headers: Record<string, string> = { origin: "https://scis.example.org" },
+) =>
   POST(
     new Request("https://scis.example.org/api/error-report", {
       method: "POST",
@@ -71,4 +74,22 @@ test("an oversized body returns 413", async () => {
 test("an alert failure still returns 204", async () => {
   alertError.mockRejectedValue(new Error("smtp down"));
   expect((await post(valid)).status).toBe(204);
+});
+
+test("a report with no origin and no same origin fetch header is refused", async () => {
+  expect((await post(valid, {})).status).toBe(403);
+});
+
+test("a same origin fetch header without origin is accepted", async () => {
+  expect((await post(valid, { "sec-fetch-site": "same-origin" })).status).toBe(
+    204,
+  );
+});
+
+test("markup in the name or a query in the path is refused", async () => {
+  const name = JSON.stringify({ name: "<b>Pay</b>", path: "/" });
+  const path = JSON.stringify({ name: "Error", path: "/x?y=1" });
+  expect((await post(name)).status).toBe(400);
+  expect((await post(path)).status).toBe(400);
+  expect(alertError).not.toHaveBeenCalled();
 });

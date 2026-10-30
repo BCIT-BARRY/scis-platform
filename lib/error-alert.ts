@@ -15,7 +15,8 @@ const MAX_ALERTS_PER_WINDOW = 10;
 // shortcut: per instance memory, each serverless instance throttles alone, move to a DB table if alerts repeat
 const lastSent = new Map<string, number>();
 let windowStart = 0;
-let windowCount = 0;
+// Separate budgets so client reports can never use up server alert slots.
+const windowCount = { server: 0, client: 0 };
 
 const clean = (value: string, max: number) =>
   value.replace(/[^\w./:@ -]/g, "").slice(0, max);
@@ -28,15 +29,20 @@ export const errorSignature = ({ source, name, digest, path }: ErrorReport) =>
     .digest("hex")
     .slice(0, 12);
 
-export function shouldAlert(signature: string, now = Date.now()) {
+export function shouldAlert(
+  signature: string,
+  source: ErrorReport["source"] = "server",
+  now = Date.now(),
+) {
   if (now - windowStart >= WINDOW_MS) {
     windowStart = now;
-    windowCount = 0;
+    windowCount.server = 0;
+    windowCount.client = 0;
   }
   const previous = lastSent.get(signature);
   if (previous !== undefined && now - previous < WINDOW_MS) return false;
-  if (windowCount >= MAX_ALERTS_PER_WINDOW) return false;
-  windowCount += 1;
+  if (windowCount[source] >= MAX_ALERTS_PER_WINDOW) return false;
+  windowCount[source] += 1;
   lastSent.set(signature, now);
   for (const [key, at] of lastSent) {
     if (now - at >= WINDOW_MS) lastSent.delete(key);
@@ -47,7 +53,8 @@ export function shouldAlert(signature: string, now = Date.now()) {
 export const resetErrorAlerts = () => {
   lastSent.clear();
   windowStart = 0;
-  windowCount = 0;
+  windowCount.server = 0;
+  windowCount.client = 0;
 };
 
 const adminRecipients = () =>
@@ -65,7 +72,7 @@ export async function alertError(report: ErrorReport): Promise<boolean> {
     path: errorPath(report.path),
   };
   const signature = errorSignature(safe);
-  if (!shouldAlert(signature)) return false;
+  if (!shouldAlert(signature, safe.source)) return false;
   const recipients = adminRecipients();
   if (recipients.length === 0) return false;
   const details = [
@@ -81,7 +88,7 @@ export async function alertError(report: ErrorReport): Promise<boolean> {
         to,
         category: "alert",
         heading: "An error reached a visitor on the live site",
-        subject: `Error alert: ${safe.name} on ${safe.path || "unknown"}`,
+        subject: `Error alert on the live site (${safe.source})`,
         text: "The details below hold no personal data.",
         details,
       }),

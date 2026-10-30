@@ -27,14 +27,16 @@ beforeEach(() => {
 
 test("the same signature alerts once per hour", () => {
   const start = 1_000_000;
-  expect(shouldAlert("a", start)).toBe(true);
-  expect(shouldAlert("a", start + 59 * 60 * 1000)).toBe(false);
-  expect(shouldAlert("b", start + 1000)).toBe(true);
-  expect(shouldAlert("a", start + 61 * 60 * 1000)).toBe(true);
+  expect(shouldAlert("a", "server", start)).toBe(true);
+  expect(shouldAlert("a", "server", start + 59 * 60 * 1000)).toBe(false);
+  expect(shouldAlert("b", "server", start + 1000)).toBe(true);
+  expect(shouldAlert("a", "server", start + 61 * 60 * 1000)).toBe(true);
 });
 
 test("a flood of distinct signatures is capped per hour", () => {
-  const sent = Array.from({ length: 15 }, (_, i) => shouldAlert(`s${i}`, 5000));
+  const sent = Array.from({ length: 15 }, (_, i) =>
+    shouldAlert(`s${i}`, "server", 5000),
+  );
   expect(sent.filter(Boolean)).toHaveLength(10);
 });
 
@@ -85,4 +87,11 @@ test("without admin emails nothing is sent", async () => {
   vi.stubEnv("ADMIN_EMAILS", "");
   expect(await alertError(report)).toBe(false);
   expect(sendEmail).not.toHaveBeenCalled();
+});
+
+test("client reports cannot use up the server alert budget", () => {
+  resetErrorAlerts();
+  for (let n = 0; n < 12; n++) shouldAlert(`client-${n}`, "client", 1);
+  expect(shouldAlert("client-extra", "client", 1)).toBe(false);
+  expect(shouldAlert("server-one", "server", 1)).toBe(true);
 });
