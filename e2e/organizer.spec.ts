@@ -5,6 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
 const PASSWORD = "sample-password";
 const run = Date.now();
 const email = (label: string) => `${label}-${run}@example.test`;
+const letters = (n: number) =>
+  [...n.toString(26)]
+    .map((c) => String.fromCharCode(97 + parseInt(c, 26)))
+    .join("");
 
 async function logIn(page: Page, address: string) {
   await page.goto("/login");
@@ -151,7 +155,7 @@ test("an organizer sees advancement status and requests advancement", async ({
   const supporter = await visitor.newPage();
   const remaining = Number((await needed.textContent())!.match(/\d+/)![0]);
   for (let i = 0; i < remaining; i++) {
-    await addName(supporter, `Ana Diaz ${i}`, email(`ana${i}`));
+    await addName(supporter, `Ana Diaz ${letters(i)}`, email(`ana${i}`));
   }
   await visitor.close();
 
@@ -168,7 +172,7 @@ test("an organizer sees advancement status and requests advancement", async ({
 });
 
 test("an organizer exports contributions as CSV", async ({ page, browser }) => {
-  const donor = `Dana Wu ${run}`;
+  const donor = `Dana Wu ${letters(run)}`;
   const visitor = await browser.newContext({
     baseURL: test.info().project.use.baseURL,
   });

@@ -113,7 +113,7 @@ test.describe("sign up", () => {
     await name.blur();
 
     await expect(
-      page.getByText("Check your name for repeated letters"),
+      page.getByText("Check your name for repeated letters").first(),
     ).toBeVisible();
     await expect(name).toHaveAttribute("aria-invalid", "true");
 
