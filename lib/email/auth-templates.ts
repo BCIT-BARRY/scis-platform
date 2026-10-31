@@ -5,6 +5,8 @@ const SITE = "{{ .SiteURL }}";
 const confirmLink = (type: string, next = "/dashboard") =>
   `${SITE}/auth/confirm?token_hash={{ .TokenHash }}&type=${type}&next=${next}`;
 
+const INVITE_NEXT = "/reset-password/update?invite=1";
+
 type Spec = {
   subject: string;
   preheader: string;
@@ -106,21 +108,21 @@ export const AUTH_TEMPLATES: Record<string, Spec> = {
       "If that was not you, ignore this email and your address stays the same.",
   },
   invite: {
-    subject: "You're invited to Sharing & Circular",
-    preheader: "You have been invited to join Sharing & Circular.",
-    eyebrow: "You are invited",
-    heading: "You are invited to join Sharing & Circular.",
+    subject: "You've been invited to join Sharing & Circular as staff",
+    preheader: "Set your password to join the Sharing & Circular staff.",
+    eyebrow: "Staff invitation",
+    heading: "You've been invited to join Sharing & Circular as staff.",
     paragraphs: [
-      "Accept the invitation to set up your account as {{ .Email }}.",
+      "Accept the invitation to set a password for {{ .Email }}. You will join as a Site Admin.",
     ],
     action: {
       label: "Accept invitation",
-      href: confirmLink("invite", "/reset-password/update"),
+      href: confirmLink("invite", INVITE_NEXT),
     },
-    linkFallback: confirmLink("invite", "/reset-password/update"),
+    linkFallback: confirmLink("invite", INVITE_NEXT),
     welcome: true,
     reason:
-      "You are receiving this email because someone invited this address to Sharing & Circular.",
+      "You are receiving this email because a Site Admin invited this address to join the Sharing & Circular staff.",
     ignore: "If you were not expecting it, ignore this email.",
   },
   reauthentication: {

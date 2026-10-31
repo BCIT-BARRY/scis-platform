@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { memoryRepo } from "./memory";
+import { emptyDb, memoryRepo } from "./memory";
 import { sampleDb } from "./seed";
 
 afterEach(() => vi.useRealTimers());
@@ -207,4 +207,32 @@ test("user contacts returns only the requested accounts", async () => {
   expect(await repo.userContacts([a.id])).toEqual([
     { id: a.id, email: "a@example.test", emailUpdates: true },
   ]);
+});
+
+test("a pending invite is a listed address whose account has no password yet", async () => {
+  const repo = memoryRepo(emptyDb());
+  const account = {
+    name: "Pat",
+    email: "pat@example.test",
+    role: "admin" as const,
+    postalCode: "",
+  };
+
+  await repo.addAdminEmail("Pat@Example.test");
+  await repo.addAdminEmail("pat@example.test");
+  expect(await repo.pendingInvites()).toEqual([]);
+
+  const pat = await repo.createUser(account);
+  await repo.createUser({
+    ...account,
+    name: "Sam",
+    email: "sam@example.test",
+    passwordHash: "hash",
+  });
+  await repo.addAdminEmail("sam@example.test");
+
+  expect(await repo.pendingInvites()).toEqual(["pat@example.test"]);
+
+  await repo.updateUser(pat.id, { passwordHash: "hash" });
+  expect(await repo.pendingInvites()).toEqual([]);
 });

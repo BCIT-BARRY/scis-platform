@@ -4,6 +4,8 @@ import {
   contributionReport,
   decideAdvancement,
   decideProposal,
+  inviteStaff,
+  pendingInvites,
   removeResource,
   saveThresholds,
   setInitiativeFlag,
@@ -31,6 +33,7 @@ const mutations = {
   addResource: (a: User) => addResource(a, {} as never),
   updateResource: (a: User) => updateResource(a, "r1", {} as never),
   removeResource: (a: User) => removeResource(a, "r1"),
+  inviteStaff: (a: User) => inviteStaff(a, "new.staff@example.test", true),
 };
 
 test.each(Object.entries(mutations))(
@@ -107,6 +110,44 @@ test("updating a missing resource changes nothing and writes no audit entry", as
   expect((await repo.auditLog(50)).length).toBe(before);
 });
 
+test("inviting a new address lists it as pending and creates an account only when asked", async () => {
+  const staff = await admin();
+
+  expect(await inviteStaff(staff, "Local.Staff@Example.test", true)).toBe(
+    "invited",
+  );
+  expect(await repo.findUserByEmail("local.staff@example.test")).toMatchObject({
+    name: "local.staff",
+    role: "admin",
+    passwordHash: null,
+  });
+  expect(await pendingInvites()).toContain("local.staff@example.test");
+
+  expect(await inviteStaff(staff, "remote.staff@example.test", false)).toBe(
+    "invited",
+  );
+  expect(
+    await repo.findUserByEmail("remote.staff@example.test"),
+  ).toBeUndefined();
+});
+
+test("inviting an existing account makes it a Site Admin and repeats are safe", async () => {
+  const staff = await admin();
+  const jamie = (await repo.allUsers()).find((u) => u.role === "supporter")!;
+
+  expect(await inviteStaff(staff, jamie.email, true)).toBe("existing");
+  expect(await inviteStaff(staff, jamie.email, true)).toBe("existing");
+
+  expect((await repo.getUser(jamie.id))?.role).toBe("admin");
+  expect(
+    (await repo.allUsers()).filter((u) => u.email === jamie.email),
+  ).toHaveLength(1);
+  expect(await pendingInvites()).not.toContain(jamie.email);
+  expect(await repo.auditLog(1)).toMatchObject([
+    { actorId: staff.id, action: "Invited staff", target: jamie.email },
+  ]);
+});
+
 test("the contribution report totals each initiative", async () => {
   const report = await contributionReport();
   const makerspace = report.find(
@@ -115,4 +156,19 @@ test("the contribution report totals each initiative", async () => {
 
   expect(makerspace?.totalCents).toBe(14000);
   expect(makerspace?.contributions).toHaveLength(2);
+});
+
+test("an unconfirmed existing account is listed but not promoted yet", async () => {
+  const staff = await admin();
+  const jamie = await repo.createUser({
+    name: "Unconfirmed Person",
+    email: "unconfirmed.staff@example.test",
+    role: "supporter",
+    postalCode: "",
+  });
+
+  expect(await inviteStaff(staff, jamie.email, true, false)).toBe("existing");
+
+  expect((await repo.getUser(jamie.id))?.role).toBe("supporter");
+  expect(await pendingInvites()).toContain(jamie.email);
 });

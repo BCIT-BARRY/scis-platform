@@ -65,6 +65,20 @@ test.each(
   },
 );
 
+test("the invite email is for staff and links through /auth/confirm to the set password form", () => {
+  const html = readFileSync("supabase/templates/invite.html", "utf8");
+
+  expect(AUTH_TEMPLATES.invite.subject).toBe(
+    "You've been invited to join Sharing & Circular as staff",
+  );
+  expect(html).toContain(
+    "been invited to join Sharing &amp; Circular as staff",
+  );
+  expect(html).toContain(
+    'href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite&amp;next=/reset-password/update?invite=1"',
+  );
+});
+
 test.each(Object.keys(TEMPLATES))(
   "the %s template is accessible and loads brand images from the site",
   (name) => {

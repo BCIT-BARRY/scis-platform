@@ -228,6 +228,33 @@ export async function setSuspended(
   );
 }
 
+export const pendingInvites = () => repo.pendingInvites();
+
+export async function inviteStaff(
+  actor: User,
+  email: string,
+  createAccount: boolean,
+  confirmed = true,
+) {
+  assertAdmin(actor);
+  const address = email.toLowerCase();
+  await repo.addAdminEmail(address);
+  const existing = await repo.findUserByEmail(address);
+  if (existing) {
+    // An unconfirmed account could belong to a stranger who signed up with a staff address; the trigger promotes it only once the email is confirmed.
+    if (confirmed) await repo.setUserAccess(existing.id, { role: "admin" });
+  } else if (createAccount) {
+    await repo.createUser({
+      name: address.split("@")[0],
+      email: address,
+      role: "admin",
+      postalCode: "",
+    });
+  }
+  await audit(actor, "Invited staff", address);
+  return existing ? "existing" : "invited";
+}
+
 export async function platformStats() {
   const published = await repo.listInitiatives();
   return {

@@ -179,9 +179,10 @@ export function ResetRequestForm() {
   );
 }
 
-export function NewPasswordForm() {
+export function NewPasswordForm({ next }: { next?: string }) {
   return (
     <ActionForm action={updatePasswordAction} schema={newPasswordSchema}>
+      {next && <input type="hidden" name="next" value={next} />}
       <PasswordField label="New password" showRules />
       <PasswordField
         name="confirm"
