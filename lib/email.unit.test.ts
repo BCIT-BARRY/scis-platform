@@ -144,15 +144,37 @@ test("supporter notices carry a List-Unsubscribe header and a footer line", asyn
   await sendEmail({ ...base, category: "notice" });
 
   const [withHeader, without] = send.mock.calls.map(([payload]) => payload);
-  expect(withHeader.headers).toEqual({
-    "List-Unsubscribe": "<mailto:support@example.org?subject=unsubscribe>",
-  });
-  expect(withHeader.text).toContain(
-    "reply to this email with the word unsubscribe",
+  const oneClick =
+    /^<(https:\/\/site\.example\.org\/api\/unsubscribe\?t=[\w.-]+)>, /;
+  expect(withHeader.headers["List-Unsubscribe"]).toMatch(oneClick);
+  expect(withHeader.headers["List-Unsubscribe"]).toContain(
+    "<mailto:support@example.org?subject=unsubscribe>",
   );
-  expect(withHeader.html).toContain("word unsubscribe");
+  expect(withHeader.headers["List-Unsubscribe-Post"]).toBe(
+    "List-Unsubscribe=One-Click",
+  );
+  expect(withHeader.text).toContain(
+    "reply to this email with the word unsubscribe, or open https://site.example.org/unsubscribe?t=",
+  );
+  expect(withHeader.html).toContain(
+    '<a href="https://site.example.org/unsubscribe?t=',
+  );
   expect(without.headers).toBeUndefined();
   expect(without.text).not.toContain("unsubscribe");
+});
+
+test("without a signing secret the unsubscribe falls back to the mailto only", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("SESSION_SECRET", "");
+  vi.stubEnv("VERCEL_ENV", "preview");
+  const { sendEmail } = await load();
+  await sendEmail({ ...base, category: "notice", unsubscribe: true });
+
+  const [{ headers, text }] = send.mock.calls[0];
+  expect(headers).toEqual({
+    "List-Unsubscribe": "<mailto:support@example.org?subject=unsubscribe>",
+  });
+  expect(text).toContain("with the word unsubscribe.");
 });
 
 test("a batch is sent in chunks of 100 with the same content as single mail", async () => {

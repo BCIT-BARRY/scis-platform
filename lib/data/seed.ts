@@ -426,5 +426,6 @@ export function sampleDb(): MemoryDb {
     audit: [],
     messages: [],
     attempts: [],
+    suppressions: new Set(),
   };
 }

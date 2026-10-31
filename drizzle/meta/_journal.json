@@ -43,6 +43,13 @@
       "when": 1793402390741,
       "tag": "0005_refunds_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793404887379,
+      "tag": "0006_email_suppressions",
+      "breakpoints": true
     }
   ]
 }

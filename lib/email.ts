@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { requireInProduction } from "@/lib/env";
+import { unsubscribeToken } from "@/lib/unsubscribe";
 import {
   emailAddresses,
   senderFor,
@@ -37,7 +38,7 @@ const EYEBROW: Record<EmailCategory, string> = {
 const SIGNOFF = ["With thanks,", "The Sharing & Circular team"];
 
 const UNSUBSCRIBE_LINE =
-  "To stop these updates, reply to this email with the word unsubscribe.";
+  "To stop these updates, reply to this email with the word unsubscribe";
 
 const BATCH_SIZE = 100;
 
@@ -81,11 +82,18 @@ function render(message: EmailMessage) {
       ? `${siteUrl}${message.action.href}`
       : message.action.href,
   };
+  const token = message.unsubscribe ? unsubscribeToken(message.to) : null;
   const footer = [
     ORGANIZATION,
     REASON[category],
     REPLY_LINE[category],
-    ...(message.unsubscribe ? [UNSUBSCRIBE_LINE] : []),
+    ...(message.unsubscribe
+      ? [
+          token
+            ? `${UNSUBSCRIBE_LINE}, or open ${siteUrl}/unsubscribe?t=${token}`
+            : `${UNSUBSCRIBE_LINE}.`,
+        ]
+      : []),
   ];
   const signoff = tone === "warm" ? SIGNOFF : undefined;
   const paragraphs = body.split(/\n{2,}/);
@@ -113,12 +121,20 @@ function render(message: EmailMessage) {
     hero: tone,
     footer,
   });
-  return { subject, text, html };
+  return {
+    subject,
+    text,
+    html,
+    unsubscribeUrl: token && `${siteUrl}/api/unsubscribe?t=${token}`,
+  };
 }
 
 type Rendered = ReturnType<typeof render>;
 
-function toResend(message: EmailMessage, { subject, text, html }: Rendered) {
+function toResend(
+  message: EmailMessage,
+  { subject, text, html, unsubscribeUrl }: Rendered,
+) {
   const addresses = emailAddresses();
   return {
     from: senderFor(message.category),
@@ -131,7 +147,15 @@ function toResend(message: EmailMessage, { subject, text, html }: Rendered) {
     ...(message.unsubscribe
       ? {
           headers: {
-            "List-Unsubscribe": `<mailto:${addresses.supportMailbox}?subject=unsubscribe>`,
+            "List-Unsubscribe": [
+              unsubscribeUrl && `<${unsubscribeUrl}>`,
+              `<mailto:${addresses.supportMailbox}?subject=unsubscribe>`,
+            ]
+              .filter(Boolean)
+              .join(", "),
+            ...(unsubscribeUrl && {
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            }),
           },
         }
       : {}),
