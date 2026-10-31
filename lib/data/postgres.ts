@@ -3,6 +3,7 @@ import {
   desc,
   eq,
   gt,
+  gte,
   ilike,
   inArray,
   isNull,
@@ -17,6 +18,7 @@ import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/domain/stages";
 import { INITIATIVE_TYPE_LABEL, INITIATIVE_TYPES } from "@/lib/domain/catalog";
 import {
   ATTEMPT_RETENTION_MS,
+  REQUEST_LOG_RETENTION_MS,
   matchesQuery,
   type Initiative,
   type Repo,
@@ -558,6 +560,37 @@ export function postgresRepo(): Repo {
           lt(t.attempts.createdAt, new Date(Date.now() - ATTEMPT_RETENTION_MS)),
         );
       return row.id;
+    },
+    async addRequestLog(entry) {
+      await db.insert(t.requestLog).values(entry);
+      await db
+        .delete(t.requestLog)
+        .where(
+          lt(
+            t.requestLog.createdAt,
+            new Date(Date.now() - REQUEST_LOG_RETENTION_MS),
+          ),
+        );
+    },
+    async listRequestLog({ pathPrefix, statusClass }, limit) {
+      return db
+        .select()
+        .from(t.requestLog)
+        .where(
+          and(
+            pathPrefix
+              ? sql`starts_with(${t.requestLog.path}, ${pathPrefix})`
+              : undefined,
+            statusClass
+              ? and(
+                  gte(t.requestLog.status, statusClass * 100),
+                  lt(t.requestLog.status, statusClass * 100 + 100),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(t.requestLog.createdAt))
+        .limit(limit);
     },
     async removeAttempt(id) {
       await db.delete(t.attempts).where(eq(t.attempts.id, id));

@@ -5,6 +5,7 @@ import {
 import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/domain/stages";
 import {
   ATTEMPT_RETENTION_MS,
+  REQUEST_LOG_RETENTION_MS,
   byRecent,
   matchesQuery,
   type AuditEntry,
@@ -14,6 +15,7 @@ import {
   type Notification,
   type Offer,
   type Repo,
+  type RequestLogEntry,
   type Resource,
   type Support,
   type Update,
@@ -33,6 +35,7 @@ export type MemoryDb = {
   adminEmails: string[];
   messages: ContactMessage[];
   attempts: { id: string; key: string; createdAt: Date }[];
+  requestLog: RequestLogEntry[];
   suppressions: Set<string>;
   thresholds: Thresholds;
 };
@@ -50,6 +53,7 @@ export const emptyDb = (): MemoryDb => ({
   adminEmails: [],
   messages: [],
   attempts: [],
+  requestLog: [],
   suppressions: new Set(),
   thresholds: { ...DEFAULT_THRESHOLDS },
 });
@@ -375,6 +379,24 @@ export function memoryRepo(db: MemoryDb): Repo {
       const attempt = { id: id(), key, createdAt: new Date() };
       db.attempts.push(attempt);
       return attempt.id;
+    },
+    async addRequestLog(entry) {
+      const cutoff = Date.now() - REQUEST_LOG_RETENTION_MS;
+      db.requestLog = db.requestLog.filter(
+        (r) => r.createdAt.getTime() > cutoff,
+      );
+      db.requestLog.push({ ...entry, id: id(), createdAt: new Date() });
+    },
+    async listRequestLog({ pathPrefix, statusClass }, limit) {
+      return db.requestLog
+        .filter(
+          (r) =>
+            (!pathPrefix || r.path.startsWith(pathPrefix)) &&
+            (!statusClass || Math.floor(r.status / 100) === statusClass),
+        )
+        .toReversed()
+        .toSorted(byRecent)
+        .slice(0, limit);
     },
     async removeAttempt(attemptId) {
       db.attempts = db.attempts.filter((a) => a.id !== attemptId);

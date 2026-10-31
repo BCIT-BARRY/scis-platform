@@ -50,6 +50,13 @@
       "when": 1793404887379,
       "tag": "0006_email_suppressions",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793407499903,
+      "tag": "0007_request_log",
+      "breakpoints": true
     }
   ]
 }

@@ -427,6 +427,7 @@ export function sampleDb(): MemoryDb {
     adminEmails: [],
     messages: [],
     attempts: [],
+    requestLog: [],
     suppressions: new Set(),
   };
 }

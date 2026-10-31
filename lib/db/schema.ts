@@ -207,6 +207,21 @@ export const attempts = pgTable(
   (t) => [index("attempts_key_idx").on(t.key, t.createdAt)],
 );
 
+export const requestLog = pgTable(
+  "request_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    createdAt: createdAt(),
+    method: text("method").notNull(),
+    path: text("path").notNull(),
+    status: integer("status").notNull(),
+    ip: text("ip"),
+    userAgent: text("user_agent"),
+    userId: uuid("user_id"),
+  },
+  (t) => [index("request_log_created_idx").on(t.createdAt)],
+);
+
 export const savedInitiatives = pgTable(
   "saved_initiatives",
   {
