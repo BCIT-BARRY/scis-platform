@@ -5,6 +5,7 @@ import {
   repo,
   type Initiative,
   type Resource,
+  type RequestLogFilters,
   type ResourceFilters,
   type User,
 } from "./index";
@@ -211,6 +212,18 @@ export async function setInitiativeFlag(
 
 export const allInitiatives = () => repo.allInitiatives();
 export const allUsers = () => repo.allUsers();
+
+export async function requestLog(filters: RequestLogFilters) {
+  const [entries, users] = await Promise.all([
+    repo.listRequestLog(filters, 200),
+    repo.allUsers(),
+  ]);
+  const emails = new Map(users.map((u) => [u.id, u.email]));
+  return entries.map((entry) => ({
+    ...entry,
+    email: (entry.userId && emails.get(entry.userId)) || null,
+  }));
+}
 
 export async function setSuspended(
   actor: User,

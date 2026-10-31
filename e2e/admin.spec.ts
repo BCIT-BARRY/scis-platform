@@ -13,6 +13,7 @@ const ADMIN_ROUTES = [
   "/admin/users",
   "/admin/resources",
   "/admin/contributions",
+  "/admin/requests",
   "/admin/settings",
 ];
 
@@ -386,4 +387,28 @@ test("an admin features, archives and flags an initiative, each audited", async 
   await button("Unfeature").click();
   await button("Clear flag").click();
   await expect(button("Flag")).toBeVisible();
+});
+
+test("the admin request log lists page requests and filters by path and status", async ({
+  page,
+}) => {
+  await logInAsAdmin(page);
+  await page.goto("/admin/users");
+  await page.goto("/admin/requests");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Request log" }),
+  ).toBeVisible();
+  const visited = page.getByRole("cell", { name: "/admin/users", exact: true });
+  await expect(visited.first()).toBeVisible();
+
+  await page.getByLabel("Path starts with").fill("/login");
+  await page.getByRole("button", { name: "Filter" }).click();
+  await expect(page).toHaveURL(/path=%2Flogin/);
+  await expect(visited).toHaveCount(0);
+
+  await page.getByLabel("Path starts with").fill("");
+  await page.getByLabel("Status").selectOption("5");
+  await page.getByRole("button", { name: "Filter" }).click();
+  await expect(page.getByText("No requests found")).toBeVisible();
 });

@@ -1,11 +1,21 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from "next/server";
+import { fromNext, recordRequest } from "@/lib/request-log";
 import { authCookieOptions, supabaseConfig } from "@/lib/supabase";
 
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const config = supabaseConfig();
   let response = NextResponse.next({ request });
-  if (!config) return response;
+  const record = (userId: string | null) =>
+    event.waitUntil(recordRequest(fromNext(request), response.status, userId));
+  if (!config) {
+    record(null);
+    return response;
+  }
 
   const supabase = createServerClient(config.url, config.key, {
     cookieOptions: authCookieOptions(),
@@ -23,7 +33,10 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  record(user?.id ?? null);
   return response;
 }
 

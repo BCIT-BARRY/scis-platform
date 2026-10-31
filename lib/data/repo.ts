@@ -122,6 +122,19 @@ export type AuditEntry = {
   createdAt: Date;
 };
 
+export type RequestLogEntry = {
+  id: string;
+  createdAt: Date;
+  method: string;
+  path: string;
+  status: number;
+  ip: string | null;
+  userAgent: string | null;
+  userId: string | null;
+};
+
+export type RequestLogFilters = { pathPrefix?: string; statusClass?: number };
+
 export type ContactMessage = {
   id: string;
   name: string;
@@ -255,11 +268,20 @@ export interface Repo {
   // Also drops attempts older than a day so the table stays small.
   addAttempt(key: string): Promise<string>;
   removeAttempt(id: string): Promise<void>;
+  // Also drops entries older than 30 days.
+  addRequestLog(
+    entry: Omit<RequestLogEntry, "id" | "createdAt">,
+  ): Promise<void>;
+  listRequestLog(
+    filters: RequestLogFilters,
+    limit: number,
+  ): Promise<RequestLogEntry[]>;
   suppressEmail(email: string): Promise<void>;
   suppressedEmails(emails: string[]): Promise<Set<string>>;
 }
 
 export const ATTEMPT_RETENTION_MS = 24 * 60 * 60 * 1000;
+export const REQUEST_LOG_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function matchesQuery(q: string | undefined, ...fields: string[]) {
   if (!q) return true;
