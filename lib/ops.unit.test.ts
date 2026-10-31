@@ -22,4 +22,25 @@ describe("scrub", () => {
       scrub("client", { href: "/reset?token=t", action: "/a?b=1", n: 2 }),
     ).toEqual({ href: "/reset", action: "/a", n: 2 });
   });
+
+  it("redacts bearer tokens, jwts, emails and json secrets", () => {
+    const text =
+      'Bearer abc.def eyJhbGci.eyJzdWIi.sig a@b.test {"password":"hunter2"}';
+    const out = scrub("error_message", text) as string;
+    expect(out).not.toMatch(/abc\.def|eyJhbGci|a@b\.test|hunter2/);
+  });
+
+  it("walks nested values and stops at the depth limit", () => {
+    const deep = { a: { b: { c: { d: { e: "x@y.test" } } } } };
+    expect(JSON.stringify(scrub("client", deep))).not.toContain("x@y.test");
+    expect(
+      scrub("client", { list: ["/p?token=1"], href: "/q?code=2" }),
+    ).toEqual({ list: ["/p?token=[redacted]"], href: "/q" });
+  });
+
+  it("caps free text length", () => {
+    expect((scrub("error_stack", "x".repeat(9000)) as string).length).toBe(
+      4000,
+    );
+  });
 });

@@ -35,11 +35,12 @@
     }
     return parts.join(" > ").slice(0, 300);
   };
+  // Never reads input values. Mark any element data-ops-ignore to skip it and its children.
   const label = (el) =>
     (
+      el.getAttribute("data-ops-label") ||
       el.getAttribute("aria-label") ||
       el.innerText ||
-      el.value ||
       el.alt ||
       el.title ||
       ""
@@ -173,11 +174,10 @@
   addEventListener(
     "click",
     (e) => {
-      const el =
-        e.target.closest?.(
-          "a,button,input,select,textarea,summary,[role=button],[onclick]",
-        ) || e.target;
-      if (!el?.localName) return;
+      const el = e.target.closest?.(
+        "a,button,input,select,textarea,summary,[role=button],[onclick]",
+      );
+      if (!el || el.closest("[data-ops-ignore]")) return;
       push("click", {
         ui_event: "click",
         ui_element: selector(el),
