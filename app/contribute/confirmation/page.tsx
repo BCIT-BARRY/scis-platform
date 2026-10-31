@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { resendReceiptAction } from "@/app/actions/receipts";
 import { PageHero } from "@/components/initiatives/PageHero";
 import pages from "@/components/initiatives/pages.module.css";
 import { Hl } from "@/components/site/Decor";
 import { Reveal } from "@/components/site/Reveal";
+import { SubmitButton } from "@/components/ui/form";
 import { recordCheckoutSession } from "@/lib/contributions";
 import { getInitiative } from "@/lib/data/initiatives";
 import {
@@ -31,11 +33,18 @@ const paramsSchema = z.object({
     .string()
     .regex(/^cs_(live|test)_[A-Za-z0-9]+$/)
     .optional(),
+  resend: z.enum(["sent", "wait", "refunded"]).optional().catch(undefined),
 });
+
+const RESEND_MESSAGE = {
+  sent: "We sent your receipt again.",
+  wait: "A receipt was sent recently. Please try again in an hour.",
+  refunded: "This contribution was refunded, so there is no receipt to send.",
+} as const;
 
 async function contributionFromSession(sessionId: string) {
   const existing = await contributionByStripe("stripeSessionId", sessionId);
-  if (existing) return existing;
+  if (existing || stripeMode() !== "stripe") return existing;
   const session = await stripe()
     .checkout.sessions.retrieve(sessionId)
     .catch(() => null);
@@ -49,16 +58,18 @@ export default async function ConfirmationPage({
 }: PageProps<"/contribute/confirmation">) {
   const params = paramsSchema.safeParse(await searchParams);
   if (!params.success) notFound();
-  const { ref, session_id: sessionId } = params.data;
+  const { ref, session_id: sessionId, resend } = params.data;
 
   let contribution = ref ? await getContribution(ref) : undefined;
-  if (!contribution && sessionId && stripeMode() === "stripe") {
+  if (!contribution && sessionId) {
     contribution = await contributionFromSession(sessionId);
   }
   const initiative =
     contribution && (await getInitiative(contribution.initiativeId));
   if (!contribution || !initiative) notFound();
 
+  const refunded = contribution.refundedCents > 0;
+  const fullyRefunded = contribution.refundedCents >= contribution.amountCents;
   const rows = [
     ["Initiative", initiative.name],
     [
@@ -66,6 +77,16 @@ export default async function ConfirmationPage({
       `${formatCents(contribution.amountCents)}${contribution.frequency === "monthly" ? " monthly" : ""}`,
     ],
     ["Date", formatDate(contribution.createdAt)],
+    ...(refunded
+      ? [
+          [
+            "Status",
+            fullyRefunded
+              ? "Refunded"
+              : `${formatCents(contribution.refundedCents)} refunded`,
+          ],
+        ]
+      : []),
     ["Receipt sent to", maskEmail(contribution.email)],
     ["Reference", receiptReference(contribution.id)],
   ];
@@ -94,7 +115,7 @@ export default async function ConfirmationPage({
         </>
       }
     >
-      <Reveal delay={0.5} className={pages.receipt}>
+      <Reveal delay={0.5} className={`${pages.receipt} stack`}>
         <dl>
           {rows.map(([term, value]) => (
             <div key={term}>
@@ -103,6 +124,15 @@ export default async function ConfirmationPage({
             </div>
           ))}
         </dl>
+        {!fullyRefunded && (
+          <form action={resendReceiptAction}>
+            <input type="hidden" name="ref" value={contribution.id} />
+            <SubmitButton variant="btn-outline" pendingLabel="Sending…">
+              Email my receipt again
+            </SubmitButton>
+          </form>
+        )}
+        {resend && <p role="status">{RESEND_MESSAGE[resend]}</p>}
       </Reveal>
     </PageHero>
   );

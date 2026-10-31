@@ -38,3 +38,5 @@ export async function logIn(
 
 export const alert = (page: Page) =>
   page.getByRole("alert").and(page.locator(".alert"));
+
+export const E2E_WEBHOOK_SECRET = "whsec_e2e_signing_secret";

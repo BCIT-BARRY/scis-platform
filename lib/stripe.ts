@@ -5,6 +5,8 @@ import { siteUrl } from "@/lib/site";
 export const stripeMode = (): "stripe" | "direct" =>
   requireInProduction("STRIPE_SECRET_KEY") ? "stripe" : "direct";
 
+export const webhooks = Stripe.webhooks;
+
 export function stripe() {
   if (!process.env.STRIPE_SECRET_KEY)
     throw new Error("Stripe is not configured");

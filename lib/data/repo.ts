@@ -66,8 +66,14 @@ export type Contribution = {
   stripeSessionId: string | null;
   stripeInvoiceId: string | null;
   stripeSubscriptionId: string | null;
+  stripePaymentIntentId: string | null;
+  refundedCents: number;
+  receiptResentAt: Date | null;
   createdAt: Date;
 };
+
+export type StripeKey =
+  "stripeSessionId" | "stripeInvoiceId" | "stripePaymentIntentId";
 
 export type Offer = {
   id: string;
@@ -145,7 +151,14 @@ export type NewUser = {
   passwordHash?: string | null;
 };
 
-export type NewContribution = Omit<Contribution, "id" | "createdAt">;
+export type NewContribution = Omit<
+  Contribution,
+  | "id"
+  | "createdAt"
+  | "refundedCents"
+  | "receiptResentAt"
+  | "stripePaymentIntentId"
+> & { stripePaymentIntentId?: string | null };
 
 export interface Repo {
   getUser(id: string): Promise<User | undefined>;
@@ -192,9 +205,17 @@ export interface Repo {
   addContribution(contribution: NewContribution): Promise<Contribution>;
   getContribution(id: string): Promise<Contribution | undefined>;
   contributionByStripe(
-    key: "stripeSessionId" | "stripeInvoiceId",
+    key: StripeKey,
     value: string,
   ): Promise<Contribution | undefined>;
+  // Raises refundedCents to the given total and lowers raisedCents by the difference in one write.
+  // Returns undefined when nothing changed, so repeats and stale events are no ops.
+  refundContribution(
+    id: string,
+    refundedCents: number,
+  ): Promise<{ contribution: Contribution; addedCents: number } | undefined>;
+  // True for exactly one caller until the resend window has passed.
+  claimReceiptResend(id: string, resentBefore: Date): Promise<boolean>;
   contributionsFor(initiativeId: string): Promise<Contribution[]>;
   contributionsBy(userId: string): Promise<Contribution[]>;
   addOffer(offer: Omit<Offer, "id" | "createdAt">): Promise<Offer>;

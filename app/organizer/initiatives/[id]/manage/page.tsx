@@ -40,7 +40,10 @@ export default async function ManageInitiativePage({
   ]);
   const goal = supporterGoal(initiative.stage, thresholds);
   const progress = advancement(initiative, thresholds);
-  const totalCents = contributions.reduce((sum, c) => sum + c.amountCents, 0);
+  const totalCents = contributions.reduce(
+    (sum, c) => sum + c.amountCents - c.refundedCents,
+    0,
+  );
 
   return (
     <AppPage

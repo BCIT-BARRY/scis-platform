@@ -5,6 +5,7 @@ import {
   gt,
   ilike,
   inArray,
+  isNull,
   lt,
   ne,
   or,
@@ -102,6 +103,7 @@ export function postgresRepo(): Repo {
   const stripeColumn = {
     stripeSessionId: t.contributions.stripeSessionId,
     stripeInvoiceId: t.contributions.stripeInvoiceId,
+    stripePaymentIntentId: t.contributions.stripePaymentIntentId,
   };
 
   return {
@@ -326,6 +328,46 @@ export function postgresRepo(): Repo {
         .from(t.contributions)
         .where(eq(stripeColumn[key], value));
       return row;
+    },
+    async refundContribution(id, refundedCents) {
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(t.contributions)
+          .where(eq(t.contributions.id, id))
+          .for("update");
+        if (!row) return;
+        const total = Math.min(refundedCents, row.amountCents);
+        if (total <= row.refundedCents) return;
+        const addedCents = total - row.refundedCents;
+        await tx
+          .update(t.contributions)
+          .set({ refundedCents: total })
+          .where(eq(t.contributions.id, id));
+        await tx
+          .update(t.initiatives)
+          .set({
+            raisedCents: sql`${t.initiatives.raisedCents} - ${addedCents}`,
+          })
+          .where(eq(t.initiatives.id, row.initiativeId));
+        return { contribution: { ...row, refundedCents: total }, addedCents };
+      });
+    },
+    async claimReceiptResend(id, resentBefore) {
+      const claimed = await db
+        .update(t.contributions)
+        .set({ receiptResentAt: new Date() })
+        .where(
+          and(
+            eq(t.contributions.id, id),
+            or(
+              isNull(t.contributions.receiptResentAt),
+              lt(t.contributions.receiptResentAt, resentBefore),
+            ),
+          ),
+        )
+        .returning({ id: t.contributions.id });
+      return claimed.length > 0;
     },
     async contributionsFor(initiativeId) {
       return db

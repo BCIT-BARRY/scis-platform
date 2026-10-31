@@ -41,8 +41,12 @@ export default async function DashboardPage() {
       ]),
     ),
   ) as Record<string, string>;
-  const totalCents = contributions.reduce((sum, c) => sum + c.amountCents, 0);
-  const monthly = contributions.filter((c) => c.frequency === "monthly").length;
+  const kept = contributions.filter((c) => c.refundedCents < c.amountCents);
+  const totalCents = contributions.reduce(
+    (sum, c) => sum + c.amountCents - c.refundedCents,
+    0,
+  );
+  const monthly = kept.filter((c) => c.frequency === "monthly").length;
 
   const stats = [
     ["Initiatives backed", String(supported.length), "tile-blue"],
@@ -159,6 +163,10 @@ export default async function DashboardPage() {
                       {contribution.frequency === "monthly"
                         ? "Monthly"
                         : "One time"}
+                      {contribution.refundedCents > 0 &&
+                        (contribution.refundedCents >= contribution.amountCents
+                          ? " · Refunded"
+                          : " · Partly refunded")}
                     </p>
                   </div>
                   <span className="num">

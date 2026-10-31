@@ -109,9 +109,15 @@ export const contributions = pgTable(
     stripeSessionId: text("stripe_session_id").unique(),
     stripeInvoiceId: text("stripe_invoice_id").unique(),
     stripeSubscriptionId: text("stripe_subscription_id"),
+    stripePaymentIntentId: text("stripe_payment_intent_id"),
+    refundedCents: integer("refunded_cents").notNull().default(0),
+    receiptResentAt: timestamp("receipt_resent_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [index("contributions_initiative_idx").on(t.initiativeId)],
+  (t) => [
+    index("contributions_initiative_idx").on(t.initiativeId),
+    index("contributions_payment_intent_idx").on(t.stripePaymentIntentId),
+  ],
 );
 
 export const offers = pgTable(

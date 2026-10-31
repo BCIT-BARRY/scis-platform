@@ -4,14 +4,16 @@ import { POST } from "./route";
 const mocks = vi.hoisted(() => ({
   constructEvent: vi.fn(),
   recordCheckoutSession: vi.fn(),
+  recordRefund: vi.fn(),
   recordRenewalInvoice: vi.fn(),
 }));
 
 vi.mock("@/lib/stripe", () => ({
-  stripe: () => ({ webhooks: { constructEvent: mocks.constructEvent } }),
+  webhooks: { constructEvent: mocks.constructEvent },
 }));
 vi.mock("@/lib/contributions", () => ({
   recordCheckoutSession: mocks.recordCheckoutSession,
+  recordRefund: mocks.recordRefund,
   recordRenewalInvoice: mocks.recordRenewalInvoice,
 }));
 
@@ -49,6 +51,18 @@ test("a failed recording returns 500 so Stripe retries", async () => {
   const response = await POST(request());
   expect(response.status).toBe(500);
   expect(await response.json()).toEqual({ error: "Processing failed" });
+});
+
+test("a refunded charge is recorded and acknowledged", async () => {
+  const charge = { id: "ch_1" };
+  mocks.constructEvent.mockReturnValue({
+    id: "evt_3",
+    type: "charge.refunded",
+    data: { object: charge },
+  });
+  const response = await POST(request());
+  expect(response.status).toBe(200);
+  expect(mocks.recordRefund).toHaveBeenCalledWith(charge);
 });
 
 test("an async payment success is recorded and acknowledged", async () => {
