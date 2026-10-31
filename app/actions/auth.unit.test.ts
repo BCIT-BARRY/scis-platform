@@ -6,6 +6,7 @@ import {
   confirmLinkAction,
   logInAction,
   requestResetAction,
+  resendConfirmationAction,
   signUpAction,
   updatePasswordAction,
 } from "./auth";
@@ -16,6 +17,7 @@ const supabase = vi.hoisted(() => ({
   signUp: vi.fn(),
   signInWithPassword: vi.fn(),
   resetPasswordForEmail: vi.fn(),
+  resend: vi.fn(),
   updateUser: vi.fn(),
   getUser: vi.fn(),
   verifyOtp: vi.fn(),
@@ -76,6 +78,7 @@ beforeEach(() => {
     supabase.signUp,
     supabase.signInWithPassword,
     supabase.resetPasswordForEmail,
+    supabase.resend,
     supabase.updateUser,
     supabase.getUser,
     supabase.verifyOtp,
@@ -242,6 +245,37 @@ test("supabase reset points the link at the callback and the update page", async
   });
 });
 
+test("supabase resend sends a new signup email to the same address", async () => {
+  supabase.mode = "supabase";
+  supabase.resend.mockResolvedValue({ error: null });
+
+  const state = await resendConfirmationAction(
+    initialFormState,
+    form({ email: "pat@example.test" }),
+  );
+
+  expect(supabase.resend).toHaveBeenCalledWith({
+    type: "signup",
+    email: "pat@example.test",
+    options: { emailRedirectTo: "https://site.example.org/auth/callback" },
+  });
+  expect(state.status).toBe("success");
+  expect(state.message).toBe("We sent a new email to pat@example.test.");
+});
+
+test("supabase resend gives the same reply when Supabase refuses", async () => {
+  supabase.mode = "supabase";
+  supabase.resend.mockResolvedValue({ error: { message: "User not found" } });
+
+  const state = await resendConfirmationAction(
+    initialFormState,
+    form({ email: "nobody@example.test" }),
+  );
+
+  expect(state.status).toBe("success");
+  expect(state.message).toBe("We sent a new email to nobody@example.test.");
+});
+
 test("local reset gives the same reply without calling Supabase", async () => {
   const state = await requestResetAction(
     initialFormState,
@@ -278,6 +312,24 @@ test("local password update replaces the hash for the signed in member", async (
 
   const user = await repo.findUserByEmail(email);
   expect(verifyPassword("new password", user?.passwordHash ?? null)).toBe(true);
+});
+
+test.each([
+  ["/admin", "redirect:/admin"],
+  ["https://evil.example", "redirect:/dashboard"],
+])("password update sends %s to %s", async (next, destination) => {
+  await redirectsTo(
+    signUpAction(initialFormState, form({ ...signup, email: unique() })),
+  );
+
+  expect(
+    await redirectsTo(
+      updatePasswordAction(
+        initialFormState,
+        form({ password: "new password", confirm: "new password", next }),
+      ),
+    ),
+  ).toBe(destination);
 });
 
 test("password update needs matching passwords", async () => {
@@ -364,4 +416,18 @@ test("a confirm link refuses an unknown type and an open redirect", async () => 
       ),
     ),
   ).resolves.toBe("redirect:/dashboard");
+});
+
+test("a flooded email gets the normal reply and no reset is sent", async () => {
+  supabase.mode = "supabase";
+  vi.stubEnv("THROTTLE_EMAIL_MAX", "0");
+
+  const state = await requestResetAction(
+    initialFormState,
+    form({ email: "flooded@example.test" }),
+  );
+
+  expect(state.status).toBe("success");
+  expect(state.message).toBe("flooded@example.test");
+  expect(supabase.resetPasswordForEmail).not.toHaveBeenCalled();
 });

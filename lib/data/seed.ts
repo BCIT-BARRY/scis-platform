@@ -34,9 +34,17 @@ function user(
 const contribution = (
   fields: Omit<
     Contribution,
-    "stripeSessionId" | "stripeInvoiceId" | "stripeSubscriptionId"
+    | "stripeSessionId"
+    | "stripeInvoiceId"
+    | "stripeSubscriptionId"
+    | "stripePaymentIntentId"
+    | "refundedCents"
+    | "receiptResentAt"
   >,
 ): Contribution => ({
+  stripePaymentIntentId: null,
+  refundedCents: 0,
+  receiptResentAt: null,
   stripeSessionId: null,
   stripeInvoiceId: null,
   stripeSubscriptionId: null,
@@ -416,6 +424,9 @@ export function sampleDb(): MemoryDb {
       },
     ],
     audit: [],
+    adminEmails: [],
     messages: [],
+    attempts: [],
+    suppressions: new Set(),
   };
 }

@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import {
   recordCheckoutSession,
+  recordRefund,
   recordRenewalInvoice,
 } from "@/lib/contributions";
-import { stripe } from "@/lib/stripe";
+import { webhooks } from "@/lib/stripe";
 
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -17,11 +18,7 @@ export async function POST(request: Request) {
   }
   let event: Stripe.Event;
   try {
-    event = stripe().webhooks.constructEvent(
-      await request.text(),
-      signature,
-      secret,
-    );
+    event = webhooks.constructEvent(await request.text(), signature, secret);
   } catch {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
@@ -34,6 +31,8 @@ export async function POST(request: Request) {
       await recordCheckoutSession(event.data.object);
     } else if (event.type === "invoice.paid") {
       await recordRenewalInvoice(event.data.object);
+    } else if (event.type === "charge.refunded") {
+      await recordRefund(event.data.object);
     }
   } catch (error) {
     // A non 2xx response makes Stripe retry, so a paid session is never dropped.

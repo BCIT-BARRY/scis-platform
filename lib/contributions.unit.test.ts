@@ -1,19 +1,29 @@
 import type Stripe from "stripe";
 import { beforeEach, expect, test, vi } from "vitest";
-import { recordCheckoutSession, recordRenewalInvoice } from "./contributions";
+import {
+  recordCheckoutSession,
+  recordRefund,
+  recordRenewalInvoice,
+} from "./contributions";
 
 const mocks = vi.hoisted(() => ({
   getInitiative: vi.fn(),
   contributionByStripe: vi.fn(),
   recordContribution: vi.fn(),
+  refundContribution: vi.fn(),
+  invoicePaymentsList: vi.fn(),
 }));
 
+vi.mock("@/lib/stripe", () => ({
+  stripe: () => ({ invoicePayments: { list: mocks.invoicePaymentsList } }),
+}));
 vi.mock("@/lib/data/initiatives", () => ({
   getInitiative: mocks.getInitiative,
 }));
 vi.mock("@/lib/data/participation", () => ({
   contributionByStripe: mocks.contributionByStripe,
   recordContribution: mocks.recordContribution,
+  refundContribution: mocks.refundContribution,
 }));
 
 const session = (overrides: Partial<Stripe.Checkout.Session> = {}) =>
@@ -90,6 +100,52 @@ test("other write failures still throw", async () => {
   await expect(recordCheckoutSession(session())).rejects.toThrow(
     "connection lost",
   );
+});
+
+const charge = (overrides: Partial<Stripe.Charge> = {}) =>
+  ({
+    id: "ch_1",
+    payment_intent: "pi_1",
+    amount_refunded: 2500,
+    ...overrides,
+  }) as Stripe.Charge;
+
+test("a refund finds the contribution by payment intent", async () => {
+  mocks.contributionByStripe.mockResolvedValue({ id: "c1" });
+  mocks.refundContribution.mockResolvedValue({ id: "c1" });
+
+  await recordRefund(charge());
+
+  expect(mocks.contributionByStripe).toHaveBeenCalledWith(
+    "stripePaymentIntentId",
+    "pi_1",
+  );
+  expect(mocks.refundContribution).toHaveBeenCalledWith({ id: "c1" }, 2500);
+  expect(mocks.invoicePaymentsList).not.toHaveBeenCalled();
+});
+
+test("a subscription refund finds the contribution through its invoice", async () => {
+  mocks.contributionByStripe
+    .mockResolvedValueOnce(undefined)
+    .mockResolvedValueOnce({ id: "c2" });
+  mocks.invoicePaymentsList.mockResolvedValue({ data: [{ invoice: "in_1" }] });
+
+  await recordRefund(charge());
+
+  expect(mocks.contributionByStripe).toHaveBeenLastCalledWith(
+    "stripeInvoiceId",
+    "in_1",
+  );
+  expect(mocks.refundContribution).toHaveBeenCalledWith({ id: "c2" }, 2500);
+});
+
+test("a refund for a charge the site does not know changes nothing", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  mocks.contributionByStripe.mockResolvedValue(undefined);
+  mocks.invoicePaymentsList.mockResolvedValue({ data: [] });
+
+  await expect(recordRefund(charge())).resolves.toBeNull();
+  expect(mocks.refundContribution).not.toHaveBeenCalled();
 });
 
 test("a lost renewal race returns the stored invoice contribution", async () => {

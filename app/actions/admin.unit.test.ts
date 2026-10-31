@@ -1,11 +1,31 @@
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { repo, type Initiative, type User } from "@/lib/data";
 import { initialFormState } from "@/lib/forms";
-import { reviewInitiativeAction, saveThresholdsAction } from "./admin";
+import {
+  inviteStaffAction,
+  reviewInitiativeAction,
+  saveThresholdsAction,
+} from "./admin";
 
 const session = vi.hoisted(() => ({ role: "admin" as User["role"] }));
+const supabase = vi.hoisted(() => ({
+  mode: "local" as "local" | "supabase",
+  inviteUserByEmail: vi.fn(),
+  getUserById: vi.fn(),
+}));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/supabase", () => ({
+  authMode: () => supabase.mode,
+  supabaseAdmin: () => ({
+    auth: {
+      admin: {
+        inviteUserByEmail: supabase.inviteUserByEmail,
+        getUserById: supabase.getUserById,
+      },
+    },
+  }),
+}));
 vi.mock("@/lib/auth", async () => {
   const { repo } = await import("@/lib/data");
   return {
@@ -53,8 +73,20 @@ const make = (patch: Partial<Initiative>) =>
 
 const lastAudit = async () => (await repo.auditLog(1))[0];
 
+const invite = (email: string) =>
+  inviteStaffAction(initialFormState, form({ email }));
+
+const inviteeEmail = () => `invitee-${++counter}@Example.test`;
+
+afterEach(() => vi.restoreAllMocks());
+
 beforeEach(async () => {
   session.role = "admin";
+  supabase.mode = "local";
+  supabase.inviteUserByEmail.mockReset().mockResolvedValue({ error: null });
+  supabase.getUserById.mockReset().mockResolvedValue({
+    data: { user: { email_confirmed_at: "2026-10-30" } },
+  });
   staff =
     (await repo.findUserByEmail("staff.actions@example.org")) ??
     (await repo.createUser({
@@ -188,8 +220,168 @@ test.each(["supporter", "organizer"] as const)(
         form({ interest: "1", forming: "2" }),
       ),
     ).rejects.toThrow("not-found");
+    await expect(invite("blocked@example.test")).rejects.toThrow("not-found");
 
     expect((await repo.getInitiative(proposal.id))?.status).toBe("pending");
+    expect(await repo.findUserByEmail("blocked@example.test")).toBeUndefined();
+    expect(supabase.inviteUserByEmail).not.toHaveBeenCalled();
     expect((await repo.auditLog(100)).length).toBe(before);
   },
 );
+
+test("local invite creates a Site Admin without a password, pending and audited", async () => {
+  const email = inviteeEmail();
+  const result = await invite(email);
+
+  expect(result).toMatchObject({
+    status: "success",
+    message: `Invite sent to ${email.toLowerCase()}.`,
+  });
+  expect(await repo.findUserByEmail(email)).toMatchObject({
+    role: "admin",
+    passwordHash: null,
+  });
+  expect(await repo.pendingInvites()).toContain(email.toLowerCase());
+  expect(await lastAudit()).toMatchObject({
+    actorId: staff.id,
+    action: "Invited staff",
+    target: email.toLowerCase(),
+  });
+  expect(supabase.inviteUserByEmail).not.toHaveBeenCalled();
+});
+
+test.each(["", "not an email", "a@b", `${"x".repeat(250)}@example.test`])(
+  "invite rejects %j and records nothing",
+  async (email) => {
+    const before = (await repo.auditLog(100)).length;
+    const result = await invite(email);
+
+    expect(result.status).toBe("error");
+    expect(result.errors?.email).toBeDefined();
+    expect((await repo.auditLog(100)).length).toBe(before);
+    expect(supabase.inviteUserByEmail).not.toHaveBeenCalled();
+  },
+);
+
+test("supabase invite emails a new address through the admin API", async () => {
+  supabase.mode = "supabase";
+  const email = inviteeEmail();
+  const result = await invite(`  ${email}  `);
+
+  expect(result).toMatchObject({
+    status: "success",
+    message: `Invite sent to ${email.toLowerCase()}.`,
+  });
+  expect(supabase.inviteUserByEmail).toHaveBeenCalledWith(email.toLowerCase(), {
+    redirectTo:
+      "http://localhost:3000/auth/callback?next=/reset-password/update",
+  });
+  expect(await repo.findUserByEmail(email)).toBeUndefined();
+  // Supabase creates the profile as a supporter; the allowlist makes it admin on confirm.
+  await repo.createUser({
+    name: "Invitee",
+    email,
+    role: "supporter",
+    postalCode: "",
+  });
+  expect(await repo.pendingInvites()).toContain(email.toLowerCase());
+  expect(await lastAudit()).toMatchObject({
+    action: "Invited staff",
+    target: email.toLowerCase(),
+  });
+});
+
+test.each(["local", "supabase"] as const)(
+  "%s invite promotes an existing account without sending an email",
+  async (mode) => {
+    supabase.mode = mode;
+    const email = inviteeEmail();
+    const member = await repo.createUser({
+      name: "Existing Member",
+      email,
+      role: "organizer",
+      postalCode: "V8X 2P6",
+      passwordHash: "hash",
+    });
+
+    const result = await invite(email);
+
+    expect(result).toMatchObject({
+      status: "success",
+      message: "Already has an account. Now a Site Admin.",
+    });
+    expect((await repo.getUser(member.id))?.role).toBe("admin");
+    expect(supabase.inviteUserByEmail).not.toHaveBeenCalled();
+    expect(await lastAudit()).toMatchObject({
+      action: "Invited staff",
+      target: email.toLowerCase(),
+    });
+  },
+);
+
+test("supabase invite treats an already registered address as existing", async () => {
+  supabase.mode = "supabase";
+  supabase.inviteUserByEmail.mockResolvedValue({
+    error: { code: "email_exists", status: 422 },
+  });
+  const result = await invite(inviteeEmail());
+
+  expect(result.status).toBe("success");
+});
+
+test("a failed supabase invite shows an error and records nothing", async () => {
+  supabase.mode = "supabase";
+  supabase.inviteUserByEmail.mockResolvedValue({
+    error: { code: "over_email_send_rate_limit", status: 429 },
+  });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const email = inviteeEmail();
+  const before = (await repo.auditLog(100)).length;
+
+  const result = await invite(email);
+
+  expect(result).toMatchObject({
+    status: "error",
+    message: "We could not send the invite. Try again in a minute.",
+    values: { email },
+  });
+  expect((await repo.auditLog(100)).length).toBe(before);
+  await repo.createUser({
+    name: "Late signup",
+    email,
+    role: "supporter",
+    postalCode: "",
+  });
+  expect(await repo.pendingInvites()).not.toContain(email.toLowerCase());
+});
+
+test("supabase invite of an unconfirmed account does not promote it yet", async () => {
+  supabase.mode = "supabase";
+  const jamie = (await repo.allUsers()).find((u) => u.role === "supporter")!;
+  supabase.getUserById.mockResolvedValue({
+    data: { user: { email_confirmed_at: null } },
+  });
+
+  const result = await invite(jamie.email);
+
+  expect(result).toMatchObject({
+    status: "success",
+    message:
+      "Already signed up. Becomes a Site Admin once the email is confirmed.",
+  });
+  expect((await repo.getUser(jamie.id))?.role).toBe("supporter");
+  expect(supabase.inviteUserByEmail).not.toHaveBeenCalled();
+});
+
+test("supabase invite of a confirmed account promotes it", async () => {
+  supabase.mode = "supabase";
+  const jamie = (await repo.allUsers()).find((u) => u.role === "supporter")!;
+  supabase.getUserById.mockResolvedValue({
+    data: { user: { email_confirmed_at: "2026-10-30T00:00:00Z" } },
+  });
+
+  const result = await invite(jamie.email);
+
+  expect(result.message).toBe("Already has an account. Now a Site Admin.");
+  expect((await repo.getUser(jamie.id))?.role).toBe("admin");
+});

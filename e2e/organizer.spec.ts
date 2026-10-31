@@ -5,6 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
 const PASSWORD = "sample-password";
 const run = Date.now();
 const email = (label: string) => `${label}-${run}@example.test`;
+const letters = (n: number) =>
+  [...n.toString(26)]
+    .map((c) => String.fromCharCode(97 + parseInt(c, 26)))
+    .join("");
 
 async function logIn(page: Page, address: string) {
   await page.goto("/login");
@@ -100,6 +104,29 @@ test("a supporter who proposes becomes an organizer", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("a fourth pending proposal is refused", async ({ page }) => {
+  await page.goto("/signup");
+  await page.getByLabel("Full name").fill("Dana Pike");
+  await page.getByLabel("Email", { exact: true }).fill(email("dana"));
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+
+  for (const name of ["Cap One", "Cap Two", "Cap Three", "Cap Four"]) {
+    await page.goto("/organizer/initiatives/new");
+    await page.getByLabel("Type").selectOption({ label: "Makerspace" });
+    await page.getByLabel("Initiative name").fill(name);
+    await page.getByLabel("City").fill("Victoria, BC");
+    await page.getByRole("button", { name: "Submit proposal" }).click();
+    if (name !== "Cap Four") await expect(page).toHaveURL(/\/manage$/);
+  }
+
+  await expect(page.getByRole("alert").and(page.locator(".alert"))).toHaveText(
+    /3 proposals under review/,
+  );
+  await expect(page).toHaveURL(/\/organizer\/initiatives\/new$/);
+});
+
 test("an invalid proposal shows inline errors", async ({ page }) => {
   await logIn(page, "priya@example.com");
   await page.goto("/organizer/initiatives/new");
@@ -151,7 +178,7 @@ test("an organizer sees advancement status and requests advancement", async ({
   const supporter = await visitor.newPage();
   const remaining = Number((await needed.textContent())!.match(/\d+/)![0]);
   for (let i = 0; i < remaining; i++) {
-    await addName(supporter, `Ana Diaz ${i}`, email(`ana${i}`));
+    await addName(supporter, `Ana Diaz ${letters(i)}`, email(`ana${i}`));
   }
   await visitor.close();
 
@@ -168,7 +195,7 @@ test("an organizer sees advancement status and requests advancement", async ({
 });
 
 test("an organizer exports contributions as CSV", async ({ page, browser }) => {
-  const donor = `Dana Wu ${run}`;
+  const donor = `Dana Wu ${letters(run)}`;
   const visitor = await browser.newContext({
     baseURL: test.info().project.use.baseURL,
   });

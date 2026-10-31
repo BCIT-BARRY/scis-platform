@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { dataMode } from "@/lib/data";
 import { sslFor } from "@/lib/db/ssl";
 import { stripeMode } from "@/lib/stripe";
-import { authMode } from "@/lib/supabase";
+import { authMode, supabaseAdmin } from "@/lib/supabase";
 
 const SERVICE_VARS = [
   "DATABASE_URL",
@@ -34,6 +34,32 @@ describe("without service variables", () => {
     expect(() => dataMode()).toThrow("DATABASE_URL is not set");
     expect(() => authMode()).toThrow("NEXT_PUBLIC_SUPABASE_URL is not set");
     expect(() => stripeMode()).toThrow("STRIPE_SECRET_KEY is not set");
+  });
+});
+
+describe("the Supabase admin client", () => {
+  const configure = (vercelEnv: string, secret: string) => {
+    stubEnv(vercelEnv);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://x.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
+    vi.stubEnv("SUPABASE_SECRET_KEY", secret);
+  };
+
+  test("production fails closed without the secret key", () => {
+    configure("production", "");
+    expect(() => supabaseAdmin()).toThrow("SUPABASE_SECRET_KEY is not set");
+  });
+
+  test("preview without the secret key is not configured", () => {
+    configure("preview", "");
+    expect(() => supabaseAdmin()).toThrow(
+      "Supabase admin access is not configured",
+    );
+  });
+
+  test("with the secret key it exposes the admin API", () => {
+    configure("preview", "secret");
+    expect(supabaseAdmin().auth.admin.inviteUserByEmail).toBeTypeOf("function");
   });
 });
 

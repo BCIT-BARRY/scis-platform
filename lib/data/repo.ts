@@ -66,8 +66,14 @@ export type Contribution = {
   stripeSessionId: string | null;
   stripeInvoiceId: string | null;
   stripeSubscriptionId: string | null;
+  stripePaymentIntentId: string | null;
+  refundedCents: number;
+  receiptResentAt: Date | null;
   createdAt: Date;
 };
+
+export type StripeKey =
+  "stripeSessionId" | "stripeInvoiceId" | "stripePaymentIntentId";
 
 export type Offer = {
   id: string;
@@ -145,7 +151,14 @@ export type NewUser = {
   passwordHash?: string | null;
 };
 
-export type NewContribution = Omit<Contribution, "id" | "createdAt">;
+export type NewContribution = Omit<
+  Contribution,
+  | "id"
+  | "createdAt"
+  | "refundedCents"
+  | "receiptResentAt"
+  | "stripePaymentIntentId"
+> & { stripePaymentIntentId?: string | null };
 
 export interface Repo {
   getUser(id: string): Promise<User | undefined>;
@@ -167,6 +180,10 @@ export interface Repo {
   ): Promise<Pick<User, "id" | "email" | "emailUpdates">[]>;
   allUsers(): Promise<User[]>;
   usersByRole(role: Role): Promise<User[]>;
+  // Lowercases the address. A repeat changes nothing.
+  addAdminEmail(email: string): Promise<void>;
+  // Invited addresses whose account has not finished joining as a Site Admin.
+  pendingInvites(): Promise<string[]>;
 
   listInitiatives(filters?: InitiativeFilters): Promise<Initiative[]>;
   getInitiative(id: string): Promise<Initiative | undefined>;
@@ -192,9 +209,17 @@ export interface Repo {
   addContribution(contribution: NewContribution): Promise<Contribution>;
   getContribution(id: string): Promise<Contribution | undefined>;
   contributionByStripe(
-    key: "stripeSessionId" | "stripeInvoiceId",
+    key: StripeKey,
     value: string,
   ): Promise<Contribution | undefined>;
+  // Raises refundedCents to the given total and lowers raisedCents by the difference in one write.
+  // Returns undefined when nothing changed, so repeats and stale events are no ops.
+  refundContribution(
+    id: string,
+    refundedCents: number,
+  ): Promise<{ contribution: Contribution; addedCents: number } | undefined>;
+  // True for exactly one caller until the resend window has passed.
+  claimReceiptResend(id: string, resentBefore: Date): Promise<boolean>;
   contributionsFor(initiativeId: string): Promise<Contribution[]>;
   contributionsBy(userId: string): Promise<Contribution[]>;
   addOffer(offer: Omit<Offer, "id" | "createdAt">): Promise<Offer>;
@@ -217,12 +242,24 @@ export interface Repo {
   listResources(filters?: ResourceFilters): Promise<Resource[]>;
   getResource(id: string): Promise<Resource | undefined>;
   addResource(resource: Omit<Resource, "id" | "createdAt">): Promise<Resource>;
+  updateResource(
+    id: string,
+    patch: Omit<Resource, "id" | "createdAt">,
+  ): Promise<void>;
   removeResource(id: string): Promise<void>;
   saveContactMessage(
     message: Omit<ContactMessage, "id" | "createdAt">,
   ): Promise<ContactMessage>;
   countMessagesSince(email: string, since: Date): Promise<number>;
+  countAttempts(key: string, since: Date): Promise<number>;
+  // Also drops attempts older than a day so the table stays small.
+  addAttempt(key: string): Promise<string>;
+  removeAttempt(id: string): Promise<void>;
+  suppressEmail(email: string): Promise<void>;
+  suppressedEmails(emails: string[]): Promise<Set<string>>;
 }
+
+export const ATTEMPT_RETENTION_MS = 24 * 60 * 60 * 1000;
 
 export function matchesQuery(q: string | undefined, ...fields: string[]) {
   if (!q) return true;

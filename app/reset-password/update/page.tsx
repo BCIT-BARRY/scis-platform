@@ -9,18 +9,30 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function UpdatePasswordPage() {
-  await requireUser(null, "/reset-password/update");
+export default async function UpdatePasswordPage({
+  searchParams,
+}: PageProps<"/reset-password/update">) {
+  const invited = (await searchParams).invite === "1";
+  await requireUser(
+    null,
+    invited ? "/reset-password/update?invite=1" : "/reset-password/update",
+  );
   return (
     <AuthLayout
       eyebrow="Account"
       title={
-        <>
-          Choose a new <Hl size="hero">password</Hl>
-        </>
+        invited ? (
+          <>
+            Set your <Hl size="hero">password</Hl>
+          </>
+        ) : (
+          <>
+            Choose a new <Hl size="hero">password</Hl>
+          </>
+        )
       }
     >
-      <NewPasswordForm />
+      <NewPasswordForm next={invited ? "/admin" : undefined} />
     </AuthLayout>
   );
 }

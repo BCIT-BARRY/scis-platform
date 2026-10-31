@@ -119,6 +119,103 @@ test("editing saves the details", async () => {
   });
 });
 
+test("a fourth pending proposal is refused and keeps the role", async () => {
+  for (const name of ["One", "Two", "Three"]) {
+    await expect(
+      proposeInitiativeAction(initialFormState, form({ ...proposal, name })),
+    ).rejects.toThrow("redirect:");
+  }
+  session.user = (await repo.getUser(session.user!.id))!;
+
+  const state = await proposeInitiativeAction(
+    initialFormState,
+    form({ ...proposal, name: "Four" }),
+  );
+
+  expect(state.message).toContain("3 proposals under review");
+  expect(await repo.initiativesOwnedBy(session.user.id)).toHaveLength(3);
+});
+
+test("a proposal refused by the cap does not promote a supporter", async () => {
+  for (const name of ["One", "Two", "Three"]) {
+    await ownedInitiative({
+      id: `${name}-${session.user!.id}`,
+      status: "pending",
+    });
+  }
+  const state = await proposeInitiativeAction(initialFormState, form(proposal));
+
+  expect(state.status).toBe("error");
+  expect((await repo.getUser(session.user!.id))?.role).toBe("supporter");
+});
+
+test("editing a published initiative keeps it live and flags it for staff", async () => {
+  const admin = await repo.createUser({
+    name: "Staff",
+    email: `staff${crypto.randomUUID()}@example.test`,
+    role: "admin",
+    postalCode: "",
+  });
+  session.initiative = await ownedInitiative({});
+  const state = await editInitiativeAction(
+    session.initiative.id,
+    initialFormState,
+    form({ name: "Renamed", city: "Victoria, BC", description: "" }),
+  );
+
+  expect(state.message).toBe("Saved. SCIS staff will review your changes.");
+  expect(await repo.getInitiative(session.initiative.id)).toMatchObject({
+    status: "published",
+    flagged: true,
+  });
+  expect((await repo.notificationsFor(admin.id)).map((n) => n.text)).toContain(
+    "Edited after publishing: Renamed.",
+  );
+});
+
+test("editing a pending initiative or leaving the text alone is not flagged", async () => {
+  session.initiative = await ownedInitiative({ status: "pending" });
+  await editInitiativeAction(
+    session.initiative.id,
+    initialFormState,
+    form({ name: "Renamed", city: "Sidney, BC", description: "" }),
+  );
+  expect((await repo.getInitiative(session.initiative.id))?.flagged).toBe(
+    false,
+  );
+
+  session.initiative = await ownedInitiative({});
+  const same = await editInitiativeAction(
+    session.initiative.id,
+    initialFormState,
+    form({ name: "Owned Initiative", city: "Victoria, BC", description: "" }),
+  );
+  expect(same.message).toBe("Saved.");
+  expect((await repo.getInitiative(session.initiative.id))?.flagged).toBe(
+    false,
+  );
+});
+
+test("a second update within an hour is refused", async () => {
+  session.initiative = await ownedInitiative({});
+  const first = await postUpdateAction(
+    session.initiative.id,
+    initialFormState,
+    form({ body: "First." }),
+  );
+  const second = await postUpdateAction(
+    session.initiative.id,
+    initialFormState,
+    form({ body: "Second." }),
+  );
+
+  expect(first.status).toBe("success");
+  expect(second.message).toBe(
+    "You can post one update per hour. Try again later.",
+  );
+  expect(await repo.updatesFor(session.initiative.id)).toHaveLength(1);
+});
+
 test("a published initiative posts an update", async () => {
   session.initiative = await ownedInitiative({});
   const state = await postUpdateAction(

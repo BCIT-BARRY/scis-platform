@@ -1,0 +1,62 @@
+name: SCIS Production Smoke
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Production auth pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PROD_URL: ${{ secrets.PROD_URL }}
+      GH_TOKEN: ${{ github.token }}
+      OWNER: ${{ github.repository_owner }}
+      REPORT: ${{ runner.temp }}/smoke-report.txt
+    steps:
+      - name: Auth pages return 200
+        run: |
+          case "$PROD_URL" in
+            https://*) ;;
+            *) echo "Repository secret PROD_URL must start with https://" > "$REPORT"; cat "$REPORT"; exit 1 ;;
+          esac
+          base="${PROD_URL%/}"
+          status=0
+          : > "$REPORT"
+          for path in / /login /signup /reset-password; do
+            code=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              --max-time 20 --retry 2 --retry-delay 5 --retry-all-errors "$base$path" || echo "000")
+            echo "$path $code"
+            if [ "$code" != "200" ]; then
+              echo "- \`$path\` returned $code" >> "$REPORT"
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Open or update the failure issue
+        if: failure()
+        run: |
+          title="Production smoke test failing"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          details=$(cat "$REPORT" 2>/dev/null || echo "- The check did not finish")
+          body=$(printf '## Failing checks\n\n%s\n\n## Run\n\n%s\n' "$details" "$run_url")
+          number=$(gh issue list --state open --label P0 --search "\"$title\" in:title" --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body" \
+              --label P0 --label area:infra --assignee "$OWNER"
+          fi

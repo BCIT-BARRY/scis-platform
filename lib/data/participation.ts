@@ -14,9 +14,11 @@ import {
   type Initiative,
   type NewContribution,
   type Offer,
+  type StripeKey,
 } from "./index";
 
 const ACK_WINDOW_MS = 24 * 60 * 60 * 1000;
+const RESEND_WINDOW_MS = 60 * 60 * 1000;
 const publicHref = (i: Initiative) => `/initiatives/${i.id}`;
 const manageHref = (i: Initiative) => `/organizer/initiatives/${i.id}/manage`;
 
@@ -147,13 +149,52 @@ export async function sendReceipt(
   });
 }
 
+export async function refundContribution(
+  contribution: Contribution,
+  refundedCents: number,
+) {
+  const refund = await repo.refundContribution(contribution.id, refundedCents);
+  if (!refund) return null;
+  const initiative = await repo.getInitiative(contribution.initiativeId);
+  if (initiative && contribution.email) {
+    const amount = formatCents(refund.addedCents);
+    await sendEmail({
+      to: contribution.email,
+      subject: `Refund of ${amount} from ${initiative.name}`,
+      eyebrow: "Refund",
+      heading: "Your refund is on its way.",
+      text: `We refunded ${amount} of your gift to ${initiative.name}. Your bank can take 5 to 10 business days to show it.`,
+      details: [
+        { label: "Refunded", value: amount, large: true },
+        { label: "Initiative", value: initiative.name },
+        { label: "Reference", value: receiptReference(contribution.id) },
+      ],
+      category: "receipt",
+      idempotencyKey: `refund-${contribution.id}-${refund.contribution.refundedCents}`,
+    });
+  }
+  return refund.contribution;
+}
+
+export async function resendReceipt(contribution: Contribution) {
+  if (contribution.refundedCents >= contribution.amountCents) {
+    return "refunded";
+  }
+  const initiative = await repo.getInitiative(contribution.initiativeId);
+  const claimed = await repo.claimReceiptResend(
+    contribution.id,
+    new Date(Date.now() - RESEND_WINDOW_MS),
+  );
+  if (!initiative || !claimed) return "wait";
+  await sendReceipt(initiative, contribution);
+  return "sent";
+}
+
 export const getContribution = (contributionId: string) =>
   repo.getContribution(contributionId);
 
-export const contributionByStripe = (
-  key: "stripeSessionId" | "stripeInvoiceId",
-  value: string,
-) => repo.contributionByStripe(key, value);
+export const contributionByStripe = (key: StripeKey, value: string) =>
+  repo.contributionByStripe(key, value);
 
 export async function addOffer(
   initiative: Initiative,
@@ -235,17 +276,20 @@ export async function postUpdate(initiative: Initiative, body: string) {
       emails.add((user?.email ?? support.email).toLowerCase());
     }
   }
+  const suppressed = await repo.suppressedEmails([...emails]);
   await sendEmailBatch(
-    [...emails].map((to) => ({
-      to,
-      subject: `Update from ${initiative.name}`,
-      eyebrow: "Update",
-      heading: `${initiative.name} has news.`,
-      text: body,
-      category: "notice" as const,
-      action: { label: "Read more", href: publicHref(initiative) },
-      unsubscribe: true,
-    })),
+    [...emails]
+      .filter((to) => !suppressed.has(to))
+      .map((to) => ({
+        to,
+        subject: `Update from ${initiative.name}`,
+        eyebrow: "Update",
+        heading: `${initiative.name} has news.`,
+        text: body,
+        category: "notice" as const,
+        action: { label: "Read more", href: publicHref(initiative) },
+        unsubscribe: true,
+      })),
     `update-${update.id}`,
   );
   return update;

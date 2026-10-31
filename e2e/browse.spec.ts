@@ -16,6 +16,19 @@ test.describe("initiative list", () => {
     ).toBeVisible();
   });
 
+  test("a short list shows no pager and an out of range page falls back", async ({
+    page,
+  }) => {
+    await page.goto("/initiatives?page=9");
+
+    await expect(
+      page.getByRole("heading", { level: 2, name: "8 initiatives" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Pagination" }),
+    ).toHaveCount(0);
+  });
+
   test("search narrows the list by name", async ({ page }) => {
     await page.goto("/initiatives");
     await page
