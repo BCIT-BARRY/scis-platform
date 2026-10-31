@@ -4,6 +4,79 @@ All notable changes to the SCIS Platform will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-10-30 @ 18:07 PDT
+
+### Added
+
+- Admin area for SCIS staff with overview, initiative review, users, resources and settings pages
+- Staff can approve or reject proposals and advance or decline stage requests, each recorded in the audit log
+- Staff can change the supporter thresholds for each stage from admin settings
+- Staff can suspend and restore users from the admin Users page, and each action is recorded in the audit log.
+- Admins cannot suspend their own account.
+- Staff can add, edit and remove resources, and the public Resources page shows the change.
+- Staff can feature, archive or flag an initiative from the admin Initiatives page.
+- A new admin Contributions page shows totals per initiative and overall, with CSV export.
+- Initiatives and resources lists show 24 items per page with previous and next links that keep search and filters
+- Update emails carry a one click unsubscribe link that works without signing in, for account holders and guests alike
+- Unsubscribed addresses are remembered and skipped on every later update
+- Update emails include List Unsubscribe headers so mail apps can offer an unsubscribe button
+- Audit logging of page views, clicks, device details and IP address for each visit, stored for devops and security review
+- Logging is skipped when the browser sends Do Not Track or Global Privacy Control
+- Query strings, tokens and email addresses are removed before anything is stored
+- Organizer area to propose an initiative, edit it and post updates
+- Advancement status with a request button once an initiative reaches its supporter goal
+- Contributions export as a CSV file for each initiative
+- Email alert to Site Admins when an unhandled server error reaches a visitor, at most one per error each hour
+- Scheduled check of the live home, login, signup and reset password pages that opens an issue when one fails
+- End to end tests now run on pull requests to dev that change app code, and always on releases
+- Stripe refunds are recorded once, lower the initiative total and email the supporter
+- A refunded contribution shows as refunded on its receipt page and in the dashboard
+- Supporters can email their receipt again from the receipt page, once per hour
+- Automated checks cover one time and monthly Stripe events, refunds and invalid signatures
+- Site Admins can review a server request log from the admin Requests page.
+- The log keeps the time, path, status, address and browser of each page request for 30 days.
+- The Requests page filters by path and status class and masks user emails.
+- The privacy policy now mentions the 30 day request log.
+- Site Admins can invite staff by email from the admin Users page.
+- Invited staff set a password from the email link and join as Site Admins.
+- Pending invites show an Invited label in the users list.
+- An address that already has an account becomes a Site Admin right away.
+- Each invite is recorded in the audit log.
+
+### Changed
+
+- The Content Security Policy allows the Google Maps static host for scripts, styles and connections
+- The privacy summary says organizers see a contributor's name, email and amount
+
+### Fixed
+
+- Names must be 2 to 60 letters, with no repeated junk like "aaaa" and no symbols or numbers
+- Initiative names, cities, updates, messages and notes reject empty looking text and long runs of one character
+- Hidden and zero width characters are stripped from every text field
+- Passwords can no longer be only spaces, be the same as the email, or run past 72 bytes
+- Emails are limited to 254 characters
+- Canadian postal codes reject letters the postal service never uses
+- Accounts created straight through Supabase get a cleaned name, capped at 60 characters
+- Very long names wrap on the dashboard and admin users list instead of breaking the layout
+- Password reset links say they continue to resetting your password
+- Send a new email on sign up keeps you on the confirmation screen
+- Admin actions taken within the same moment now show in the audit log newest first
+- Sample users now get the sample password, so they can log in when the app uses local sign in
+- Sample data now includes the supporter notification, so the activity page shows it on Postgres
+- The sample seed now refuses to run in production or on any database host other than localhost
+
+### Security
+
+- Public forms and sign up now carry a hidden trap field and a minimum fill time that turn bots away
+- Form posts are limited per address and per email, stored in the database, and fail with a plain message
+- Edits to a published initiative stay live, flag it for staff review and alert admins
+- A changed city on an initiative is looked up on the map again
+- Each person can have at most 3 proposals under review at a time
+- Organizers can send one supporter update per initiative per hour
+- A supporter is promoted to organizer only after the proposal is saved
+- Admin pages return a 404 to everyone except Site Admins, including signed out visitors
+- Typed input values are never recorded, and any page area can opt out with data-ops-ignore
+
 ## [0.5.0] - 2026-10-27 @ 20:54 PDT
 
 ### Added
@@ -173,6 +246,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Initial SCIS platform page
 - SCIS site and Open Graph metadata
 
+[0.6.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.2.0...0.3.0
