@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import Script from "next/script";
 import { BLOCK_SELECTOR } from "@/lib/motion";
 import { PageMotion } from "@/components/site/PageMotion";
 import { PreviewBanner } from "@/components/site/PreviewBanner";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        <Script src="/ops.js" strategy="afterInteractive" />
       </body>
     </html>
   );
