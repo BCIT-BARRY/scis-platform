@@ -5,10 +5,11 @@ import {
   repo,
   type Initiative,
   type Resource,
+  type RequestLogFilters,
   type ResourceFilters,
   type User,
 } from "./index";
-import { notify } from "./participation";
+import { contributionsFor, notify } from "./participation";
 
 export type { ResourceFilters };
 
@@ -46,7 +47,7 @@ export async function saveThresholds(actor: User, thresholds: Thresholds) {
 export const pendingProposals = () => repo.pendingProposals();
 export const advancementRequests = () => repo.advancementRequests();
 
-async function notifyAdmins(text: string, href: string) {
+export async function notifyAdmins(text: string, href: string) {
   for (const admin of await repo.usersByRole("admin")) {
     await notify(admin.id, text, href);
     await sendEmail({
@@ -212,18 +213,59 @@ export async function setInitiativeFlag(
 export const allInitiatives = () => repo.allInitiatives();
 export const allUsers = () => repo.allUsers();
 
+export async function requestLog(filters: RequestLogFilters) {
+  const [entries, users] = await Promise.all([
+    repo.listRequestLog(filters, 200),
+    repo.allUsers(),
+  ]);
+  const emails = new Map(users.map((u) => [u.id, u.email]));
+  return entries.map((entry) => ({
+    ...entry,
+    email: (entry.userId && emails.get(entry.userId)) || null,
+  }));
+}
+
 export async function setSuspended(
   actor: User,
   target: User,
   suspended: boolean,
 ) {
   assertAdmin(actor);
+  if (actor.id === target.id)
+    throw new Error("Admins cannot suspend themselves");
   await repo.setUserAccess(target.id, { suspended });
   await audit(
     actor,
     suspended ? "Suspended user" : "Restored user",
     target.email,
   );
+}
+
+export const pendingInvites = () => repo.pendingInvites();
+
+export async function inviteStaff(
+  actor: User,
+  email: string,
+  createAccount: boolean,
+  confirmed = true,
+) {
+  assertAdmin(actor);
+  const address = email.toLowerCase();
+  await repo.addAdminEmail(address);
+  const existing = await repo.findUserByEmail(address);
+  if (existing) {
+    // An unconfirmed account could belong to a stranger who signed up with a staff address; the trigger promotes it only once the email is confirmed.
+    if (confirmed) await repo.setUserAccess(existing.id, { role: "admin" });
+  } else if (createAccount) {
+    await repo.createUser({
+      name: address.split("@")[0],
+      email: address,
+      role: "admin",
+      postalCode: "",
+    });
+  }
+  await audit(actor, "Invited staff", address);
+  return existing ? "existing" : "invited";
 }
 
 export async function platformStats() {
@@ -248,10 +290,36 @@ export async function addResource(
   await audit(actor, "Added resource", input.title);
 }
 
+export async function updateResource(
+  actor: User,
+  resourceId: string,
+  input: Omit<Resource, "id" | "createdAt">,
+) {
+  assertAdmin(actor);
+  if (!(await repo.getResource(resourceId))) return;
+  await repo.updateResource(resourceId, input);
+  await audit(actor, "Edited resource", input.title);
+}
+
 export async function removeResource(actor: User, resourceId: string) {
   assertAdmin(actor);
   const resource = await repo.getResource(resourceId);
   if (!resource) return;
   await repo.removeResource(resourceId);
   await audit(actor, "Removed resource", resource.title);
+}
+
+export async function contributionReport() {
+  const initiatives = await repo.allInitiatives();
+  const groups = await Promise.all(
+    initiatives.map(async (initiative) => ({
+      initiative,
+      contributions: await contributionsFor(initiative.id),
+    })),
+  );
+  return groups.map(({ initiative, contributions }) => ({
+    initiative,
+    contributions,
+    totalCents: contributions.reduce((sum, c) => sum + c.amountCents, 0),
+  }));
 }

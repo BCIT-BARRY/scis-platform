@@ -1,9 +1,29 @@
-import { and, desc, eq, gt, ilike, inArray, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  gte,
+  ilike,
+  inArray,
+  isNull,
+  lt,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { db as connect } from "@/lib/db/client";
 import * as t from "@/lib/db/schema";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/domain/stages";
 import { INITIATIVE_TYPE_LABEL, INITIATIVE_TYPES } from "@/lib/domain/catalog";
-import { matchesQuery, type Initiative, type Repo, type User } from "./repo";
+import {
+  ATTEMPT_RETENTION_MS,
+  REQUEST_LOG_RETENTION_MS,
+  matchesQuery,
+  type Initiative,
+  type Repo,
+  type User,
+} from "./repo";
 
 type ProfileRow = typeof t.profiles.$inferSelect;
 type InitiativeRow = typeof t.initiatives.$inferSelect;
@@ -85,6 +105,7 @@ export function postgresRepo(): Repo {
   const stripeColumn = {
     stripeSessionId: t.contributions.stripeSessionId,
     stripeInvoiceId: t.contributions.stripeInvoiceId,
+    stripePaymentIntentId: t.contributions.stripePaymentIntentId,
   };
 
   return {
@@ -162,6 +183,17 @@ export function postgresRepo(): Repo {
         .from(t.profiles)
         .where(eq(t.profiles.role, role));
       return Promise.all(rows.map(toUser));
+    },
+    async addAdminEmail(email) {
+      await db.execute(
+        sql`INSERT INTO admin_emails (email) VALUES (${email.toLowerCase()}) ON CONFLICT DO NOTHING`,
+      );
+    },
+    async pendingInvites() {
+      const rows = await db.execute<{ email: string }>(
+        sql`SELECT a.email FROM admin_emails a JOIN profiles p ON p.email = a.email WHERE p.role <> 'admin'`,
+      );
+      return rows.map((row) => row.email);
     },
 
     async listInitiatives(filters = {}) {
@@ -310,6 +342,46 @@ export function postgresRepo(): Repo {
         .where(eq(stripeColumn[key], value));
       return row;
     },
+    async refundContribution(id, refundedCents) {
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(t.contributions)
+          .where(eq(t.contributions.id, id))
+          .for("update");
+        if (!row) return;
+        const total = Math.min(refundedCents, row.amountCents);
+        if (total <= row.refundedCents) return;
+        const addedCents = total - row.refundedCents;
+        await tx
+          .update(t.contributions)
+          .set({ refundedCents: total })
+          .where(eq(t.contributions.id, id));
+        await tx
+          .update(t.initiatives)
+          .set({
+            raisedCents: sql`${t.initiatives.raisedCents} - ${addedCents}`,
+          })
+          .where(eq(t.initiatives.id, row.initiativeId));
+        return { contribution: { ...row, refundedCents: total }, addedCents };
+      });
+    },
+    async claimReceiptResend(id, resentBefore) {
+      const claimed = await db
+        .update(t.contributions)
+        .set({ receiptResentAt: new Date() })
+        .where(
+          and(
+            eq(t.contributions.id, id),
+            or(
+              isNull(t.contributions.receiptResentAt),
+              lt(t.contributions.receiptResentAt, resentBefore),
+            ),
+          ),
+        )
+        .returning({ id: t.contributions.id });
+      return claimed.length > 0;
+    },
     async contributionsFor(initiativeId) {
       return db
         .select()
@@ -448,6 +520,9 @@ export function postgresRepo(): Repo {
       const [row] = await db.insert(t.resources).values(resource).returning();
       return row as Awaited<ReturnType<Repo["addResource"]>>;
     },
+    async updateResource(id, patch) {
+      await db.update(t.resources).set(patch).where(eq(t.resources.id, id));
+    },
     async removeResource(id) {
       await db.delete(t.resources).where(eq(t.resources.id, id));
     },
@@ -466,6 +541,78 @@ export function postgresRepo(): Repo {
           ),
         );
       return row.count;
+    },
+    async countAttempts(key, since) {
+      const [row] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(t.attempts)
+        .where(and(eq(t.attempts.key, key), gt(t.attempts.createdAt, since)));
+      return row.count;
+    },
+    async addAttempt(key) {
+      const [row] = await db
+        .insert(t.attempts)
+        .values({ key })
+        .returning({ id: t.attempts.id });
+      await db
+        .delete(t.attempts)
+        .where(
+          lt(t.attempts.createdAt, new Date(Date.now() - ATTEMPT_RETENTION_MS)),
+        );
+      return row.id;
+    },
+    async addRequestLog(entry) {
+      await db.insert(t.requestLog).values(entry);
+      await db
+        .delete(t.requestLog)
+        .where(
+          lt(
+            t.requestLog.createdAt,
+            new Date(Date.now() - REQUEST_LOG_RETENTION_MS),
+          ),
+        );
+    },
+    async listRequestLog({ pathPrefix, statusClass }, limit) {
+      return db
+        .select()
+        .from(t.requestLog)
+        .where(
+          and(
+            pathPrefix
+              ? sql`starts_with(${t.requestLog.path}, ${pathPrefix})`
+              : undefined,
+            statusClass
+              ? and(
+                  gte(t.requestLog.status, statusClass * 100),
+                  lt(t.requestLog.status, statusClass * 100 + 100),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(t.requestLog.createdAt))
+        .limit(limit);
+    },
+    async removeAttempt(id) {
+      await db.delete(t.attempts).where(eq(t.attempts.id, id));
+    },
+    async suppressEmail(email) {
+      await db
+        .insert(t.emailSuppressions)
+        .values({ email: email.toLowerCase() })
+        .onConflictDoNothing();
+    },
+    async suppressedEmails(emails) {
+      if (emails.length === 0) return new Set();
+      const rows = await db
+        .select({ email: t.emailSuppressions.email })
+        .from(t.emailSuppressions)
+        .where(
+          inArray(
+            t.emailSuppressions.email,
+            emails.map((e) => e.toLowerCase()),
+          ),
+        );
+      return new Set(rows.map((row) => row.email));
     },
   };
 }

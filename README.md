@@ -69,8 +69,10 @@ Production requires `RESEND_API_KEY`, `EMAIL_DOMAIN` (a domain verified in Resen
 - A production deploy missing any of the three variables fails the request instead of skipping the email.
 - In development without `RESEND_API_KEY`, the app writes emails to the server log.
 - The contact form sends one acknowledgement per address every 24 hours. Staff still get every message.
-- Supporter update emails are sent in batches of 100 with a `List-Unsubscribe` header pointing at `support@EMAIL_DOMAIN`.
-- Support turns updates off for anyone who replies with the word unsubscribe.
+- Supporter update emails are sent in batches of 100. Each carries a signed one click unsubscribe link and `List-Unsubscribe` headers, with `support@EMAIL_DOMAIN` as the mailto fallback.
+- The link needs `SESSION_SECRET` in production. Without it the email keeps the mailto only.
+- Unsubscribing stores the address in `email_suppressions`, so guests and account holders both stop getting updates.
+- Support still turns updates off for anyone who replies with the word unsubscribe.
 
 #### Supabase Auth emails
 
@@ -110,6 +112,7 @@ Production requires `RESEND_API_KEY`, `EMAIL_DOMAIN` (a domain verified in Resen
 - Component tests: `*.component.test.tsx`.
 - E2E tests: `e2e/`, run against a production build.
 - First E2E run: `pnpm exec playwright install chromium`.
+- E2E port: `PORT=3100 pnpm test:e2e`, default 3000.
 
 ## Releases
 

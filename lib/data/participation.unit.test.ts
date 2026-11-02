@@ -7,12 +7,16 @@ const repo = vi.hoisted(() => ({
   countMessagesSince: vi.fn(),
   addSupport: vi.fn(),
   addContribution: vi.fn(),
+  getInitiative: vi.fn(),
+  refundContribution: vi.fn(),
+  claimReceiptResend: vi.fn(),
   addOffer: vi.fn(),
   addNotification: vi.fn(),
   addUpdate: vi.fn(),
   getUser: vi.fn(),
   supportsFor: vi.fn(),
   userContacts: vi.fn(),
+  suppressedEmails: vi.fn(),
 }));
 vi.mock("resend", () => ({
   Resend: class {
@@ -63,6 +67,7 @@ beforeEach(() => {
   });
   repo.supportsFor.mockResolvedValue([]);
   repo.userContacts.mockResolvedValue([]);
+  repo.suppressedEmails.mockResolvedValue(new Set());
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -192,6 +197,60 @@ test("the receipt goes out even when telling the owner fails", async () => {
   error.mockRestore();
 });
 
+const gift = {
+  id: "abcdef12-0000-4000-8000-000000000000",
+  initiativeId: "tool-library",
+  email: "pat@example.org",
+  amountCents: 2500,
+  refundedCents: 0,
+  frequency: "once",
+  createdAt: new Date("2026-01-01T12:00:00Z"),
+  stripeSessionId: "cs_test_1",
+  stripeInvoiceId: null,
+};
+
+test("a refund emails the supporter once and a repeat sends nothing", async () => {
+  const { refundContribution } = await load();
+  repo.getInitiative.mockResolvedValue(initiative);
+  repo.refundContribution
+    .mockResolvedValueOnce({
+      contribution: { ...gift, refundedCents: 2500 },
+      addedCents: 2500,
+    })
+    .mockResolvedValueOnce(undefined);
+
+  await refundContribution(gift as never, 2500);
+  await refundContribution(gift as never, 2500);
+
+  expect(send).toHaveBeenCalledTimes(1);
+  const [payload, options] = send.mock.calls[0];
+  expect(payload.to).toBe("pat@example.org");
+  expect(payload.subject).toBe("Refund of $25.00 from Tool Library");
+  expect(options).toEqual({ idempotencyKey: `refund-${gift.id}-2500` });
+});
+
+test("a receipt resend is sent once, then asks the supporter to wait", async () => {
+  const { resendReceipt } = await load();
+  repo.getInitiative.mockResolvedValue(initiative);
+  repo.claimReceiptResend
+    .mockResolvedValueOnce(true)
+    .mockResolvedValueOnce(false);
+
+  expect(await resendReceipt(gift as never)).toBe("sent");
+  expect(await resendReceipt(gift as never)).toBe("wait");
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+test("a refunded contribution is not resent", async () => {
+  const { resendReceipt } = await load();
+
+  expect(await resendReceipt({ ...gift, refundedCents: 2500 } as never)).toBe(
+    "refunded",
+  );
+  expect(repo.claimReceiptResend).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
+});
+
 test("owner emails honour the owner's email updates setting", async () => {
   const { addOffer } = await load();
   const offer = {
@@ -288,4 +347,24 @@ test("an update reaches each address once, skips opted out accounts and is batch
   ]);
   expect(payloads[0].headers["List-Unsubscribe"]).toContain("unsubscribe");
   expect(options).toEqual({ idempotencyKey: "update-u1-0" });
+});
+
+test("an update skips suppressed addresses, guests included", async () => {
+  const { postUpdate } = await load();
+  repo.supportsFor.mockResolvedValue([
+    { userId: null, email: "Guest@Example.org" },
+    { userId: null, email: "keep@example.org" },
+  ]);
+  repo.suppressedEmails.mockResolvedValue(new Set(["guest@example.org"]));
+
+  await postUpdate(initiative, "We opened the doors.");
+
+  expect(repo.suppressedEmails).toHaveBeenCalledWith([
+    "guest@example.org",
+    "keep@example.org",
+  ]);
+  const [payloads] = batchSend.mock.calls[0];
+  expect(payloads.map((p: { to: string }) => p.to)).toEqual([
+    "keep@example.org",
+  ]);
 });

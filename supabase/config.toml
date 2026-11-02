@@ -251,7 +251,7 @@ subject = "Confirm your new email address"
 content_path = "./supabase/templates/email_change.html"
 
 [auth.email.template.invite]
-subject = "You're invited to Sharing & Circular"
+subject = "You've been invited to join Sharing & Circular as staff"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.reauthentication]

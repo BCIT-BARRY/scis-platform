@@ -1,26 +1,17 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { Role } from "@/lib/domain/catalog";
 import { getInitiative } from "@/lib/data/initiatives";
 import { createUser, findUserByEmail, getUser } from "@/lib/data/users";
+import { sessionSecret, sign } from "@/lib/secret";
 import { authMode, supabaseServer } from "@/lib/supabase";
 
 export { authMode };
 
 const COOKIE = "scis_session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
-const globalForAuth = globalThis as { scisSessionSecret?: string };
-
-function sessionSecret() {
-  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
-  if (process.env.NODE_ENV === "production") return null;
-  return (globalForAuth.scisSessionSecret ??= randomBytes(32).toString("hex"));
-}
-
-const sign = (secret: string, value: string) =>
-  createHmac("sha256", secret).update(value).digest("base64url");
 
 function verify(token: string) {
   const secret = sessionSecret();
@@ -88,6 +79,12 @@ export async function requireUser(roles: Role[] | null, next: string) {
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
   if (roles && !roles.includes(user.role)) notFound();
+  return user;
+}
+
+export async function requireAdmin() {
+  const user = await getCurrentUser();
+  if (user?.role !== "admin") notFound();
   return user;
 }
 

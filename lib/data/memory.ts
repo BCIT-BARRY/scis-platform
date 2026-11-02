@@ -4,6 +4,8 @@ import {
 } from "@/lib/domain/catalog";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "@/lib/domain/stages";
 import {
+  ATTEMPT_RETENTION_MS,
+  REQUEST_LOG_RETENTION_MS,
   byRecent,
   matchesQuery,
   type AuditEntry,
@@ -13,6 +15,7 @@ import {
   type Notification,
   type Offer,
   type Repo,
+  type RequestLogEntry,
   type Resource,
   type Support,
   type Update,
@@ -29,7 +32,11 @@ export type MemoryDb = {
   resources: Resource[];
   notifications: Notification[];
   audit: AuditEntry[];
+  adminEmails: string[];
   messages: ContactMessage[];
+  attempts: { id: string; key: string; createdAt: Date }[];
+  requestLog: RequestLogEntry[];
+  suppressions: Set<string>;
   thresholds: Thresholds;
 };
 
@@ -43,7 +50,11 @@ export const emptyDb = (): MemoryDb => ({
   resources: [],
   notifications: [],
   audit: [],
+  adminEmails: [],
   messages: [],
+  attempts: [],
+  requestLog: [],
+  suppressions: new Set(),
   thresholds: { ...DEFAULT_THRESHOLDS },
 });
 
@@ -108,6 +119,15 @@ export function memoryRepo(db: MemoryDb): Repo {
     },
     async usersByRole(role) {
       return db.users.filter((u) => u.role === role);
+    },
+    async addAdminEmail(email) {
+      const address = email.toLowerCase();
+      if (!db.adminEmails.includes(address)) db.adminEmails.push(address);
+    },
+    async pendingInvites() {
+      return db.adminEmails.filter((address) =>
+        db.users.some((u) => u.email === address && u.passwordHash === null),
+      );
     },
 
     async listInitiatives(filters = {}) {
@@ -194,7 +214,14 @@ export function memoryRepo(db: MemoryDb): Repo {
           code: "23505",
         });
       }
-      const created = { id: id(), createdAt: new Date(), ...contribution };
+      const created: Contribution = {
+        id: id(),
+        createdAt: new Date(),
+        stripePaymentIntentId: null,
+        refundedCents: 0,
+        receiptResentAt: null,
+        ...contribution,
+      };
       db.contributions.push(created);
       const target = initiative(created.initiativeId);
       if (target) target.raisedCents += created.amountCents;
@@ -205,6 +232,25 @@ export function memoryRepo(db: MemoryDb): Repo {
     },
     async contributionByStripe(key, value) {
       return db.contributions.find((c) => c[key] === value);
+    },
+    async refundContribution(contributionId, refundedCents) {
+      const found = db.contributions.find((c) => c.id === contributionId);
+      if (!found) return;
+      const total = Math.min(refundedCents, found.amountCents);
+      if (total <= found.refundedCents) return;
+      const addedCents = total - found.refundedCents;
+      found.refundedCents = total;
+      const target = initiative(found.initiativeId);
+      if (target) target.raisedCents -= addedCents;
+      return { contribution: found, addedCents };
+    },
+    async claimReceiptResend(contributionId, resentBefore) {
+      const found = db.contributions.find((c) => c.id === contributionId);
+      if (!found) return false;
+      if (found.receiptResentAt && found.receiptResentAt > resentBefore)
+        return false;
+      found.receiptResentAt = new Date();
+      return true;
     },
     async contributionsFor(initiativeId) {
       return db.contributions
@@ -274,7 +320,7 @@ export function memoryRepo(db: MemoryDb): Repo {
       db.audit.push({ id: id(), createdAt: new Date(), ...entry });
     },
     async auditLog(limit) {
-      return db.audit.toSorted(byRecent).slice(0, limit);
+      return db.audit.toReversed().toSorted(byRecent).slice(0, limit);
     },
     async getThresholds() {
       return db.thresholds;
@@ -305,6 +351,10 @@ export function memoryRepo(db: MemoryDb): Repo {
       db.resources.push(created);
       return created;
     },
+    async updateResource(resourceId, patch) {
+      const target = db.resources.find((r) => r.id === resourceId);
+      if (target) Object.assign(target, patch);
+    },
     async removeResource(resourceId) {
       db.resources = db.resources.filter((r) => r.id !== resourceId);
     },
@@ -318,6 +368,48 @@ export function memoryRepo(db: MemoryDb): Repo {
         (m) =>
           m.email.toLowerCase() === email.toLowerCase() && m.createdAt > since,
       ).length;
+    },
+    async countAttempts(key, since) {
+      return db.attempts.filter((a) => a.key === key && a.createdAt > since)
+        .length;
+    },
+    async addAttempt(key) {
+      const cutoff = Date.now() - ATTEMPT_RETENTION_MS;
+      db.attempts = db.attempts.filter((a) => a.createdAt.getTime() > cutoff);
+      const attempt = { id: id(), key, createdAt: new Date() };
+      db.attempts.push(attempt);
+      return attempt.id;
+    },
+    async addRequestLog(entry) {
+      const cutoff = Date.now() - REQUEST_LOG_RETENTION_MS;
+      db.requestLog = db.requestLog.filter(
+        (r) => r.createdAt.getTime() > cutoff,
+      );
+      db.requestLog.push({ ...entry, id: id(), createdAt: new Date() });
+    },
+    async listRequestLog({ pathPrefix, statusClass }, limit) {
+      return db.requestLog
+        .filter(
+          (r) =>
+            (!pathPrefix || r.path.startsWith(pathPrefix)) &&
+            (!statusClass || Math.floor(r.status / 100) === statusClass),
+        )
+        .toReversed()
+        .toSorted(byRecent)
+        .slice(0, limit);
+    },
+    async removeAttempt(attemptId) {
+      db.attempts = db.attempts.filter((a) => a.id !== attemptId);
+    },
+    async suppressEmail(email) {
+      db.suppressions.add(email.toLowerCase());
+    },
+    async suppressedEmails(emails) {
+      return new Set(
+        emails
+          .map((e) => e.toLowerCase())
+          .filter((e) => db.suppressions.has(e)),
+      );
     },
   };
 }

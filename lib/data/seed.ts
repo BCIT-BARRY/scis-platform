@@ -34,9 +34,17 @@ function user(
 const contribution = (
   fields: Omit<
     Contribution,
-    "stripeSessionId" | "stripeInvoiceId" | "stripeSubscriptionId"
+    | "stripeSessionId"
+    | "stripeInvoiceId"
+    | "stripeSubscriptionId"
+    | "stripePaymentIntentId"
+    | "refundedCents"
+    | "receiptResentAt"
   >,
 ): Contribution => ({
+  stripePaymentIntentId: null,
+  refundedCents: 0,
+  receiptResentAt: null,
   stripeSessionId: null,
   stripeInvoiceId: null,
   stripeSubscriptionId: null,
@@ -176,6 +184,7 @@ export function sampleDb(): MemoryDb {
         lng: -123.399,
         supporters: 142,
         raised: 1875,
+        advancementRequested: true,
         description:
           "A peninsula wide repair collective bringing menders together across Sidney and North Saanich. Past early interest and building a committee to secure a recurring space.",
       }),
@@ -233,6 +242,22 @@ export function sampleDb(): MemoryDb {
         createdAt: date("2026-06-29"),
         description:
           "Party supplies, camping gear, and kitchen equipment for the James Bay neighbourhood, hosted out of the community centre.",
+      }),
+      initiative({
+        id: "gordon-head-tool-share",
+        name: "Gordon Head Tool Share",
+        type: "tool",
+        stage: "interest",
+        status: "pending",
+        city: "Saanich, BC",
+        lat: null,
+        lng: null,
+        supporters: 0,
+        raised: 0,
+        proposer: { name: "T. Mahlaba", email: "t.mahlaba@example.com" },
+        createdAt: date("2026-06-30"),
+        description:
+          "Garden and home repair tools for the Gordon Head neighbourhood, shared from one shed.",
       }),
     ],
     supports: [
@@ -399,6 +424,10 @@ export function sampleDb(): MemoryDb {
       },
     ],
     audit: [],
+    adminEmails: [],
     messages: [],
+    attempts: [],
+    requestLog: [],
+    suppressions: new Set(),
   };
 }

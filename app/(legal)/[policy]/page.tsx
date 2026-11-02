@@ -37,6 +37,8 @@ const SUMMARIES: Partial<Record<Policy, React.ReactNode[]>> = {
   privacy: [
     "We ask for your name and email to send updates about initiatives you support.",
     "We ask for your postal code to confirm supporters are local. It is never shown publicly.",
+    "Our servers keep a 30 day log of page requests, with the address they came from, to keep the platform secure.",
+    "When you contribute to an initiative, its organizers can see your name, email, and amount so they can thank you and report to their members.",
     "We never sell your data.",
     "You can ask us to delete your information at any time.",
   ],

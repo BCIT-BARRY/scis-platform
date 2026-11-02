@@ -6,12 +6,14 @@ import { ResourceCard } from "@/components/resources/ResourceCard";
 import { Hl } from "@/components/site/Decor";
 import { Reveal } from "@/components/site/Reveal";
 import { EmptyState } from "@/components/ui/display";
+import { Pagination } from "@/components/ui/Pagination";
 import {
   RESOURCE_TOPICS,
   RESOURCE_TYPE_LABEL,
   RESOURCE_TYPES,
 } from "@/lib/domain/catalog";
 import { listResources } from "@/lib/data/admin";
+import { paginate } from "@/lib/pagination";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -30,6 +32,15 @@ export default async function ResourcesPage({
   const topic = RESOURCE_TOPICS.find((t) => t === params.topic);
   const resources = await listResources({ q, type, topic });
   const library = await listResources({});
+  const current = paginate(resources, params.page);
+  const hrefFor = (page: number) => {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries({ q, type, topic })) {
+      if (value) query.set(key, value);
+    }
+    if (page > 1) query.set("page", String(page));
+    return `/resources${query.size ? `?${query}` : ""}`;
+  };
 
   return (
     <>
@@ -114,7 +125,7 @@ export default async function ResourcesPage({
           </Reveal>
         ) : (
           <div className={pages.team}>
-            {resources.map((resource, index) => (
+            {current.items.map((resource, index) => (
               <Reveal
                 key={resource.id}
                 delay={Math.min(0.2 + 0.1 * (index % 3), 0.9)}
@@ -125,6 +136,11 @@ export default async function ResourcesPage({
             ))}
           </div>
         )}
+        <Pagination
+          page={current.page}
+          pages={current.pages}
+          hrefFor={hrefFor}
+        />
       </PageHero>
 
       <CtaProgram

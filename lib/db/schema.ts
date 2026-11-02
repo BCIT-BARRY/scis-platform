@@ -109,9 +109,15 @@ export const contributions = pgTable(
     stripeSessionId: text("stripe_session_id").unique(),
     stripeInvoiceId: text("stripe_invoice_id").unique(),
     stripeSubscriptionId: text("stripe_subscription_id"),
+    stripePaymentIntentId: text("stripe_payment_intent_id"),
+    refundedCents: integer("refunded_cents").notNull().default(0),
+    receiptResentAt: timestamp("receipt_resent_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [index("contributions_initiative_idx").on(t.initiativeId)],
+  (t) => [
+    index("contributions_initiative_idx").on(t.initiativeId),
+    index("contributions_payment_intent_idx").on(t.stripePaymentIntentId),
+  ],
 );
 
 export const offers = pgTable(
@@ -191,6 +197,31 @@ export const messages = pgTable(
   (t) => [index("messages_email_idx").on(sql`lower(${t.email})`, t.createdAt)],
 );
 
+export const attempts = pgTable(
+  "attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    key: text("key").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("attempts_key_idx").on(t.key, t.createdAt)],
+);
+
+export const requestLog = pgTable(
+  "request_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    createdAt: createdAt(),
+    method: text("method").notNull(),
+    path: text("path").notNull(),
+    status: integer("status").notNull(),
+    ip: text("ip"),
+    userAgent: text("user_agent"),
+    userId: uuid("user_id"),
+  },
+  (t) => [index("request_log_created_idx").on(t.createdAt)],
+);
+
 export const savedInitiatives = pgTable(
   "saved_initiatives",
   {
@@ -207,4 +238,9 @@ export const savedInitiatives = pgTable(
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),
+});
+
+export const emailSuppressions = pgTable("email_suppressions", {
+  email: text("email").primaryKey(),
+  createdAt: createdAt(),
 });

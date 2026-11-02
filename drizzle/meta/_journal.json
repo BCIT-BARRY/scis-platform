@@ -22,6 +22,41 @@
       "when": 1792457763272,
       "tag": "0002_supports_unique_email",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793000000000,
+      "tag": "0003_input_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793399208488,
+      "tag": "0004_abuse_attempts",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793402390741,
+      "tag": "0005_refunds_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793404887379,
+      "tag": "0006_email_suppressions",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793407499903,
+      "tag": "0007_request_log",
+      "breakpoints": true
     }
   ]
 }

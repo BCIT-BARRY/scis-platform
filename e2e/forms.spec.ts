@@ -35,6 +35,24 @@ test("sign up validates inline, blocks spaces and reveals the password", async (
   await expect(postal).toHaveValue("V8X 2P6");
 });
 
+test("a contact post with the hidden honeypot filled is rejected", async ({
+  page,
+}) => {
+  await page.goto("/contact");
+  await page.getByLabel("Your name").fill("Spam Bot");
+  await page.getByLabel("Email", { exact: true }).fill("bot@example.test");
+  await page.getByLabel("Your message").fill("Buy things now.");
+  await page.locator('input[name="website"]').evaluate((input) => {
+    (input as HTMLInputElement).value = "https://spam.example";
+  });
+  await page.getByRole("button", { name: "Send message" }).click();
+
+  await expect(page.getByRole("alert").and(page.locator(".alert"))).toHaveText(
+    "Something went wrong. Please wait a moment and try again.",
+  );
+  await expect(page.getByText("Message sent")).toHaveCount(0);
+});
+
 test("contact page links the address to Google Maps in a new tab", async ({
   page,
 }) => {

@@ -7,6 +7,7 @@ import pages from "@/components/initiatives/pages.module.css";
 import { Hl } from "@/components/site/Decor";
 import { Reveal } from "@/components/site/Reveal";
 import { EmptyState } from "@/components/ui/display";
+import { Pagination } from "@/components/ui/Pagination";
 import {
   INITIATIVE_TYPE_LABEL,
   INITIATIVE_TYPES,
@@ -15,6 +16,7 @@ import {
 import { STAGE_LABEL, STAGES, type Stage } from "@/lib/domain/stages";
 import { getThresholds } from "@/lib/data/admin";
 import { listInitiatives } from "@/lib/data/initiatives";
+import { paginate } from "@/lib/pagination";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -29,11 +31,12 @@ const pick = <T extends string>(options: readonly T[], value: unknown) =>
 
 type Filters = { q?: string; type?: InitiativeType; stage?: Stage };
 
-function hrefWith(filters: Filters, change: Partial<Filters>) {
+function hrefWith(filters: Filters, change: Partial<Filters>, page = 1) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries({ ...filters, ...change })) {
     if (value) params.set(key, value);
   }
+  if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `/initiatives?${query}` : "/initiatives";
 }
@@ -86,6 +89,7 @@ export default async function BrowsePage({
   const initiatives = await listInitiatives(filters);
   const everyInitiative = await listInitiatives();
   const filtered = Boolean(filters.q || filters.type || filters.stage);
+  const current = paginate(initiatives, params.page);
 
   return (
     <>
@@ -187,7 +191,7 @@ export default async function BrowsePage({
           </Reveal>
         ) : (
           <div className={pages.cards}>
-            {initiatives.map((initiative, index) => (
+            {current.items.map((initiative, index) => (
               <Reveal
                 key={initiative.id}
                 delay={0.3 + 0.1 * (index % 2)}
@@ -202,6 +206,11 @@ export default async function BrowsePage({
             ))}
           </div>
         )}
+        <Pagination
+          page={current.page}
+          pages={current.pages}
+          hrefFor={(page) => hrefWith(filters, {}, page)}
+        />
       </PageHero>
 
       <ProposeCta />

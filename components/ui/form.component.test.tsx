@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import {
   EmailField,
@@ -227,9 +227,9 @@ test("a successful submit shows the success state with the heading focused", asy
   const heading = await screen.findByRole("heading", {
     name: "Check your inbox",
   });
-  expect(heading).toHaveFocus();
+  await waitFor(() => expect(heading).toHaveFocus());
 
   fireEvent.click(screen.getByRole("button", { name: "try again" }));
   expect(screen.getByLabelText("Email")).toHaveValue("jamie@example.com");
-  expect(screen.getByLabelText("Email")).toHaveFocus();
+  await waitFor(() => expect(screen.getByLabelText("Email")).toHaveFocus());
 });

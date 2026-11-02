@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   logInAction,
   requestResetAction,
+  resendConfirmationAction,
   signUpAction,
   updatePasswordAction,
 } from "@/app/actions/auth";
@@ -35,23 +36,40 @@ const ROLES = [
 function InboxHelp({
   controls,
   retryFocus,
+  resendTo,
 }: {
   controls: SuccessControls;
   retryFocus: string;
+  resendTo?: string;
 }) {
   return (
     <>
-      <p className="small muted">
-        No email after a minute? Check spam, or{" "}
-        <button
-          type="button"
-          className="link-button"
-          onClick={() => controls.reset({}, retryFocus)}
-        >
-          try again
-        </button>
-        .
-      </p>
+      {resendTo ? (
+        <>
+          <p className="small muted">No email after a minute? Check spam.</p>
+          <ActionForm
+            action={resendConfirmationAction}
+            schema={resetRequestSchema}
+          >
+            <input type="hidden" name="email" value={resendTo} />
+            <SubmitButton variant="btn-ghost" pendingLabel="Sending…">
+              Send a new email
+            </SubmitButton>
+          </ActionForm>
+        </>
+      ) : (
+        <p className="small muted">
+          No email after a minute? Check spam, or{" "}
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => controls.reset({}, retryFocus)}
+          >
+            try again
+          </button>
+          .
+        </p>
+      )}
       <p className="small muted">
         Wrong address?{" "}
         <button
@@ -81,7 +99,11 @@ export function SignUpForm({
             We sent a confirmation link to <strong>{email}</strong>. Open it to
             finish creating your account.
           </p>
-          <InboxHelp controls={controls} retryFocus="password" />
+          <InboxHelp
+            controls={controls}
+            retryFocus="password"
+            resendTo={email}
+          />
         </FormSuccess>
       )}
     >
@@ -157,9 +179,10 @@ export function ResetRequestForm() {
   );
 }
 
-export function NewPasswordForm() {
+export function NewPasswordForm({ next }: { next?: string }) {
   return (
     <ActionForm action={updatePasswordAction} schema={newPasswordSchema}>
+      {next && <input type="hidden" name="next" value={next} />}
       <PasswordField label="New password" showRules />
       <PasswordField
         name="confirm"

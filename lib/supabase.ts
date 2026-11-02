@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { requireInProduction } from "@/lib/env";
 
@@ -16,6 +17,17 @@ export const authCookieOptions = () => ({
   secure: process.env.NODE_ENV === "production",
   sameSite: "lax" as const,
 });
+
+export function supabaseAdmin() {
+  const config = supabaseConfig();
+  const key = requireInProduction("SUPABASE_SECRET_KEY");
+  if (!config || !key) {
+    throw new Error("Supabase admin access is not configured");
+  }
+  return createClient(config.url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
 
 export async function supabaseServer() {
   const config = supabaseConfig();

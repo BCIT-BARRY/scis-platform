@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { collapseSpaces } from "@/lib/input";
+import { cleanBlock, cleanLine } from "@/lib/input";
 import {
   INITIATIVE_TYPES,
   OFFER_KINDS,
@@ -7,21 +7,66 @@ import {
   RESOURCE_TYPES,
 } from "@/lib/domain/catalog";
 
+const repeatedRun = (length: number) =>
+  new RegExp(String.raw`(.)\1{${length - 1}}`, "iu");
+
+const NAME_MAX_WORD = 30;
 const name = z
   .string()
-  .transform(collapseSpaces)
+  .transform(cleanLine)
   .pipe(
     z
       .string()
       .min(1, "Please enter your name")
-      .max(100, "Keep your name under 100 characters")
-      .regex(/\p{L}/u, "Use letters in your name"),
+      .max(60, "Keep your name under 60 characters")
+      .regex(
+        /^[\p{L}\p{M} '’.-]+$/u,
+        "Use only letters, spaces, apostrophes, hyphens and periods in your name",
+      )
+      .regex(/^(?:[^\p{L}]*\p{L}){2}/u, "Use at least 2 letters in your name")
+      .refine(
+        (value) => !repeatedRun(4).test(value),
+        "Check your name for repeated letters",
+      )
+      .refine(
+        (value) =>
+          value.split(" ").every((word) => word.length <= NAME_MAX_WORD),
+        `Keep each part of your name to ${NAME_MAX_WORD} characters or fewer`,
+      ),
   );
+
+const freeText = (
+  max: number,
+  {
+    empty,
+    multiline = false,
+    repeat = 10,
+  }: {
+    empty?: string;
+    multiline?: boolean;
+    repeat?: number;
+  } = {},
+) => {
+  const limited = z.string().max(max, `Keep this under ${max} characters`);
+  return z
+    .string()
+    .transform(multiline ? cleanBlock : cleanLine)
+    .pipe(
+      (empty ? limited.min(1, empty) : limited)
+        .refine((value) => !value || /\p{L}/u.test(value), "Use some letters")
+        .refine(
+          (value) => !repeatedRun(repeat).test(value),
+          "Remove the repeated characters",
+        ),
+    );
+};
+
 const email = z
   .string()
   .trim()
   .toLowerCase()
   .min(1, "Enter your email address")
+  .max(254, "Keep your email under 254 characters")
   .pipe(z.email("Enter a valid email address"));
 const optionalPostalCode = z
   .string()
@@ -30,7 +75,7 @@ const optionalPostalCode = z
     z
       .string()
       .regex(
-        /^([A-Z]\d[A-Z]\d[A-Z]\d)?$/,
+        /^([ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d)?$/,
         "Enter a valid Canadian postal code",
       ),
   )
@@ -38,8 +83,6 @@ const optionalPostalCode = z
 const consent = z.literal("on", {
   error: "Please agree before continuing",
 });
-const longText = (max: number) =>
-  z.string().trim().max(max, `Keep this under ${max} characters`);
 
 export const supportSchema = (postalRequired: boolean) =>
   z.object({
@@ -58,7 +101,7 @@ export const offerSchema = z.object({
   kind: z.enum(OFFER_KINDS),
   name,
   email,
-  note: longText(1000),
+  note: freeText(1000, { multiline: true }),
 });
 
 export const contributionSchema = z
@@ -84,37 +127,27 @@ export const contributionSchema = z
   );
 
 export const proposalSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Please give your initiative a name")
-    .max(100, "Keep the name under 100 characters"),
+  name: freeText(100, {
+    empty: "Please give your initiative a name",
+    repeat: 4,
+  }),
   type: z.enum(INITIATIVE_TYPES, { error: "Please choose a type" }),
-  city: z
-    .string()
-    .trim()
-    .min(1, "Where would this be located?")
-    .max(100, "Keep this under 100 characters"),
-  description: longText(2000),
+  city: freeText(100, { empty: "Where would this be located?", repeat: 4 }),
+  description: freeText(2000, { multiline: true }),
 });
 
 export const contactSchema = z.object({
   name,
   email,
-  topic: z.string().trim().max(60).optional(),
-  message: z
-    .string()
-    .trim()
-    .min(1, "Please write a message")
-    .max(2000, "Keep this under 2000 characters"),
+  topic: freeText(60).optional(),
+  message: freeText(2000, {
+    empty: "Please write a message",
+    multiline: true,
+  }),
 });
 
 export const updateSchema = z.object({
-  body: z
-    .string()
-    .trim()
-    .min(1, "Write an update first")
-    .max(2000, "Keep this under 2000 characters"),
+  body: freeText(2000, { empty: "Write an update first", multiline: true }),
 });
 
 export const initiativeEditSchema = proposalSchema.pick({
@@ -124,21 +157,18 @@ export const initiativeEditSchema = proposalSchema.pick({
 });
 
 export const resourceSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1, "Give the resource a title")
-    .max(120, "Keep the title under 120 characters"),
+  title: freeText(120, { empty: "Give the resource a title" }),
   type: z.enum(RESOURCE_TYPES, { error: "Choose a type" }),
   topic: z.enum(RESOURCE_TOPICS, { error: "Choose a topic" }),
-  description: z
-    .string()
-    .trim()
-    .min(1, "Describe what this resource helps with")
-    .max(500, "Keep this under 500 characters"),
+  description: freeText(500, {
+    empty: "Describe what this resource helps with",
+    multiline: true,
+  }),
   url: z.union([
     z.literal(""),
-    z.url({ protocol: /^https$/, error: "Enter a full https:// link" }),
+    z
+      .url({ protocol: /^https$/, error: "Enter a full https:// link" })
+      .max(2000, "Keep this link under 2000 characters"),
   ]),
 });
 
@@ -154,7 +184,8 @@ export const settingsSchema = z.object({
 });
 
 export const PASSWORD_MIN = 8;
-export const PASSWORD_MAX = 128;
+export const PASSWORD_MAX = 72;
+export const LOGIN_PASSWORD_MAX = 128;
 export const PASSWORD_RULES = [
   {
     label: `At least ${PASSWORD_MIN} characters`,
@@ -165,24 +196,42 @@ export const PASSWORD_RULES = [
 const password = z
   .string()
   .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters`)
-  .max(PASSWORD_MAX, `Keep your password under ${PASSWORD_MAX} characters`);
+  .max(PASSWORD_MAX, `Keep your password under ${PASSWORD_MAX} characters`)
+  .refine(
+    (value) => new TextEncoder().encode(value).length <= PASSWORD_MAX,
+    "Use a shorter password. Accented letters and emoji count extra.",
+  )
+  .refine(
+    (value) => value.trim() !== "",
+    "Use more than spaces in your password",
+  );
 
-export const signupSchema = z.object({
-  name,
-  email,
-  password,
-  role: z.enum(["supporter", "organizer"], {
-    error: "Choose how you'll use the platform",
-  }),
-  postalCode: optionalPostalCode,
-});
+export const signupSchema = z
+  .object({
+    name,
+    email,
+    password,
+    role: z.enum(["supporter", "organizer"], {
+      error: "Choose how you'll use the platform",
+    }),
+    postalCode: optionalPostalCode,
+  })
+  .refine((v) => v.password.toLowerCase() !== v.email, {
+    path: ["password"],
+    message: "Choose a password that is not your email address",
+  });
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, "Enter your password"),
+  password: z
+    .string()
+    .min(1, "Enter your password")
+    .max(LOGIN_PASSWORD_MAX, "That password is too long"),
 });
 
 export const resetRequestSchema = z.object({ email });
+
+export const inviteStaffSchema = z.object({ email });
 
 export const newPasswordSchema = z
   .object({
@@ -198,4 +247,16 @@ export const profileSchema = z.object({
   name,
   postalCode: optionalPostalCode,
   emailUpdates: z.literal("on").optional(),
+});
+
+const supporterCount = z
+  .string()
+  .trim()
+  .regex(/^\d{1,6}$/, "Enter a whole number from 1 to 999999")
+  .transform(Number)
+  .pipe(z.number().min(1, "Enter a whole number from 1 to 999999"));
+
+export const thresholdsSchema = z.object({
+  interest: supporterCount,
+  forming: supporterCount,
 });

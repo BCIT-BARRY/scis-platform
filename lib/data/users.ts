@@ -1,9 +1,19 @@
 import type { Role } from "@/lib/domain/catalog";
+import { unsubscribeAddress } from "@/lib/unsubscribe";
 import { repo, type User } from "./index";
 
 export const getUser = (id: string) => repo.getUser(id);
 
 export const findUserByEmail = (email: string) => repo.findUserByEmail(email);
+
+export async function unsubscribeUpdates(token: string) {
+  const address = unsubscribeAddress(token);
+  if (!address) return false;
+  await repo.suppressEmail(address);
+  const user = await repo.findUserByEmail(address);
+  if (user) await repo.updateUser(user.id, { emailUpdates: false });
+  return true;
+}
 
 const adminEmails = () =>
   (process.env.ADMIN_EMAILS ?? "")

@@ -13,8 +13,9 @@ import {
 import { toggleSaved } from "@/lib/data/users";
 import { supporterGoal } from "@/lib/domain/stages";
 import { firstName } from "@/lib/format";
-import { parseForm, type FormState } from "@/lib/forms";
+import { blocked, parseForm, type FormState } from "@/lib/forms";
 import { createCheckoutSession, stripeMode } from "@/lib/stripe";
+import { throttled } from "@/lib/throttle";
 import {
   contributionSchema,
   offerSchema,
@@ -38,6 +39,9 @@ export async function supportAction(
     supporterGoal(initiative.stage, await getThresholds()) !== null;
   const parsed = parseForm(supportSchema(counting), formData);
   if (!parsed.ok) return parsed.state;
+  if (await throttled("support", parsed.data.email)) {
+    return blocked(parsed.values);
+  }
   const user = await getCurrentUser();
   await addSupport(initiative, parsed.data, user?.id ?? null);
   revalidatePath(`/initiatives/${initiative.id}`);
@@ -54,6 +58,9 @@ export async function offerAction(
   if (!initiative) return notFoundState;
   const parsed = parseForm(offerSchema, formData);
   if (!parsed.ok) return parsed.state;
+  if (await throttled("offer", parsed.data.email)) {
+    return blocked(parsed.values);
+  }
   const user = await getCurrentUser();
   await addOffer(initiative, parsed.data, user?.id ?? null);
   return { status: "success", message: firstName(parsed.data.name) };
@@ -69,6 +76,9 @@ export async function contributeAction(
   if (!initiative) return notFoundState;
   const parsed = parseForm(contributionSchema, formData);
   if (!parsed.ok) return parsed.state;
+  if (await throttled("contribute", parsed.data.email)) {
+    return blocked(parsed.values);
+  }
   const user = await getCurrentUser();
   const amountCents = parsed.data.amount * 100;
 

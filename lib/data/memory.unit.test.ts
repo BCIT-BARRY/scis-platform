@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { memoryRepo } from "./memory";
+import { emptyDb, memoryRepo } from "./memory";
 import { sampleDb } from "./seed";
 
 afterEach(() => vi.useRealTimers());
@@ -26,6 +26,34 @@ test("a contribution raises the initiative total once per Stripe payment", async
 
   expect((await repo.getInitiative(initiative.id))!.raisedCents).toBe(
     before + 2500,
+  );
+});
+
+test("a refund lowers the initiative total once and ignores repeats and stale totals", async () => {
+  const repo = memoryRepo(sampleDb());
+  const [initiative] = await repo.allInitiatives();
+  const before = initiative.raisedCents;
+  const { id } = await repo.addContribution(payment(initiative.id));
+
+  expect((await repo.refundContribution(id, 1000))?.addedCents).toBe(1000);
+  expect(await repo.refundContribution(id, 1000)).toBeUndefined();
+  expect(await repo.refundContribution(id, 500)).toBeUndefined();
+  expect((await repo.refundContribution(id, 9999))?.addedCents).toBe(1500);
+
+  expect((await repo.getContribution(id))!.refundedCents).toBe(2500);
+  expect((await repo.getInitiative(initiative.id))!.raisedCents).toBe(before);
+});
+
+test("a receipt resend is claimed once per window", async () => {
+  const repo = memoryRepo(sampleDb());
+  const [initiative] = await repo.allInitiatives();
+  const { id } = await repo.addContribution(payment(initiative.id));
+  const hourAgo = () => new Date(Date.now() - 60 * 60 * 1000);
+
+  expect(await repo.claimReceiptResend(id, hourAgo())).toBe(true);
+  expect(await repo.claimReceiptResend(id, hourAgo())).toBe(false);
+  expect(await repo.claimReceiptResend(id, new Date(Date.now() + 1000))).toBe(
+    true,
   );
 });
 
@@ -179,4 +207,32 @@ test("user contacts returns only the requested accounts", async () => {
   expect(await repo.userContacts([a.id])).toEqual([
     { id: a.id, email: "a@example.test", emailUpdates: true },
   ]);
+});
+
+test("a pending invite is a listed address whose account has no password yet", async () => {
+  const repo = memoryRepo(emptyDb());
+  const account = {
+    name: "Pat",
+    email: "pat@example.test",
+    role: "admin" as const,
+    postalCode: "",
+  };
+
+  await repo.addAdminEmail("Pat@Example.test");
+  await repo.addAdminEmail("pat@example.test");
+  expect(await repo.pendingInvites()).toEqual([]);
+
+  const pat = await repo.createUser(account);
+  await repo.createUser({
+    ...account,
+    name: "Sam",
+    email: "sam@example.test",
+    passwordHash: "hash",
+  });
+  await repo.addAdminEmail("sam@example.test");
+
+  expect(await repo.pendingInvites()).toEqual(["pat@example.test"]);
+
+  await repo.updateUser(pat.id, { passwordHash: "hash" });
+  expect(await repo.pendingInvites()).toEqual([]);
 });
