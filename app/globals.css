@@ -606,12 +606,6 @@ textarea {
   cursor: default;
 }
 
-.cta-soon {
-  white-space: nowrap;
-  opacity: 0.5;
-  pointer-events: none;
-}
-
 .btn-primary,
 .btn-accent {
   --btn-shadow: var(--clay-shadow);
