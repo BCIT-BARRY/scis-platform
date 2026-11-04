@@ -29,11 +29,7 @@ export default async function MembershipPage() {
         }
         lede="SCIS gives tool libraries, makerspaces, and repair cafés a common advocacy voice and pooled services."
         actions={
-          <CtaLink
-            href="/signup?role=organizer"
-            className="btn btn-outline"
-            tag={false}
-          >
+          <CtaLink href="/signup?role=organizer" className="btn btn-outline">
             Create an organizer account
           </CtaLink>
         }

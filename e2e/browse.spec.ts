@@ -497,18 +497,17 @@ test.describe("start, incubator and membership", () => {
     }
   });
 
-  test("proposing is marked Coming soon and is not a link", async ({
-    page,
-  }) => {
+  test("proposing links to the proposal form", async ({ page }) => {
     await page.goto("/start");
-    const propose = main(page)
-      .locator("[aria-disabled='true']", {
-        hasText: "Propose an initiative",
-      })
-      .first();
+    const propose = main(page).getByRole("link", {
+      name: "Propose an initiative",
+    });
 
-    await expect(propose).toContainText("Coming soon");
-    await expect(propose.locator("a")).toHaveCount(0);
+    await expect(propose.first()).toHaveAttribute(
+      "href",
+      "/organizer/initiatives/new",
+    );
+    await expect(main(page).getByText("Coming soon")).toHaveCount(0);
   });
 
   test("Create an organizer account opens sign up as an organizer", async ({
