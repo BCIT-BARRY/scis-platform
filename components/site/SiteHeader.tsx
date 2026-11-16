@@ -8,19 +8,33 @@ import { NavLink } from "./NavLink";
 import { PagesMenu } from "./PagesMenu";
 import styles from "./SiteHeader.module.css";
 
-const NAV = [
+const RESOURCES_MENU = [
+  { href: "/resources", label: "Resources" },
+  { href: "/how-it-works", label: "How It Works" },
+];
+
+type NavItem = {
+  href: string;
+  label: string;
+  exact?: boolean;
+  children?: { href: string; label: string }[];
+};
+
+const NAV: NavItem[] = [
   { href: "/", label: "Home", exact: true },
   { href: "/initiatives", label: "Initiatives" },
   { href: "/start", label: "Start" },
-  { href: "/resources", label: "Resources" },
+  { href: "/resources", label: "Resources", children: RESOURCES_MENU },
   { href: "/events", label: "Events" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
 
-const EXTRA_PAGES = PAGES.filter(
-  (page) => !NAV.some((item) => item.href === page.href),
+// Pages already reachable from the header (including inside the Resources menu) stay out of Explore.
+const SHOWN_HREFS = new Set(
+  NAV.flatMap((item) => item.children ?? [item]).map((item) => item.href),
 );
+const EXTRA_PAGES = PAGES.filter((page) => !SHOWN_HREFS.has(page.href));
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
@@ -66,13 +80,17 @@ export async function SiteHeader() {
             <ul className={styles.links}>
               {NAV.map((item) => (
                 <li key={item.href}>
-                  <NavLink
-                    href={item.href}
-                    exact={item.exact}
-                    className={styles.link}
-                  >
-                    {item.label}
-                  </NavLink>
+                  {item.children ? (
+                    <PagesMenu label={item.label} links={item.children} />
+                  ) : (
+                    <NavLink
+                      href={item.href}
+                      exact={item.exact}
+                      className={styles.link}
+                    >
+                      {item.label}
+                    </NavLink>
+                  )}
                 </li>
               ))}
               <li>

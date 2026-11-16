@@ -16,6 +16,9 @@ export function PagesMenu({
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   const pathname = usePathname();
+  const current = links.some(
+    (link) => pathname === link.href || pathname.startsWith(`${link.href}/`),
+  );
 
   // Close after navigating to a new page.
   const [lastPath, setLastPath] = useState(pathname);
@@ -49,6 +52,7 @@ export function PagesMenu({
         type="button"
         className={`${styles.link} ${styles.dropdownButton}`}
         aria-expanded={open}
+        aria-current={current ? "page" : undefined}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
       >

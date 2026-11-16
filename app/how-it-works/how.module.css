@@ -58,3 +58,167 @@
 .cards :global(.step) {
   align-items: center;
 }
+
+/* Four stages: one full-width card per stage, coloured to match the stage pills. */
+.stageGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stageCard {
+  --accent: var(--amber);
+  --soft: var(--amber-soft);
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 40px;
+  padding: 36px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 4px 4px 0 0 var(--accent);
+}
+
+.stage_forming {
+  --accent: var(--leaf-mid);
+  --soft: var(--leaf);
+}
+
+.stage_active {
+  --accent: var(--blue);
+  --soft: var(--blue-soft);
+}
+
+.stage_funded {
+  --accent: var(--violet);
+  --soft: var(--violet-soft);
+}
+
+.stageHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.stageNum {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  box-shadow: 3px 3px 0 0 var(--accent);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stageName {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.location {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.locationLabel {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.locationValue {
+  margin: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  align-content: start;
+  gap: 28px;
+}
+
+.groupPlatform {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.groupTitle {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.groupList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groupList li {
+  position: relative;
+  padding-left: 22px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.groupList li::before {
+  content: "";
+  position: absolute;
+  top: 0.5em;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.note {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+@media (max-width: 1199.98px) {
+  .stageCard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .stageCard {
+    padding: 22px;
+  }
+
+  .stageName {
+    font-size: 24px;
+  }
+}
