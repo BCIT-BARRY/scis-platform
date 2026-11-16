@@ -135,7 +135,7 @@ test("advance moves the stage up and writes the audit log", async () => {
   });
   expect(await lastAudit()).toMatchObject({
     actorId: staff.id,
-    action: "Approved advancement to Forming",
+    action: "Approved advancement to Community Formation",
     target: request.name,
   });
 });
