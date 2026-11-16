@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOutAction } from "@/app/actions/auth";
 import { getCurrentUser } from "@/lib/auth";
+import { PAGES } from "@/lib/content";
 import { MobileMenu } from "./MobileMenu";
 import { NavLink } from "./NavLink";
+import { PagesMenu } from "./PagesMenu";
 import styles from "./SiteHeader.module.css";
 
 const NAV = [
@@ -15,6 +17,10 @@ const NAV = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
+
+const EXTRA_PAGES = PAGES.filter(
+  (page) => !NAV.some((item) => item.href === page.href),
+);
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
@@ -69,6 +75,9 @@ export async function SiteHeader() {
                   </NavLink>
                 </li>
               ))}
+              <li>
+                <PagesMenu label="Explore" links={EXTRA_PAGES} />
+              </li>
             </ul>
           </nav>
         </MobileMenu>
