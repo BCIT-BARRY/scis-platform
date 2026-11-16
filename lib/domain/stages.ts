@@ -3,9 +3,9 @@ export type Stage = (typeof STAGES)[number];
 
 export const STAGE_LABEL: Record<Stage, string> = {
   interest: "Early Interest",
-  forming: "Forming",
-  active: "Active",
-  funded: "Funded",
+  forming: "Community Formation",
+  active: "Secure Location and Fundraise",
+  funded: "Active and Operating",
 };
 
 export type Thresholds = { interest: number; forming: number };
@@ -23,9 +23,10 @@ export function supportLine(
   thresholds: Thresholds,
 ) {
   const goal = supporterGoal(initiative.stage, thresholds);
-  return goal === null
-    ? "Open and running"
-    : `${initiative.supporters} of ${goal} supporters`;
+  if (goal !== null) return `${initiative.supporters} of ${goal} supporters`;
+  return initiative.stage === "active"
+    ? "Securing a location and funds"
+    : "Open and operating";
 }
 
 export function nextStage(stage: Stage): Stage | null {

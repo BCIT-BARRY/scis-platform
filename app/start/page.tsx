@@ -50,12 +50,12 @@ export default async function StartPage() {
     {
       title: `It goes live at ${STAGE_LABEL.interest}`,
       sub: `${thresholds.interest} names`,
-      body: `Approved initiatives appear on the map so neighbours can add their names. Reach ${thresholds.interest} names to ask SCIS to move to Forming.`,
+      body: `Approved initiatives appear on the map so neighbours can add their names. Reach ${thresholds.interest} names to ask SCIS to move to ${STAGE_LABEL.forming}.`,
     },
     {
       title: "Build your committee",
       sub: `${thresholds.forming} supporters`,
-      body: `At Forming you gather ${thresholds.forming} supporters, find champions, and line up a space, volunteers, and funding. SCIS verifies each step forward.`,
+      body: `At ${STAGE_LABEL.forming} you gather ${thresholds.forming} supporters, find champions, and line up a space, volunteers, and funding. SCIS verifies each step forward.`,
     },
   ];
 
@@ -84,7 +84,7 @@ export default async function StartPage() {
       features: [
         "SCIS reviews it in about a week",
         `It goes live at ${STAGE_LABEL.interest}`,
-        `Reach ${thresholds.interest} names to ask for Forming`,
+        `Reach ${thresholds.interest} names to ask for ${STAGE_LABEL.forming}`,
       ],
       action: { href: proposeHref, label: "Propose an initiative" },
       dark: true,
@@ -230,14 +230,15 @@ export default async function StartPage() {
           <div className={pages.content}>
             <Reveal delay={0.2} className={pages.headRow}>
               <div className={pages.headLeft}>
-                <p className="eyebrow">Forming</p>
+                <p className="eyebrow">Community Formation</p>
                 <Heading id="forming-heading" className={pages.title}>
                   Prove <Hl size="tall">capacity</Hl>
                 </Heading>
               </div>
               <p className={pages.headRight}>
-                Forming is where an idea becomes a committee. SCIS verifies
-                these four things before an initiative moves to Active.
+                Community Formation is where an idea becomes a committee. SCIS
+                verifies these four things before an initiative moves to Secure
+                Location and Fundraise.
               </p>
             </Reveal>
             <Reveal delay={0.3} className={pages.panel}>
@@ -265,11 +266,11 @@ export default async function StartPage() {
         stats={[
           {
             value: String(thresholds.interest),
-            label: "names to reach Forming",
+            label: `names to reach ${STAGE_LABEL.forming}`,
           },
           {
             value: String(thresholds.forming),
-            label: "supporters to reach Active",
+            label: `supporters to reach ${STAGE_LABEL.active}`,
           },
         ]}
         action={{ href: proposeHref, label: "Propose an initiative" }}

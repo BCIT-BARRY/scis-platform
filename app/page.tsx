@@ -45,15 +45,15 @@ export default async function Home() {
     {
       n: "03",
       label: STAGE_LABEL.active,
-      sub: "Open & Running",
-      body: "Doors open. Updates, contributions, and offers keep flowing through the page.",
+      sub: "Location & Funding",
+      body: "Lock in a space and raise the funds to open. Updates, contributions, and offers keep flowing through the page.",
       tint: "blue",
     },
     {
       n: "04",
       label: STAGE_LABEL.funded,
-      sub: "Sustainable Footing",
-      body: "Recurring income and pooled services keep the space running for the long haul.",
+      sub: "Open & Operating",
+      body: "Doors open. Recurring income and pooled services keep the space running for the long haul.",
       tint: "violet",
     },
   ] as const;

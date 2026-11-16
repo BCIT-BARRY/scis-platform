@@ -18,8 +18,8 @@ function detail(stage: Stage, thresholds: Thresholds) {
   const goal = supporterGoal(stage, thresholds);
   if (stage === "interest") return `${goal} names`;
   if (stage === "forming") return `${goal} supporters`;
-  if (stage === "active") return "Open and running";
-  return "Sustainable footing";
+  if (stage === "active") return "Securing a location and funds";
+  return "Open and operating";
 }
 
 export function StageTrack({

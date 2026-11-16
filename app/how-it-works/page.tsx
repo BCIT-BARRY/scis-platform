@@ -58,9 +58,9 @@ export default async function HowItWorksPage() {
   ];
   const organizers = [
     "Create an organizer account and propose your initiative.",
-    "SCIS reviews the proposal and publishes it at Early interest.",
+    "SCIS reviews the proposal and publishes it at Early Interest.",
     "Share your page. Supporters add names, contribute, and offer help.",
-    `At ${thresholds.interest} names, ask SCIS to move to Forming. At ${thresholds.forming} supporters, ask to move to Active.`,
+    `At ${thresholds.interest} names, ask SCIS to move to Community Formation. At ${thresholds.forming} supporters, ask to move to Secure Location and Fundraise.`,
     "Post updates, review offers, and track contributions from your portal.",
   ];
 

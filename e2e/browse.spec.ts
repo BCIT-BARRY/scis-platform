@@ -104,7 +104,7 @@ test.describe("initiative list", () => {
     await page.goto("/initiatives");
     await page
       .getByRole("navigation", { name: "Stage" })
-      .getByRole("link", { name: "Active" })
+      .getByRole("link", { name: "Secure Location and Fundraise" })
       .click();
 
     await expect(page).toHaveURL(/\/initiatives\?stage=active$/);
