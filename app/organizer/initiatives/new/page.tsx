@@ -15,7 +15,7 @@ export default async function NewInitiativePage() {
 
   return (
     <AppPage
-      eyebrow="Organizer area"
+      eyebrow="Organizer Area"
       title={
         <>
           Propose an <Hl size="tall">initiative</Hl>

@@ -56,7 +56,7 @@ export default async function ContactPage() {
             <div className={styles.left}>
               <div className={styles.top}>
                 <Reveal appear delay={0.2} className={styles.title}>
-                  <p className="eyebrow">General inquiries</p>
+                  <p className="eyebrow">General Inquiries</p>
                   <Heading
                     as="h1"
                     id="contact-heading"
@@ -128,7 +128,7 @@ export default async function ContactPage() {
         <div className="container">
           <div className="sec-col">
             <Reveal delay={0.2} className="sec-title">
-              <p className="eyebrow">What happens next</p>
+              <p className="eyebrow">What Happens Next</p>
               <Heading id="after-heading" align="center">
                 After you <Hl size="hero">send it</Hl>
               </Heading>

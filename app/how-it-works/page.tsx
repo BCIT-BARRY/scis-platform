@@ -67,7 +67,7 @@ export default async function HowItWorksPage() {
   return (
     <>
       <PageHeader
-        eyebrow="How it works"
+        eyebrow="How It Works"
         title={
           <>
             From an idea to <Hl>open doors</Hl>
@@ -85,7 +85,7 @@ export default async function HowItWorksPage() {
           <div className={styles.steps}>
             <Reveal delay={0.2} className={styles.left}>
               <div className="sec-title start">
-                <p className="eyebrow">For project supporters</p>
+                <p className="eyebrow">For Project Supporters</p>
                 <Heading id="supporters-heading">
                   Back something <Hl>near you</Hl>
                 </Heading>
@@ -109,7 +109,7 @@ export default async function HowItWorksPage() {
             <div className={`${styles.steps} ${styles.flip}`}>
               <Reveal delay={0.2} className={styles.left}>
                 <div className="sec-title start">
-                  <p className="eyebrow">For initiative organizers</p>
+                  <p className="eyebrow">For Initiative Organizers</p>
                   <Heading id="organizers-heading">
                     Start or list an <Hl>initiative</Hl>
                   </Heading>

@@ -59,7 +59,7 @@ export async function SiteHeader() {
             height={32}
             priority
           />
-          <span>Sharing &amp; Circular</span>
+          <span>Sharing &amp; Circular Innovations Society</span>
         </Link>
         <MobileMenu login={login} cta={cta}>
           <nav aria-label="Main" className={styles.nav}>

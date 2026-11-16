@@ -21,7 +21,7 @@ export default async function SignUpPage({
 
   return (
     <AuthLayout
-      eyebrow="Join the network"
+      eyebrow="Join the Network"
       title={
         <>
           Create your <Hl size="hero">account</Hl>

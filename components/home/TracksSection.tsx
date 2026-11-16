@@ -16,7 +16,7 @@ export function TracksSection() {
         <div className={styles.content}>
           <Reveal delay={0.2} className={styles.priceTitle}>
             <Heading id="tracks-heading">
-              Three ways <Hl>in</Hl>
+              Three Ways <Hl>In</Hl>
             </Heading>
             <p>Whoever you are, there is a place to start.</p>
           </Reveal>

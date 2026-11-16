@@ -126,7 +126,7 @@ export default async function StartPage() {
         background="sand"
         topWidth={760}
         size="h2"
-        eyebrow="Start something"
+        eyebrow="Start Something"
         title={
           <>
             From an idea to <Hl size="tall">open doors</Hl>
@@ -255,7 +255,7 @@ export default async function StartPage() {
       </section>
 
       <CtaProgram
-        eyebrow="Ready to propose?"
+        eyebrow="Ready to Propose?"
         title={
           <>
             Start one <Hl size="tall">nearby</Hl>

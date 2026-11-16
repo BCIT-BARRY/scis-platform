@@ -41,10 +41,10 @@ export function TypesSection({
         <div className={styles.content}>
           <Reveal delay={0.2} className={styles.topRow}>
             <Heading id="types-heading">
-              Explore our <Hl size="tall">initiatives</Hl>
+              Explore Our <Hl size="tall">Initiatives</Hl>
             </Heading>
             <Link href="/initiatives" className="btn btn-primary">
-              All initiatives
+              All Initiatives
             </Link>
           </Reveal>
           <div className={styles.typeGrid}>

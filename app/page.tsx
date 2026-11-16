@@ -45,14 +45,14 @@ export default async function Home() {
     {
       n: "03",
       label: STAGE_LABEL.active,
-      sub: "open & running",
+      sub: "Open & Running",
       body: "Doors open. Updates, contributions, and offers keep flowing through the page.",
       tint: "blue",
     },
     {
       n: "04",
       label: STAGE_LABEL.funded,
-      sub: "sustainable footing",
+      sub: "Sustainable Footing",
       body: "Recurring income and pooled services keep the space running for the long haul.",
       tint: "violet",
     },

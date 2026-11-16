@@ -23,9 +23,9 @@ export function WaysSection() {
         <div className={styles.content}>
           <Reveal delay={0.2} className={styles.waysHeading}>
             <div className={styles.waysLeft}>
-              <p className="eyebrow">Ways in</p>
+              <p className="eyebrow">Ways In</p>
               <Heading id="ways-heading">
-                Ways to <Hl>participate</Hl>
+                Ways to <Hl>Participate</Hl>
               </Heading>
             </div>
             <div className={styles.waysRight}>

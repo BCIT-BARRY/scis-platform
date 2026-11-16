@@ -46,7 +46,7 @@ export default async function ResourcesPage({
     <>
       <PageHero
         topWidth={760}
-        eyebrow="Resource library"
+        eyebrow="Resource Library"
         title={
           <>
             Answers others have <Hl size="hero">already found</Hl>
@@ -144,7 +144,7 @@ export default async function ResourcesPage({
       </PageHero>
 
       <CtaProgram
-        eyebrow="For organizations"
+        eyebrow="For Organizations"
         title={
           <>
             Does your organization{" "}

@@ -2,7 +2,7 @@ export const STAGES = ["interest", "forming", "active", "funded"] as const;
 export type Stage = (typeof STAGES)[number];
 
 export const STAGE_LABEL: Record<Stage, string> = {
-  interest: "Early interest",
+  interest: "Early Interest",
   forming: "Forming",
   active: "Active",
   funded: "Funded",

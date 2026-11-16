@@ -19,7 +19,7 @@ export default async function OrganizerPage() {
 
   return (
     <AppPage
-      eyebrow="Organizer area"
+      eyebrow="Organizer Area"
       title={
         <>
           Your <Hl>initiatives</Hl>
