@@ -386,10 +386,12 @@ test.describe("site navigation", () => {
   for (const [label, path, heading] of NAV) {
     test(`the header ${label} link opens ${path}`, async ({ page }) => {
       await page.goto("/");
-      await page
-        .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: label, exact: true })
-        .click();
+      const nav = page.getByRole("navigation", { name: "Main" });
+      // Resources is a dropdown, so open it before clicking its link
+      if (label === "Resources") {
+        await nav.getByRole("button", { name: "Resources" }).click();
+      }
+      await nav.getByRole("link", { name: label, exact: true }).click();
 
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       if (heading) {
@@ -399,6 +401,15 @@ test.describe("site navigation", () => {
       }
     });
   }
+
+  test("the Resources menu also lists How It Works", async ({ page }) => {
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await nav.getByRole("button", { name: "Resources" }).click();
+    await nav.getByRole("link", { name: "How It Works", exact: true }).click();
+
+    await expect(page).toHaveURL(/\/how-it-works$/);
+  });
 
   test("the mobile menu opens, lists the pages and closes on navigation", async ({
     page,
