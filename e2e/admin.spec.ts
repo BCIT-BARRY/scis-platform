@@ -189,9 +189,7 @@ test("settings save the stage thresholds and write the audit log", async ({
   await logInAsAdmin(page);
   await page.goto("/admin/settings");
   const interest = page.getByLabel("Supporters needed in Early Interest");
-  const forming = page.getByLabel(
-    "Supporters needed in Community Formation",
-  );
+  const forming = page.getByLabel("Supporters needed in Community Formation");
   const save = page.getByRole("button", { name: "Save thresholds" });
 
   await interest.fill("0");

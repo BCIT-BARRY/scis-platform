@@ -259,8 +259,8 @@ export default async function HowItWorksPage() {
                 Four stages, <Hl>one clear path</Hl>
               </Heading>
               <p>
-                Each stage has its own requirements, and SCIS reviews every
-                step forward.
+                Each stage has its own requirements, and SCIS reviews every step
+                forward.
               </p>
             </Reveal>
             <ol className={styles.stageGrid}>
