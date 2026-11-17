@@ -55,23 +55,26 @@ export default async function StartPage() {
     {
       title: "Build your committee",
       sub: `${thresholds.forming} supporters`,
-      body: `At ${STAGE_LABEL.forming} you gather ${thresholds.forming} supporters, find champions, and line up a space, volunteers, and funding. SCIS verifies each step forward.`,
+      body: `At ${STAGE_LABEL.forming} you grow to ${thresholds.forming} supporters, including 100 membership commitments and 5 local champions, and confirm a final candidate site. SCIS verifies each step forward.`,
     },
   ];
 
   const needs = [
-    { title: "Manpower", body: "A head champion plus regulars who show up." },
+    {
+      title: "Supporters",
+      body: `${thresholds.forming} supporters in total, including everyone below.`,
+    },
+    {
+      title: "Memberships",
+      body: "100 supporters who commit to a membership once the space opens.",
+    },
+    {
+      title: "Champions",
+      body: "5 local champions who form the volunteer committee.",
+    },
     {
       title: "Location",
-      body: "A space the committee can realistically open in.",
-    },
-    {
-      title: "Income source",
-      body: "Memberships, contributions, or a funder.",
-    },
-    {
-      title: "Future plans",
-      body: "A management plan the committee has reviewed.",
+      body: "A final candidate site. Ideas are welcome until it is confirmed.",
     },
   ];
 
