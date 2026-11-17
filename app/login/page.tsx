@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <AuthLayout
-      eyebrow="Welcome back"
+      eyebrow="Welcome Back"
       title={
         <>
           Log <Hl size="hero">in</Hl>

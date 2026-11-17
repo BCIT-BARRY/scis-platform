@@ -11,27 +11,27 @@ This file is the reference for the platform look and feel. It supersedes issue #
 
 ## Colour tokens
 
-| Token                                         | Value                           | Use                           |
-| --------------------------------------------- | ------------------------------- | ----------------------------- |
-| `--paper`                                     | `#f4f0e5`                       | Page background               |
-| `--sand`                                      | `#eae4d3`                       | Alternate section background  |
-| `--card`                                      | `#ffffff`                       | Card surface                  |
-| `--ink`                                       | `#14261d`                       | Body text                     |
-| `--ink-soft`, `--ink-faint`                   | `#45564b`                       | Secondary text                |
-| `--line`, `--line-soft`                       | ink at 20% and 10%              | Borders and dividers          |
-| `--pine`, `--leaf-mid`                        | `#497e64`                       | Brand green                   |
-| `--pine-deep`, `--focus`                      | `#1b3428`                       | Footer, focus ring            |
-| `--leaf`                                      | `#d6e59a`                       | Light green accent            |
-| `--leaf-shadow`                               | `#a0af64`                       | Green hard shadow             |
-| `--clay`                                      | `#e8722c`                       | Primary action                |
-| `--clay-hover`                                | `#cf610c`                       | Primary action hover          |
-| `--clay-shadow`, `--clay-deep`, `--clay-soft` | `#b26e45`, `#7e3a1e`, `#f9d8c0` | Clay shades                   |
-| `--amber`, `--amber-soft`, `--amber-deep`     | `#ba9275`, `#f9d8c0`, `#14261d` | Interest stage and amber tint |
-| `--blue`, `--blue-soft`, `--blue-deep`        | `#5488b2`, `#c9e0f2`, `#14261d` | Active stage and blue tint    |
-| `--violet`, `--violet-soft`, `--violet-deep`  | `#be8fa9`, `#f6d7e8`, `#14261d` | Funded stage and violet tint  |
-| `--star`                                      | `#ffdc64`                       | Star decoration               |
-| `--warn-soft`, `--warn-deep`, `--error-soft`  | `#fff3cd`, `#7a5b00`, `#fdf3ef` | Alerts                        |
-| `--map-water`, `--map-land`                   | `#eae4d3`, `#d6e59a`            | Schematic map                 |
+| Token                                         | Value                           | Use                                               |
+| --------------------------------------------- | ------------------------------- | ------------------------------------------------- |
+| `--paper`                                     | `#f4f0e5`                       | Page background                                   |
+| `--sand`                                      | `#eae4d3`                       | Alternate section background                      |
+| `--card`                                      | `#ffffff`                       | Card surface                                      |
+| `--ink`                                       | `#14261d`                       | Body text                                         |
+| `--ink-soft`, `--ink-faint`                   | `#45564b`                       | Secondary text                                    |
+| `--line`, `--line-soft`                       | ink at 20% and 10%              | Borders and dividers                              |
+| `--pine`, `--leaf-mid`                        | `#497e64`                       | Brand green                                       |
+| `--pine-deep`, `--focus`                      | `#1b3428`                       | Footer, focus ring                                |
+| `--leaf`                                      | `#d6e59a`                       | Light green accent                                |
+| `--leaf-shadow`                               | `#a0af64`                       | Green hard shadow                                 |
+| `--clay`                                      | `#e8722c`                       | Primary action                                    |
+| `--clay-hover`                                | `#cf610c`                       | Primary action hover                              |
+| `--clay-shadow`, `--clay-deep`, `--clay-soft` | `#b26e45`, `#7e3a1e`, `#f9d8c0` | Clay shades                                       |
+| `--amber`, `--amber-soft`, `--amber-deep`     | `#ba9275`, `#f9d8c0`, `#14261d` | Early Interest stage and amber tint               |
+| `--blue`, `--blue-soft`, `--blue-deep`        | `#5488b2`, `#c9e0f2`, `#14261d` | Secure Location and Fundraise stage and blue tint |
+| `--violet`, `--violet-soft`, `--violet-deep`  | `#be8fa9`, `#f6d7e8`, `#14261d` | Active and Operating stage and violet tint        |
+| `--star`                                      | `#ffdc64`                       | Star decoration                                   |
+| `--warn-soft`, `--warn-deep`, `--error-soft`  | `#fff3cd`, `#7a5b00`, `#fdf3ef` | Alerts                                            |
+| `--map-water`, `--map-land`                   | `#eae4d3`, `#d6e59a`            | Schematic map                                     |
 
 ## Type
 

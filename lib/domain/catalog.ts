@@ -2,10 +2,10 @@ export const INITIATIVE_TYPES = ["tool", "repair", "maker", "things"] as const;
 export type InitiativeType = (typeof INITIATIVE_TYPES)[number];
 
 export const INITIATIVE_TYPE_LABEL: Record<InitiativeType, string> = {
-  tool: "Tool library",
-  repair: "Repair café",
+  tool: "Tool Library",
+  repair: "Repair Café",
   maker: "Makerspace",
-  things: "Library of things",
+  things: "Library of Things",
 };
 
 export const RESOURCE_TYPES = ["guide", "webinar", "toolkit"] as const;

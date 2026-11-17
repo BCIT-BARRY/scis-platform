@@ -14,12 +14,20 @@ const TINT: Record<Stage, string> = {
   funded: styles.violet,
 };
 
+const HINT: Record<Stage, string> = {
+  interest: "Residents add their name, email, and postal code.",
+  forming: "Memberships, local champions, and a final candidate site.",
+  active:
+    "Approved with a partner, committee, budget, plan, insurance, renovation scope, and launch date.",
+  funded: "Open for volunteering, donations, money, and memberships.",
+};
+
 function detail(stage: Stage, thresholds: Thresholds) {
   const goal = supporterGoal(stage, thresholds);
   if (stage === "interest") return `${goal} names`;
   if (stage === "forming") return `${goal} supporters`;
-  if (stage === "active") return "Open and running";
-  return "Sustainable footing";
+  if (stage === "active") return "Securing a location and funds";
+  return "Open and operating";
 }
 
 export function StageTrack({
@@ -51,6 +59,7 @@ export function StageTrack({
             </span>
             <div className={styles.subjectBody}>
               <h3>{detail(stage, thresholds)}</h3>
+              <p className={styles.stageHint}>{HINT[stage]}</p>
               {state !== "todo" && (
                 <ul className={styles.itemList} aria-hidden="true">
                   <li>{state === "done" ? "Complete" : "Current stage"}</li>

@@ -94,7 +94,7 @@ export default async function ConfirmationPage({
   return (
     <PageHero
       topWidth={760}
-      eyebrow="Thank you"
+      eyebrow="Thank You"
       title={
         <>
           Contribution <Hl size="hero">received</Hl>

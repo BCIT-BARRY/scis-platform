@@ -121,9 +121,9 @@ test("the admin sees overview, initiatives, users, resources and settings", asyn
   await expect(
     page.getByRole("heading", { level: 1, name: "Admin settings" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Supporters needed in Forming")).toHaveValue(
-    "300",
-  );
+  await expect(
+    page.getByLabel("Supporters needed in Community Formation"),
+  ).toHaveValue("300");
 });
 
 test("approving a proposal publishes it and writes the audit log", async ({
@@ -167,12 +167,20 @@ test("advancing an initiative moves its stage and writes the audit log", async (
   await logInAsAdmin(page);
   await page.goto("/admin/initiatives");
 
-  await page.getByRole("button", { name: `Advance to Active ${name}` }).click();
+  await page
+    .getByRole("button", {
+      name: `Advance to Secure Location and Fundraise ${name}`,
+    })
+    .click();
   await expect(
     page.getByRole("button", { name: `Decline ${name}` }),
   ).toHaveCount(0);
 
-  await expectAuditEntry(page, "Approved advancement to Active", name);
+  await expectAuditEntry(
+    page,
+    "Approved advancement to Secure Location and Fundraise",
+    name,
+  );
 });
 
 test("settings save the stage thresholds and write the audit log", async ({
@@ -180,8 +188,8 @@ test("settings save the stage thresholds and write the audit log", async ({
 }) => {
   await logInAsAdmin(page);
   await page.goto("/admin/settings");
-  const interest = page.getByLabel("Supporters needed in Early interest");
-  const forming = page.getByLabel("Supporters needed in Forming");
+  const interest = page.getByLabel("Supporters needed in Early Interest");
+  const forming = page.getByLabel("Supporters needed in Community Formation");
   const save = page.getByRole("button", { name: "Save thresholds" });
 
   await interest.fill("0");
@@ -196,7 +204,7 @@ test("settings save the stage thresholds and write the audit log", async ({
   await expect(page.getByRole("status")).toContainText("Saved.");
   await page.reload();
   await expect(forming).toHaveValue("310");
-  await expectAuditEntry(page, "Changed stage thresholds", "Early interest 60");
+  await expectAuditEntry(page, "Changed stage thresholds", "Early Interest 60");
 
   await page.goto("/admin/settings");
   await interest.fill("50");

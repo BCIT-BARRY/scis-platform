@@ -95,7 +95,7 @@ export default async function BrowsePage({
     <>
       <PageHero
         bottom="150"
-        eyebrow="Map and list"
+        eyebrow="Map and List"
         title={
           <>
             Initiatives <Hl size="hero">near you</Hl>

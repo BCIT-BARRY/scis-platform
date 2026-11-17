@@ -1,8 +1,8 @@
 import type { InitiativeType } from "@/lib/domain/catalog";
 import { formatPhone } from "@/lib/phone";
 
-export const HERO_EYEBROW = "Tool libraries · repair cafés · makerspaces";
-export const HERO_EYEBROW_MORE = " · libraries of things";
+export const HERO_EYEBROW = "Tool Libraries · Repair Cafés · Makerspaces";
+export const HERO_EYEBROW_MORE = " · Libraries of Things";
 
 export const HERO_LEDE =
   "Support a local initiative, start one of your own, or join the national network of organizations making it happen.";
@@ -14,14 +14,14 @@ export const TRUST_LINE =
   "A project of the Sharing & Circular Innovations Society";
 
 export const TICKER = [
-  "Tool libraries",
-  "Repair cafés",
+  "Tool Libraries",
+  "Repair Cafés",
   "Makerspaces",
-  "Libraries of things",
+  "Libraries of Things",
   "Thingeries",
-  "Group insurance",
-  "Group purchasing",
-  "Shared back office",
+  "Group Insurance",
+  "Group Purchasing",
+  "Shared Back Office",
   "Advocacy",
 ];
 
@@ -57,10 +57,10 @@ export const PLATFORM_GIVES = [
 export const TRACKS = [
   {
     tag: "Support",
-    title: "Back a local initiative",
+    title: "Back a Local Initiative",
     body: "Browse projects near you, add your name, and help good ideas reach the community support they need.",
     href: "/initiatives",
-    cta: "Browse the map",
+    cta: "Browse the Map",
     gives: [
       "Add your name",
       "Contribute once or monthly",
@@ -70,10 +70,10 @@ export const TRACKS = [
   },
   {
     tag: "Start",
-    title: "Propose a new project",
+    title: "Propose a New Project",
     body: "Have an idea for a tool library or repair café? Submit it, gather support, and we'll help you get it off the ground.",
     href: "/start",
-    cta: "Start an initiative",
+    cta: "Start an Initiative",
     gives: [
       "SCIS staff review",
       "Clear stages and thresholds",
@@ -83,41 +83,41 @@ export const TRACKS = [
   },
   {
     tag: "List",
-    title: "List your organization",
+    title: "List Your Organization",
     body: "Already running a circular infrastructure space? Get a public presence, direct funding, volunteers, and resources.",
     href: "/signup?role=organizer",
-    cta: "See what you get",
+    cta: "See What You Get",
     gives: PLATFORM_GIVES.map((item) => item.title),
   },
 ];
 
 export const WAYS = [
   {
-    title: "Add my name",
+    title: "Add My Name",
     body: "Show a venue or funder that the neighbourhood wants it.",
     tint: "blue",
   },
   {
-    title: "Contribute funds",
+    title: "Contribute Funds",
     body: "One time or recurring, processed on the platform.",
     tint: "leaf",
   },
   {
-    title: "Volunteer skills",
+    title: "Volunteer Skills",
     body: "Tell the organizers how you would like to help.",
     tint: "violet",
   },
   {
-    title: "Donate tools or materials",
+    title: "Donate Tools or Materials",
     body: "Let the organizers know what you can give.",
     tint: "amber",
   },
 ] as const;
 
 export const POOLED_SERVICES = [
-  "Group insurance",
-  "Group purchasing",
-  "Shared back office",
+  "Group Insurance",
+  "Group Purchasing",
+  "Shared Back Office",
   "Advocacy",
 ];
 

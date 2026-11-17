@@ -9,7 +9,7 @@ test("home page serves SCIS content and metadata", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Building a circular future together",
+      name: "Building a Circular Future Together",
     }),
   ).toBeVisible();
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
@@ -32,7 +32,7 @@ test("home page leads to initiatives and the proposal path", async ({
   await page.goto("/");
   await page
     .getByRole("main")
-    .getByRole("link", { name: "Propose an initiative", exact: true })
+    .getByRole("link", { name: "Propose an Initiative", exact: true })
     .click();
   await expect(page).toHaveURL(/\/start$/);
 });
