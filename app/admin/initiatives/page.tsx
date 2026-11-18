@@ -40,7 +40,11 @@ export default async function AdminInitiativesPage() {
         </>
       }
     >
-      <section className="card stack" aria-labelledby="proposals-heading">
+      <section
+        id="proposals"
+        className="card stack"
+        aria-labelledby="proposals-heading"
+      >
         <h2 id="proposals-heading">Proposals to review</h2>
         {proposals.length === 0 ? (
           <EmptyState title="No proposals waiting" />
@@ -84,7 +88,11 @@ export default async function AdminInitiativesPage() {
         )}
       </section>
 
-      <section className="card stack" aria-labelledby="advancement-heading">
+      <section
+        id="advancement"
+        className="card stack"
+        aria-labelledby="advancement-heading"
+      >
         <h2 id="advancement-heading">Advancement requests</h2>
         {requests.length === 0 ? (
           <EmptyState title="No advancement requests" />
@@ -135,7 +143,11 @@ export default async function AdminInitiativesPage() {
           </ul>
         )}
       </section>
-      <section className="card stack" aria-labelledby="manage-heading">
+      <section
+        id="manage"
+        className="card stack"
+        aria-labelledby="manage-heading"
+      >
         <h2 id="manage-heading">Manage initiatives</h2>
         {listed.length === 0 ? (
           <EmptyState title="No initiatives yet" />
