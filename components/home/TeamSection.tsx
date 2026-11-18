@@ -19,7 +19,7 @@ export function TeamSection() {
         <div className={styles.content}>
           <Reveal delay={0.2} className={styles.centerHeading}>
             <Heading id="team-heading" align="center">
-              Meet our <Hl>community</Hl>
+              Meet Our <Hl>Community</Hl>
             </Heading>
           </Reveal>
           <div className={styles.teamGrid}>
@@ -34,7 +34,7 @@ export function TeamSection() {
                 <div className={styles.personTop}>
                   <div className={styles.personName}>
                     <h3 className="h5">{person.name}</h3>
-                    <p>SCIS team</p>
+                    <p>SCIS Team</p>
                   </div>
                   <div className={styles.personPhoto}>
                     <Image
@@ -55,7 +55,7 @@ export function TeamSection() {
             >
               <div className={styles.personTop}>
                 <div className={styles.personName}>
-                  <h3 className="h5">Volunteer, collaborate, or partner</h3>
+                  <h3 className="h5">Volunteer, Collaborate, or Partner</h3>
                   <p>
                     Support SCIS with your time, skills, or an organization that
                     wants shared infrastructure in its neighbourhood.
@@ -64,13 +64,13 @@ export function TeamSection() {
               </div>
               <div className={styles.personBottom}>
                 <Link href="/contact" className="btn btn-primary">
-                  Get in touch
+                  Get in Touch
                 </Link>
               </div>
             </Reveal>
           </div>
           <Reveal delay={0.5} className={styles.teamLine}>
-            <span>Want to know more about the society?</span>
+            <span>Want to Know More About the Society?</span>
             <Link href="/about" className="link-arrow">
               About SCIS
             </Link>

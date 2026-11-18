@@ -20,7 +20,7 @@ export const metadata = pageMetadata({
 const WHAT = [
   {
     title: "Structured coaching",
-    body: "Guidance for organizers moving an initiative through Forming.",
+    body: "Guidance for organizers moving an initiative through Community Formation.",
   },
   {
     title: "Cohort support",

@@ -8,7 +8,7 @@ import { Reveal } from "./Reveal";
 export function FaqSection({
   title = (
     <>
-      Questions, <Hl>answered</Hl>
+      Questions, <Hl>Answered</Hl>
     </>
   ),
   faqs = FAQS,

@@ -104,7 +104,7 @@ test.describe("initiative list", () => {
     await page.goto("/initiatives");
     await page
       .getByRole("navigation", { name: "Stage" })
-      .getByRole("link", { name: "Active" })
+      .getByRole("link", { name: "Secure Location and Fundraise" })
       .click();
 
     await expect(page).toHaveURL(/\/initiatives\?stage=active$/);
@@ -386,10 +386,12 @@ test.describe("site navigation", () => {
   for (const [label, path, heading] of NAV) {
     test(`the header ${label} link opens ${path}`, async ({ page }) => {
       await page.goto("/");
-      await page
-        .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: label, exact: true })
-        .click();
+      const nav = page.getByRole("navigation", { name: "Main" });
+      // Resources is a dropdown, so open it before clicking its link
+      if (label === "Resources") {
+        await nav.getByRole("button", { name: "Resources" }).click();
+      }
+      await nav.getByRole("link", { name: label, exact: true }).click();
 
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       if (heading) {
@@ -399,6 +401,15 @@ test.describe("site navigation", () => {
       }
     });
   }
+
+  test("the Resources menu also lists How It Works", async ({ page }) => {
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await nav.getByRole("button", { name: "Resources" }).click();
+    await nav.getByRole("link", { name: "How It Works", exact: true }).click();
+
+    await expect(page).toHaveURL(/\/how-it-works$/);
+  });
 
   test("the mobile menu opens, lists the pages and closes on navigation", async ({
     page,
@@ -497,18 +508,17 @@ test.describe("start, incubator and membership", () => {
     }
   });
 
-  test("proposing is marked Coming soon and is not a link", async ({
+  test("a signed out visitor logs in to propose and returns to the form", async ({
     page,
   }) => {
     await page.goto("/start");
-    const propose = main(page)
-      .locator("[aria-disabled='true']", {
-        hasText: "Propose an initiative",
-      })
-      .first();
+    const propose = main(page).getByRole("link", { name: "Log in to propose" });
 
-    await expect(propose).toContainText("Coming soon");
-    await expect(propose.locator("a")).toHaveCount(0);
+    await expect(propose.first()).toHaveAttribute(
+      "href",
+      "/login?next=%2Forganizer%2Finitiatives%2Fnew",
+    );
+    await expect(main(page).getByText("Coming soon")).toHaveCount(0);
   });
 
   test("Create an organizer account opens sign up as an organizer", async ({
