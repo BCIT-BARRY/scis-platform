@@ -1,7 +1,7 @@
 import { CONTACT } from "../content";
 
 // Colours are the tokens in app/globals.css. Dark values are derived from the same palette.
-export const ORGANIZATION = "Sharing and Circular Innovations Society";
+export const ORGANIZATION = "Sharing & Circular Innovations Society";
 
 const COLOR = {
   paper: "#f4f0e5",
@@ -28,6 +28,8 @@ const DARK = {
   line: "#35503f",
   footer: "#0a120d",
 };
+
+const LOCATION = `${CONTACT.postalAddress.city}, ${CONTACT.postalAddress.region}`;
 
 const BODY_FONT = `'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif`;
 const DISPLAY_FONT = `'Bricolage Grotesque', 'Avenir Next', 'Trebuchet MS', 'Helvetica Neue', Helvetica, Arial, sans-serif`;
@@ -179,7 +181,7 @@ function footerPanel(siteUrl: string, footer: string[]) {
 <tr><td class="pad" style="padding:32px 40px 16px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td valign="middle" style="padding:0 16px 0 0;"><img src="${url}/email/seal@2x.png" width="56" height="56" alt="" style="display:block;border:0;border-radius:50%;"></td>
-<td valign="middle"><p style="margin:0;font:700 18px/22px ${DISPLAY_FONT};color:${COLOR.paper};">${escapeHtml(name)}</p><p style="margin:2px 0 0;font:400 14px/20px ${BODY_FONT};color:${COLOR.footerText};"><a href="${escapeHtml(CONTACT.mapsHref)}" target="_blank" rel="noopener noreferrer" style="color:${COLOR.footerText};text-decoration:none;">${escapeHtml(CONTACT.address)}</a></p></td>
+<td valign="middle"><p style="margin:0;font:700 18px/22px ${DISPLAY_FONT};color:${COLOR.paper};">${escapeHtml(name)}</p><p style="margin:2px 0 0;font:400 14px/20px ${BODY_FONT};color:${COLOR.footerText};">${escapeHtml(LOCATION)}</p></td>
 </tr></table>
 </td></tr>
 <tr><td class="pad" style="padding:8px 40px 4px;font:500 14px/28px ${BODY_FONT};">${links}</td></tr>
@@ -239,7 +241,7 @@ export function renderEmail(parts: EmailParts) {
 <tr><td class="wrap" align="center" style="padding:24px 16px 48px;">
 <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table role="presentation" class="fill" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-<tr><td class="head" align="left" style="padding:8px 0 20px;"><a href="${url}" style="text-decoration:none;"><img src="${url}/email/wordmark@2x.png" width="220" height="54" alt="Sharing &amp; Circular" style="display:block;border:0;font:700 20px/54px ${DISPLAY_FONT};color:${COLOR.ink};"></a></td></tr>
+<tr><td class="head" align="left" style="padding:8px 0 20px;"><a href="${url}" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;border:1px solid ${COLOR.line};border-radius:40px;"><tr><td valign="middle" style="padding:8px 4px 8px 8px;"><img src="${url}/email/seal@2x.png" width="40" height="40" alt="" style="display:block;border:0;border-radius:50%;"></td><td valign="middle" style="padding:8px 20px 8px 8px;font:700 16px/20px ${DISPLAY_FONT};color:${COLOR.ink};text-decoration:none;">${escapeHtml(ORGANIZATION)}</td></tr></table></a></td></tr>
 <tr><td>
 <table role="presentation" class="cd" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLOR.card}" style="background:${COLOR.card};border:1px solid ${COLOR.line};border-radius:28px;overflow:hidden;">
 <tr><td bgcolor="${COLOR.leaf}" style="background:${COLOR.leaf};font-size:0;line-height:0;text-align:center;"><img src="${url}/email/${hero.file}" width="600" height="${hero.height}" alt="${escapeHtml(hero.alt)}" style="display:block;width:100%;height:auto;border:0;font:500 14px/${hero.height}px ${BODY_FONT};color:${COLOR.pineDeep};"></td></tr>
