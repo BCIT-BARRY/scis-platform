@@ -35,6 +35,12 @@ export default async function StartPage() {
   const thresholds = await getThresholds();
   const user = await getCurrentUser();
   const proposeHref = "/organizer/initiatives/new";
+  const propose = user
+    ? { href: proposeHref, label: "Propose an initiative" }
+    : {
+        href: `/login?next=${encodeURIComponent(proposeHref)}`,
+        label: "Log in to propose",
+      };
 
   const steps = [
     {
@@ -89,7 +95,7 @@ export default async function StartPage() {
         `It goes live at ${STAGE_LABEL.interest}`,
         `Reach ${thresholds.interest} names to ask for ${STAGE_LABEL.forming}`,
       ],
-      action: { href: proposeHref, label: "Propose an initiative" },
+      action: propose,
       dark: true,
     },
     {
@@ -276,7 +282,7 @@ export default async function StartPage() {
             label: `supporters to reach ${STAGE_LABEL.active}`,
           },
         ]}
-        action={{ href: proposeHref, label: "Propose an initiative" }}
+        action={propose}
         more={{ href: "/how-it-works", label: "See how it works" }}
       />
     </>
