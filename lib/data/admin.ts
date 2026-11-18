@@ -40,7 +40,7 @@ export async function saveThresholds(actor: User, thresholds: Thresholds) {
   await audit(
     actor,
     "Changed stage thresholds",
-    `Early interest ${thresholds.interest}, Forming ${thresholds.forming}`,
+    `Early Interest ${thresholds.interest}, Community Formation ${thresholds.forming}`,
   );
 }
 
@@ -111,7 +111,7 @@ export async function decideProposal(
   );
   const text =
     decision === "approve"
-      ? `${initiative.name} is live at Early interest. Share it to start gathering names.`
+      ? `${initiative.name} is live at Early Interest. Share it to start gathering names.`
       : `SCIS reviewed ${initiative.name} and is not publishing it yet. Reply to this email for next steps.`;
   await notify(initiative.ownerId, text, "/organizer");
   const approved = decision === "approve";
@@ -125,7 +125,7 @@ export async function decideProposal(
       ? "Your initiative is live."
       : "A decision on your proposal.",
     text: approved
-      ? `${initiative.name} is now live at Early interest. Share it with neighbours to start gathering names.`
+      ? `${initiative.name} is now live at Early Interest. Share it with neighbours to start gathering names.`
       : `SCIS reviewed ${initiative.name} and is not publishing it yet. Reply to this email and we will talk through next steps.`,
     category: "notice",
     ...(approved

@@ -17,13 +17,13 @@ export function NumbersSection() {
           <div className={styles.counterTop}>
             <Reveal delay={0.2} className={styles.statementWrap}>
               <h3 id="numbers-heading" className={styles.statement}>
-                SCIS empowers communities to{" "}
-                <span>share rather than consume</span>
+                SCIS Empowers Communities to{" "}
+                <span>Share Rather Than Consume</span>
               </h3>
             </Reveal>
             <Reveal delay={0.3}>
               <Link href="/about" className="btn btn-outline">
-                Our story
+                Our Story
               </Link>
             </Reveal>
           </div>

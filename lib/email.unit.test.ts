@@ -97,7 +97,7 @@ test("every message carries html and text with absolute links and a button", asy
   const { html, text } = send.mock.calls[0][0];
   expect(html).toContain("<table");
   expect(html).toContain('href="https://site.example.org/organizer/x"');
-  expect(html).toContain("https://site.example.org/email/wordmark@2x.png");
+  expect(html).toContain("https://site.example.org/email/seal@2x.png");
   expect(html).toContain("Reply to this email to reach our team.");
   expect(text).toContain("Open /organizer now.");
   expect(text).toContain(
@@ -314,7 +314,7 @@ test("the layout is accessible, email safe and supports dark mode", async () => 
   expect(html).not.toContain("@import");
   expect(html).toMatch(/<h1[^>]*>Hi Pat\.<\/h1>/);
   expect(html).toContain("mso-padding-alt:14px 32px");
-  expect(html).toContain('alt="Sharing &amp; Circular"');
+  expect(html).toContain("Sharing &amp; Circular Innovations Society");
   for (const [tag] of html.matchAll(/<img [^>]*>/g)) {
     expect(tag).toMatch(/width="\d+" height="\d+" alt="/);
   }

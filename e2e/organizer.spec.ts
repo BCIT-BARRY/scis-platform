@@ -46,7 +46,7 @@ test("a new organizer signs up, proposes and edits an initiative", async ({
     .getByRole("link", { name: "Propose an initiative" })
     .first()
     .click();
-  await page.getByLabel("Type").selectOption({ label: "Repair café" });
+  await page.getByLabel("Type").selectOption({ label: "Repair Café" });
   await page.getByLabel("Initiative name").fill("Oak Bay Repair Hub");
   await page.getByLabel("City").fill("Oak Bay, BC");
   await page.getByLabel("Description").fill("Fix things together.");
@@ -184,7 +184,7 @@ test("an organizer sees advancement status and requests advancement", async ({
 
   await page.reload();
   await page
-    .getByRole("button", { name: "Request advancement to Forming" })
+    .getByRole("button", { name: "Request advancement to Community Formation" })
     .click();
   await expect(
     page.getByText("Advancement requested. SCIS is reviewing it."),

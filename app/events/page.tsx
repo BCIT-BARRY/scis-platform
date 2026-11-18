@@ -22,7 +22,7 @@ export default async function EventsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Events and updates"
+        eyebrow="Events and Updates"
         title={
           <>
             Where the network <Hl>meets</Hl>
@@ -117,7 +117,7 @@ export default async function EventsPage() {
       </section>
 
       <CtaBand
-        eyebrow="Stay close"
+        eyebrow="Stay Close"
         title={
           <>
             Follow what is <Hl>growing</Hl>

@@ -7,7 +7,7 @@ export async function ProposeCta() {
   const names = all.reduce((sum, initiative) => sum + initiative.supporters, 0);
   return (
     <CtaProgram
-      eyebrow="Not on the map yet?"
+      eyebrow="Not on the Map Yet?"
       title={
         <>
           Propose one for your <Hl size="tall">community</Hl>

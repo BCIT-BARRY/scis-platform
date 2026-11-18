@@ -47,7 +47,7 @@ export default async function ManageInitiativePage({
 
   return (
     <AppPage
-      eyebrow="Manage initiative"
+      eyebrow="Manage Initiative"
       title={<Hl>{initiative.name}</Hl>}
       lede={initiative.city}
       actions={

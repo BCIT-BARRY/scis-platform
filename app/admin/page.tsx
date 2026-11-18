@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { Hl } from "@/components/site/Decor";
 import { EmptyState } from "@/components/ui/display";
@@ -15,10 +16,29 @@ export default async function AdminOverviewPage() {
   await requireAdmin();
   const [stats, log] = await Promise.all([platformStats(), auditLog()]);
   const tiles = [
-    ["Proposals to review", String(stats.proposals), "tile-amber"],
-    ["Advancement requests", String(stats.advancements), "tile-violet"],
-    ["Live initiatives", String(stats.live), "tile-blue"],
-    ["Raised", formatDollars(stats.raisedCents), "tile-leaf"],
+    {
+      label: "Proposals to review",
+      value: String(stats.proposals),
+      tile: "tile-amber",
+      href: "/admin/initiatives#proposals",
+    },
+    {
+      label: "Advancement requests",
+      value: String(stats.advancements),
+      tile: "tile-violet",
+      href: "/admin/initiatives#advancement",
+    },
+    {
+      label: "Live initiatives",
+      value: String(stats.live),
+      tile: "tile-blue",
+      href: "/admin/initiatives#manage",
+    },
+    {
+      label: "Raised",
+      value: formatDollars(stats.raisedCents),
+      tile: "tile-leaf",
+    },
   ];
 
   return (
@@ -30,12 +50,23 @@ export default async function AdminOverviewPage() {
       }
     >
       <div className="grid-4">
-        {tiles.map(([label, value, tile]) => (
-          <div key={label} className={`stat ${tile}`}>
-            <b className="num">{value}</b>
-            <span>{label}</span>
-          </div>
-        ))}
+        {tiles.map(({ label, value, tile, href }) => {
+          const content = (
+            <>
+              <b className="num">{value}</b>
+              <span>{label}</span>
+            </>
+          );
+          return href ? (
+            <Link key={label} href={href} className={`stat ${tile}`}>
+              {content}
+            </Link>
+          ) : (
+            <div key={label} className={`stat ${tile}`}>
+              {content}
+            </div>
+          );
+        })}
       </div>
 
       <section className="card stack" aria-labelledby="audit-heading">

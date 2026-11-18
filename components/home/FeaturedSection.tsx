@@ -29,7 +29,7 @@ export function FeaturedSection({
         <div className={styles.content}>
           <Reveal delay={0.2} className={styles.centerHeading}>
             <Heading id="near-heading" align="center">
-              Initiatives gathering <Hl size="tall">support</Hl>
+              Initiatives Gathering <Hl size="tall">Support</Hl>
             </Heading>
           </Reveal>
           <div className={styles.featuredGrid}>

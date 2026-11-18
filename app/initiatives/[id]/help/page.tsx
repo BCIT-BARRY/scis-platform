@@ -32,7 +32,7 @@ export default async function HelpPage({
         { href: `/initiatives/${initiative.id}`, label: initiative.name },
         { label: copy.title },
       ]}
-      eyebrow="Other ways to help"
+      eyebrow="Other Ways to Help"
       title={
         <>
           {words.slice(0, -1).join(" ")} <Hl size="hero">{words.at(-1)}</Hl>

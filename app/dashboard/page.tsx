@@ -57,7 +57,7 @@ export default async function DashboardPage() {
 
   return (
     <AppPage
-      eyebrow="Your dashboard"
+      eyebrow="Your Dashboard"
       title={
         <>
           Welcome back, <Hl>{firstName(user.name)}</Hl>

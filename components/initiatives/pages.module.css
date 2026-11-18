@@ -1852,3 +1852,10 @@
 .actionsStart {
   justify-content: flex-start;
 }
+
+.stageHint {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  opacity: 0.8;
+}

@@ -56,6 +56,12 @@
   border-radius: 8px;
 }
 
+/* Wrap the long name onto two lines: "Sharing & Circular" / "Innovations Society". */
+.brand span {
+  max-width: 11em;
+  line-height: 1.1;
+}
+
 .strong {
   color: var(--paper);
   font-weight: 500;
