@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { confirmLinkAction } from "@/app/actions/auth";
-import { AuthLayout } from "@/components/account/AuthLayout";
+import { ConfirmCard } from "@/components/account/ConfirmCard";
 import { Hl } from "@/components/site/Decor";
 import { SubmitButton } from "@/components/ui/form";
 
@@ -18,24 +18,24 @@ export default async function ConfirmPage({
   const params = await searchParams;
   const recovery = params.type === "recovery";
   return (
-    <AuthLayout
-      eyebrow="Account"
+    <ConfirmCard
       title={
         recovery ? (
           <>
-            Reset your <Hl size="hero">password</Hl>
+            Reset Your <Hl size="hero">Password</Hl>
           </>
         ) : (
           <>
-            One more <Hl size="hero">step</Hl>
+            One More <Hl size="hero">Step</Hl>
           </>
         )
       }
       lede={
         recovery
-          ? "Continue to choose a new password."
-          : "Continue to finish signing in."
+          ? "You are almost there. Continue to choose a new password."
+          : "You are almost there. Continue to finish signing in."
       }
+      note="This link works once and expires after a short time. Did not ask for this? You can safely close this tab."
     >
       <form action={confirmLinkAction}>
         {FIELDS.map((name) => {
@@ -50,9 +50,9 @@ export default async function ConfirmPage({
           );
         })}
         <SubmitButton className="btn-block" pendingLabel="Continuing…">
-          {recovery ? "Continue to reset password" : "Continue"}
+          {recovery ? "Continue to Reset Password" : "Continue"}
         </SubmitButton>
       </form>
-    </AuthLayout>
+    </ConfirmCard>
   );
 }
