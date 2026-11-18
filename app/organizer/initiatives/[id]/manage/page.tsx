@@ -105,13 +105,18 @@ export default async function ManageInitiativePage({
                 </form>
               )}
             </>
-          ) : (
-            <p>
-              <span className="pill pill-neutral">
-                {STATUS_LABEL[initiative.status]}
-              </span>
-            </p>
-          )}
+            ) : (
+              <>
+                <p>
+                <span className="pill pill-neutral">
+                  {STATUS_LABEL[initiative.status]}
+                </span>
+                </p>
+                <p>
+                  SCIS is currently reviewing this proposal.
+                </p>
+              </>
+            )}
         </section>
 
         <section
