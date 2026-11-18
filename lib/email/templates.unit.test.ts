@@ -85,8 +85,8 @@ test.each(Object.keys(TEMPLATES))(
     const html = readFileSync(`supabase/templates/${name}.html`, "utf8");
 
     expect(html).toContain('<html lang="en"');
-    expect(html).toContain('src="{{ .SiteURL }}/email/wordmark@2x.png"');
-    expect(html).toContain('alt="Sharing &amp; Circular"');
+    expect(html).toContain('src="{{ .SiteURL }}/email/seal@2x.png"');
+    expect(html).toContain("Sharing &amp; Circular Innovations Society");
     expect(html).toContain('role="presentation"');
     expect(html).toContain("prefers-color-scheme:dark");
     expect(html).not.toContain("<svg");
@@ -131,8 +131,9 @@ test("local Supabase matches the password rule and throttles auth emails", () =>
   expect(config).toMatch(/\[auth\.email\][\s\S]*?max_frequency = "60s"/);
 });
 
-test("the footer address opens Google Maps in a new tab", () => {
-  expect(authTemplateHtml("recovery")).toContain(
-    'href="https://www.google.com/maps/search/?api=1&amp;query=1308%20Merritt%20Street%2C%20Victoria%2C%20BC%20V8X%202P6" target="_blank" rel="noopener noreferrer"',
-  );
+test("the footer shows only Victoria, BC, not a street address", () => {
+  const html = authTemplateHtml("recovery");
+  expect(html).toContain("Victoria, BC");
+  expect(html).not.toContain("Merritt");
+  expect(html).not.toContain("google.com/maps");
 });
