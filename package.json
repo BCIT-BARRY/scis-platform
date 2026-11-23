@@ -21,6 +21,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/db/migrate.mts",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/db/seed.mts",
+    "db:seed:test": "tsx --env-file-if-exists=.env.local scripts/db/seed-test-accounts.mts",
     "db:studio": "drizzle-kit studio",
     "email:templates": "tsx scripts/email/build-auth-templates.mts",
     "supabase:start": "supabase start",
