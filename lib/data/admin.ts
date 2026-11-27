@@ -1,5 +1,6 @@
 import { sendEmail } from "@/lib/email";
 import { geocodeCity } from "@/lib/maps";
+import { PROPOSAL_REVIEW_TIME } from "@/lib/domain/review";
 import { nextStage, STAGE_LABEL, type Thresholds } from "@/lib/domain/stages";
 import {
   repo,
@@ -88,7 +89,7 @@ export async function createProposal(
     subject: `We received your proposal: ${initiative.name}`,
     eyebrow: "Proposal received",
     heading: "We got your proposal.",
-    text: `Thank you for proposing ${initiative.name}. SCIS reviews every proposal and replies by email within about a week.`,
+    text: `Thank you for proposing ${initiative.name}. SCIS reviews every proposal and replies by email ${PROPOSAL_REVIEW_TIME}.`,
     category: "account",
     action: { label: "Open your dashboard", href: "/dashboard" },
   });

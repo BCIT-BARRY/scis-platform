@@ -8,6 +8,7 @@ import { Heading } from "@/components/site/Heading";
 import { Reveal } from "@/components/site/Reveal";
 import { getCurrentUser } from "@/lib/auth";
 import { getThresholds } from "@/lib/data/admin";
+import { PROPOSAL_REVIEW_TIME } from "@/lib/domain/review";
 import { STAGE_LABEL } from "@/lib/domain/stages";
 import sharedWorkshop from "@/public/images/photo-shared-workshop.jpg";
 import { pageMetadata } from "@/lib/site";
@@ -50,7 +51,7 @@ export default async function StartPage() {
     },
     {
       title: "SCIS reviews it",
-      sub: "about a week",
+      sub: PROPOSAL_REVIEW_TIME,
       body: "SCIS looks over your proposal and emails you with next steps.",
     },
     {
@@ -91,7 +92,7 @@ export default async function StartPage() {
       unit: "minutes",
       body: steps[0].body,
       features: [
-        "SCIS reviews it in about a week",
+        `SCIS reviews it ${PROPOSAL_REVIEW_TIME}`,
         `It goes live at ${STAGE_LABEL.interest}`,
         `Reach ${thresholds.interest} names to ask for ${STAGE_LABEL.forming}`,
       ],

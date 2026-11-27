@@ -3,6 +3,7 @@ import {
   advancement,
   DEFAULT_THRESHOLDS,
   nextStage,
+  nextStepText,
   progressPercent,
   supporterGoal,
 } from "./stages";
@@ -65,5 +66,27 @@ describe("advancement", () => {
         DEFAULT_THRESHOLDS,
       ),
     ).toEqual({ kind: "none" });
+  });
+});
+
+describe("nextStepText", () => {
+  test("says how many supporters are left", () => {
+    expect(nextStepText({ kind: "short", goal: 50, remaining: 2 })).toBe(
+      "2 to go",
+    );
+  });
+
+  test("names the stage to request once eligible", () => {
+    expect(nextStepText({ kind: "eligible", next: "forming" })).toBe(
+      "Ready: request advancement to Community Formation",
+    );
+  });
+
+  test("reports a requested advancement", () => {
+    expect(nextStepText({ kind: "pending" })).toBe("Advancement requested");
+  });
+
+  test("has nothing to say past the last request", () => {
+    expect(nextStepText({ kind: "none" })).toBeNull();
   });
 });
