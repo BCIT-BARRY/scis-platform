@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppPage } from "@/components/account/AppPage";
 import styles from "@/components/account/account.module.css";
+import { OrganizerInitiatives } from "@/components/organizer/OrganizerInitiatives";
 import { CtaLink } from "@/components/site/CtaLink";
 import { Hl } from "@/components/site/Decor";
 import { EmptyState, StagePill } from "@/components/ui/display";
 import { requireUser } from "@/lib/auth";
 import { getThresholds } from "@/lib/data/admin";
 import { supportLine } from "@/lib/domain/stages";
-import { getInitiative, getPublicInitiative } from "@/lib/data/initiatives";
+import {
+  getInitiative,
+  getPublicInitiative,
+  initiativesOwnedBy,
+} from "@/lib/data/initiatives";
 import { supporterActivity } from "@/lib/data/participation";
 import { firstName, formatCents, formatDate } from "@/lib/format";
 
@@ -26,6 +31,8 @@ const OFFER_STATUS = {
 export default async function DashboardPage() {
   const user = await requireUser(null, "/dashboard");
   const thresholds = await getThresholds();
+  const owned =
+    user.role === "organizer" ? await initiativesOwnedBy(user.id) : [];
   const { supported, contributions, offers, notifications } =
     await supporterActivity(user.id);
   const saved = (
@@ -89,6 +96,23 @@ export default async function DashboardPage() {
       </div>
 
       <div className={`grid-2 ${styles.panels}`}>
+        {user.role === "organizer" && (
+          <section
+            className={`card stack ${styles.panel}`}
+            aria-labelledby="owned-heading"
+          >
+            <h2 id="owned-heading">Initiatives you run</h2>
+            {owned.length === 0 ? (
+              <p className="muted">Initiatives you propose show up here.</p>
+            ) : (
+              <OrganizerInitiatives
+                initiatives={owned}
+                thresholds={thresholds}
+              />
+            )}
+          </section>
+        )}
+
         <section
           className={`card stack ${styles.panel}`}
           aria-labelledby="support-heading"

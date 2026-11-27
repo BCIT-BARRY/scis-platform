@@ -12,6 +12,7 @@ import { Hl } from "@/components/site/Decor";
 import { EmptyState, ProgressBar, StagePill } from "@/components/ui/display";
 import { requireOwnedInitiative } from "@/lib/auth";
 import { getThresholds } from "@/lib/data/admin";
+import { PROPOSAL_UNDER_REVIEW } from "@/lib/domain/review";
 import { updatesFor } from "@/lib/data/initiatives";
 import { contributionsFor } from "@/lib/data/participation";
 import {
@@ -106,11 +107,16 @@ export default async function ManageInitiativePage({
               )}
             </>
           ) : (
-            <p>
-              <span className="pill pill-neutral">
-                {STATUS_LABEL[initiative.status]}
-              </span>
-            </p>
+            <>
+              <p>
+                <span className="pill pill-neutral">
+                  {STATUS_LABEL[initiative.status]}
+                </span>
+              </p>
+              {initiative.status === "pending" && (
+                <p>{PROPOSAL_UNDER_REVIEW}</p>
+              )}
+            </>
           )}
         </section>
 

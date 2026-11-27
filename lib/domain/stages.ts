@@ -60,3 +60,11 @@ export function advancement(
   if (initiative.supporters >= goal) return { kind: "eligible", next };
   return { kind: "short", goal, remaining: goal - initiative.supporters };
 }
+
+export function nextStepText(progress: Advancement) {
+  if (progress.kind === "short") return `${progress.remaining} to go`;
+  if (progress.kind === "eligible")
+    return `Ready: request advancement to ${STAGE_LABEL[progress.next]}`;
+  if (progress.kind === "pending") return "Advancement requested";
+  return null;
+}
