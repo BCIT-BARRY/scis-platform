@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { toggleSaveAction } from "@/app/actions/initiatives";
 import pages from "@/components/initiatives/pages.module.css";
 import { ProgramCard } from "@/components/initiatives/ProgramCard";
 import { ProposeCta } from "@/components/initiatives/ProposeCta";
+import { SaveHeart } from "@/components/initiatives/SaveHeart";
 import { ShareButton } from "@/components/initiatives/ShareButton";
 import { StageTrack } from "@/components/initiatives/StageTrack";
 import { SupportForm } from "@/components/initiatives/SupportForm";
@@ -121,11 +121,18 @@ export default async function InitiativePage({
         <div className="container">
           <div className={pages.col}>
             <Reveal appear delay={0.2} className={pages.full}>
-              <nav aria-label="Breadcrumb" className={pages.crumbs}>
-                <Link href="/initiatives">Initiatives</Link>
-                <span aria-hidden="true">→</span>
-                <span aria-current="page">{initiative.name}</span>
-              </nav>
+              <div className={pages.crumbRow}>
+                <nav aria-label="Breadcrumb" className={pages.crumbs}>
+                  <Link href="/initiatives">Initiatives</Link>
+                  <span aria-hidden="true">→</span>
+                  <span aria-current="page">{initiative.name}</span>
+                </nav>
+                <SaveHeart
+                  initiativeId={initiative.id}
+                  saved={saved}
+                  signedIn={Boolean(user)}
+                />
+              </div>
             </Reveal>
             <div className={pages.detailRow}>
               <Reveal appear delay={0.4} className={pages.detailPhoto}>
@@ -348,13 +355,6 @@ export default async function InitiativePage({
                   ))}
                 </ul>
                 <ShareButton />
-                {user && (
-                  <form action={toggleSaveAction.bind(null, initiative.id)}>
-                    <button type="submit" className="btn btn-outline btn-sm">
-                      {saved ? "Saved to your dashboard" : "Save for later"}
-                    </button>
-                  </form>
-                )}
               </div>
             </Reveal>
           </div>

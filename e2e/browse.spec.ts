@@ -252,7 +252,7 @@ test.describe("initiative page", () => {
     );
   });
 
-  test("a signed out visitor sees no Save for later button", async ({
+  test("a signed out visitor's Save for later heart leads to log in and back", async ({
     page,
   }) => {
     await page.goto("/initiatives/fernwood-tool-library");
@@ -260,6 +260,11 @@ test.describe("initiative page", () => {
     await expect(
       page.getByRole("button", { name: "Save for later" }),
     ).toHaveCount(0);
+    await page.getByRole("link", { name: "Save for later" }).click();
+
+    await expect(page).toHaveURL(
+      /\/login\?next=%2Finitiatives%2Ffernwood-tool-library$/,
+    );
   });
 
   test("an unknown initiative is a 404", async ({ page }) => {
