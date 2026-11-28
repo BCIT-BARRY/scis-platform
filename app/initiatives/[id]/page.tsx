@@ -174,6 +174,9 @@ export default async function InitiativePage({
                   <Link href="#support" className="btn btn-outline">
                     {supportTitle}
                   </Link>
+                  <a href="#more-help" className="btn btn-outline">
+                    Other Ways to Help
+                  </a>
                 </Reveal>
                 <aside className={pages.infoGrid} aria-label="Support progress">
                   <Reveal
@@ -340,8 +343,8 @@ export default async function InitiativePage({
                   }}
                 />
               </div>
-              <div className={pages.moreHelp}>
-                <h3 className={pages.stageH3}>Other ways to help</h3>
+              <div id="more-help" className={pages.moreHelp}>
+                <h3 className={pages.stageH3}>Other Ways to Help</h3>
                 <ul className={pages.badges}>
                   {OFFER_KINDS.map((kind) => (
                     <li key={kind}>

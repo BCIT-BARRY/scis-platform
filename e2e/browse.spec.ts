@@ -206,6 +206,29 @@ test.describe("initiative page", () => {
     ).toBeVisible();
   });
 
+  test("the Other Ways to Help button jumps to the help options", async ({
+    page,
+  }) => {
+    await page.goto("/initiatives/fernwood-tool-library");
+
+    await page.getByRole("link", { name: "Other Ways to Help" }).click();
+
+    await expect(page).toHaveURL(/#more-help$/);
+    await expect(
+      page.getByRole("link", { name: "Volunteer your skills" }),
+    ).toBeInViewport();
+
+    // Clicking again after scrolling back up must scroll down again
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(
+      page.getByRole("link", { name: "Volunteer your skills" }),
+    ).not.toBeInViewport();
+    await page.getByRole("link", { name: "Other Ways to Help" }).click();
+    await expect(
+      page.getByRole("link", { name: "Volunteer your skills" }),
+    ).toBeInViewport();
+  });
+
   test("offers three other ways to help", async ({ page }) => {
     await page.goto("/initiatives/fernwood-tool-library");
     const ways = page
