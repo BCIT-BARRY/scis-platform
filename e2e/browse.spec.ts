@@ -206,27 +206,50 @@ test.describe("initiative page", () => {
     ).toBeVisible();
   });
 
-  test("the Other Ways to Help button jumps to the help options", async ({
+  test("keeps the support actions together in the side card", async ({
     page,
   }) => {
     await page.goto("/initiatives/fernwood-tool-library");
+    const side = page.getByRole("complementary", {
+      name: "Support this initiative",
+    });
 
-    await page.getByRole("link", { name: "Other Ways to Help" }).click();
+    await expect(
+      side.getByRole("link", { name: "Contribute funds" }),
+    ).toBeVisible();
+    await expect(
+      side.getByRole("heading", { name: "Add your name" }),
+    ).toBeVisible();
+    await expect(
+      side.getByRole("heading", { name: "Other ways to help" }),
+    ).toBeVisible();
+  });
 
-    await expect(page).toHaveURL(/#more-help$/);
-    await expect(
-      page.getByRole("link", { name: "Volunteer your skills" }),
-    ).toBeInViewport();
+  test("hovering a stage shows its description until the pointer leaves", async ({
+    page,
+  }) => {
+    await page.goto("/initiatives/esquimalt-tool-share");
+    const note = page.locator("#stage-note");
 
-    // Clicking again after scrolling back up must scroll down again
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(
-      page.getByRole("link", { name: "Volunteer your skills" }),
-    ).not.toBeInViewport();
-    await page.getByRole("link", { name: "Other Ways to Help" }).click();
-    await expect(
-      page.getByRole("link", { name: "Volunteer your skills" }),
-    ).toBeInViewport();
+    await expect(note).toContainText("Early Interest:");
+    await page.getByRole("button", { name: /Active and Operating/ }).hover();
+    await expect(note).toContainText("Active and Operating:");
+    await expect(note).toContainText("Open for volunteering, donations");
+
+    await page.getByRole("heading", { level: 1 }).hover();
+    await expect(note).toContainText("Early Interest:");
+  });
+
+  test("focusing a stage with the keyboard shows its description", async ({
+    page,
+  }) => {
+    await page.goto("/initiatives/esquimalt-tool-share");
+
+    await page.getByRole("button", { name: /Community Formation/ }).focus();
+
+    await expect(page.locator("#stage-note")).toContainText(
+      "Memberships, local champions",
+    );
   });
 
   test("offers three other ways to help", async ({ page }) => {
