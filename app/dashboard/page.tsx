@@ -242,8 +242,7 @@ export default async function DashboardPage() {
           <h2 id="saved-heading">Saved initiatives</h2>
           {saved.length === 0 ? (
             <p className="muted">
-              Use &quot;Save for later&quot; on an initiative page to keep it
-              here.
+              Tap the heart on an initiative page to keep it here.
             </p>
           ) : (
             <ul className="rows">
