@@ -75,6 +75,11 @@ export default async function DashboardPage() {
           <Link href="/initiatives" className="btn btn-primary">
             Browse initiatives
           </Link>
+          {user.role === "admin" && (
+            <Link href="/admin" className="btn btn-ghost">
+              Admin Overview
+            </Link>
+          )}
           {user.role === "organizer" && (
             <Link href="/organizer" className="btn btn-ghost">
               Organizer area

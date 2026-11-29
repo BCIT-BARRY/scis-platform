@@ -100,8 +100,10 @@ export async function decideProposal(
   actor: User,
   initiative: Initiative,
   decision: "approve" | "reject",
+  reason?: string
 ) {
   assertAdmin(actor);
+  const note = reason ? ` Reason from the SCIS team: ${reason}` : "";
   await repo.updateInitiative(initiative.id, {
     status: decision === "approve" ? "published" : "rejected",
   });
@@ -113,7 +115,13 @@ export async function decideProposal(
   const text =
     decision === "approve"
       ? `${initiative.name} is live at Early Interest. Share it to start gathering names.`
-      : `SCIS reviewed ${initiative.name} and is not publishing it yet. Reply to this email for next steps.`;
+      : [
+        `SCIS reviewed ${initiative.name} and is not publishing it yet.`,
+        reason && `Reason from the SCIS team: ${reason}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+  console.log(JSON.stringify(text));
   await notify(initiative.ownerId, text, "/organizer");
   const approved = decision === "approve";
   await sendEmail({
@@ -136,6 +144,9 @@ export async function decideProposal(
             href: `/initiatives/${initiative.id}`,
           },
         }
+      : {}),
+    ...(!approved && reason
+      ? { details: [{ label: "Reason", value: reason }] }
       : {}),
   });
 }

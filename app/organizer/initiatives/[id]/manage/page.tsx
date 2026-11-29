@@ -21,6 +21,7 @@ import {
   STAGE_LABEL,
   supportLine,
   supporterGoal,
+  stageContext
 } from "@/lib/domain/stages";
 import { formatCents, formatDate } from "@/lib/format";
 
@@ -78,6 +79,7 @@ export default async function ManageInitiativePage({
               <p>
                 <StagePill stage={initiative.stage} />
               </p>
+              <p className="muted">{stageContext(initiative.stage, thresholds)}</p>
               <p className="num">{supportLine(initiative, thresholds)}</p>
               {goal !== null && (
                 <ProgressBar

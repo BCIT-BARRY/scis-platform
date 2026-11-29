@@ -5,6 +5,7 @@ import {
 } from "@/app/actions/admin";
 import styles from "@/components/admin/admin.module.css";
 import { AdminPage } from "@/components/admin/AdminPage";
+import { RejectMsg } from "@/components/admin/RejectMsg";
 import { Hl } from "@/components/site/Decor";
 import { EmptyState, StagePill } from "@/components/ui/display";
 import { requireAdmin } from "@/lib/auth";
@@ -60,28 +61,18 @@ export default async function AdminInitiativesPage() {
                   </p>
                   <p className="small">{initiative.description}</p>
                 </div>
-                <form
-                  action={reviewInitiativeAction}
-                  className={styles.actions}
-                >
-                  <input type="hidden" name="id" value={initiative.id} />
-                  <button
-                    name="decision"
-                    value="approve"
-                    className="btn btn-primary btn-sm"
-                  >
-                    Approve
-                    <span className="visually-hidden"> {initiative.name}</span>
-                  </button>
-                  <button
-                    name="decision"
-                    value="reject"
-                    className="btn btn-ghost btn-sm"
-                  >
-                    Reject
-                    <span className="visually-hidden"> {initiative.name}</span>
-                  </button>
-                </form>
+                  <form action={reviewInitiativeAction}>
+                      <input type="hidden" name="id" value={initiative.id} />
+                      <button
+                        name="decision"
+                        value="approve"
+                        className="btn btn-primary btn-sm"
+                      >
+                        Approve
+                        <span className="visually-hidden"> {initiative.name}</span>
+                      </button>
+                    </form>
+                  <RejectMsg id={initiative.id} name={initiative.name} />
               </li>
             ))}
           </ul>

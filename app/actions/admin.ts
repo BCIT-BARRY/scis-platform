@@ -30,6 +30,11 @@ import {
 const reviewSchema = z.object({
   id: z.string().min(1).max(120),
   decision: z.enum(["approve", "reject", "advance", "decline"]),
+  reason: z.string().trim().max(1000).optional()
+})
+.refine((d) => d.decision !== "reject" || !!d.reason, {
+  message: "A reason is required when rejecting",
+  path: ["reason"],
 });
 
 export async function reviewInitiativeAction(formData: FormData) {
@@ -42,7 +47,7 @@ export async function reviewInitiativeAction(formData: FormData) {
 
   if (decision === "approve" || decision === "reject") {
     if (initiative.status === "pending") {
-      await decideProposal(actor, initiative, decision);
+      await decideProposal(actor, initiative, decision, parsed.data.reason);
     }
   } else if (initiative.status === "published") {
     if (
