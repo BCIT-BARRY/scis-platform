@@ -61,18 +61,18 @@ export default async function AdminInitiativesPage() {
                   </p>
                   <p className="small">{initiative.description}</p>
                 </div>
-                  <form action={reviewInitiativeAction}>
-                      <input type="hidden" name="id" value={initiative.id} />
-                      <button
-                        name="decision"
-                        value="approve"
-                        className="btn btn-primary btn-sm"
-                      >
-                        Approve
-                        <span className="visually-hidden"> {initiative.name}</span>
-                      </button>
-                    </form>
-                  <RejectMsg id={initiative.id} name={initiative.name} />
+                <form action={reviewInitiativeAction}>
+                  <input type="hidden" name="id" value={initiative.id} />
+                  <button
+                    name="decision"
+                    value="approve"
+                    className="btn btn-primary btn-sm"
+                  >
+                    Approve
+                    <span className="visually-hidden"> {initiative.name}</span>
+                  </button>
+                </form>
+                <RejectMsg id={initiative.id} name={initiative.name} />
               </li>
             ))}
           </ul>

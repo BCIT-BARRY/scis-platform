@@ -12,8 +12,10 @@ export const stageContext = (stage: Stage, t: Thresholds) =>
   ({
     interest: `SCIS publishes the page and ${t.interest} local residents add their name, email, and postal code to show interest..`,
     forming: `Grow to ${t.forming} supporters, including 100 membership commitments and 5 local champions, and confirm a final candidate site.`,
-    active: "With SCIS approval and a location partner, the committee finalizes a budget, plan, insurance, renovation scope, and launch date, then raises the funds to open.",
-    funded: "Doors are open. Volunteering, tool and material donations, money, and memberships stay open to everyone.",
+    active:
+      "With SCIS approval and a location partner, the committee finalizes a budget, plan, insurance, renovation scope, and launch date, then raises the funds to open.",
+    funded:
+      "Doors are open. Volunteering, tool and material donations, money, and memberships stay open to everyone.",
   })[stage];
 
 export type Thresholds = { interest: number; forming: number };

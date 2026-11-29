@@ -43,8 +43,8 @@ const form = (fields: Record<string, string>) => {
   return data;
 };
 
-const review = (id: string, decision: string) =>
-  reviewInitiativeAction(form({ id, decision }));
+const review = (id: string, decision: string, reason?: string) =>
+  reviewInitiativeAction(form({ id, decision, ...(reason ? { reason } : {}) }));
 
 let staff: User;
 let counter = 0;
@@ -112,7 +112,7 @@ test("approve publishes the proposal and writes the audit log", async () => {
 
 test("reject marks the proposal rejected and writes the audit log", async () => {
   const proposal = await make({});
-  await review(proposal.id, "reject");
+  await review(proposal.id, "reject", "Not a fit for the platform yet.");
 
   expect((await repo.getInitiative(proposal.id))?.status).toBe("rejected");
   expect(await lastAudit()).toMatchObject({
@@ -120,6 +120,17 @@ test("reject marks the proposal rejected and writes the audit log", async () => 
     action: "Rejected proposal",
     target: proposal.name,
   });
+});
+
+test("reject without a reason leaves the proposal pending", async () => {
+  const proposal = await make({});
+  const before = (await repo.auditLog(100)).length;
+
+  await review(proposal.id, "reject");
+  await review(proposal.id, "reject", "   ");
+
+  expect((await repo.getInitiative(proposal.id))?.status).toBe("pending");
+  expect((await repo.auditLog(100)).length).toBe(before);
 });
 
 test("advance moves the stage up and writes the audit log", async () => {
