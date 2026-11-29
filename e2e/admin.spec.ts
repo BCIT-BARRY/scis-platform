@@ -151,6 +151,9 @@ test("rejecting a proposal keeps it unpublished and writes the audit log", async
   await page.goto("/admin/initiatives");
 
   await page.getByRole("button", { name: `Reject ${name}` }).click();
+  const dialog = page.getByRole("dialog", { name: `Reject ${name}` });
+  await dialog.getByLabel(/reason/i).fill("Not a fit for the platform yet.");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
   await expect(
     page.getByRole("button", { name: `Reject ${name}` }),
   ).toHaveCount(0);

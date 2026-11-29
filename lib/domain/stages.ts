@@ -8,6 +8,16 @@ export const STAGE_LABEL: Record<Stage, string> = {
   funded: "Active and Operating",
 };
 
+export const stageContext = (stage: Stage, t: Thresholds) =>
+  ({
+    interest: `SCIS publishes the page and ${t.interest} local residents add their name, email, and postal code to show interest..`,
+    forming: `Grow to ${t.forming} supporters, including 100 membership commitments and 5 local champions, and confirm a final candidate site.`,
+    active:
+      "With SCIS approval and a location partner, the committee finalizes a budget, plan, insurance, renovation scope, and launch date, then raises the funds to open.",
+    funded:
+      "Doors are open. Volunteering, tool and material donations, money, and memberships stay open to everyone.",
+  })[stage];
+
 export type Thresholds = { interest: number; forming: number };
 
 export const DEFAULT_THRESHOLDS: Thresholds = { interest: 50, forming: 300 };
@@ -25,8 +35,8 @@ export function supportLine(
   const goal = supporterGoal(initiative.stage, thresholds);
   if (goal !== null) return `${initiative.supporters} of ${goal} supporters`;
   return initiative.stage === "active"
-    ? "Securing a location and funds"
-    : "Open and operating";
+    ? "Securing a location and funds."
+    : "Open and operating.";
 }
 
 export function nextStage(stage: Stage): Stage | null {
