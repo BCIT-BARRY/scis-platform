@@ -449,9 +449,11 @@ export function postgresRepo(): Repo {
           .delete(t.initiativeNeeds)
           .where(eq(t.initiativeNeeds.initiativeId, initiativeId));
         if (needs.length > 0) {
-          await tx.insert(t.initiativeNeeds).values(
-            needs.map((body, position) => ({ initiativeId, position, body })),
-          );
+          await tx
+            .insert(t.initiativeNeeds)
+            .values(
+              needs.map((body, position) => ({ initiativeId, position, body })),
+            );
         }
       });
     },

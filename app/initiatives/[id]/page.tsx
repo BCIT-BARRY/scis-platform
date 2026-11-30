@@ -19,7 +19,7 @@ import {
   getPublicInitiative,
   relatedInitiatives,
   updatesFor,
-  needsFor
+  needsFor,
 } from "@/lib/data/initiatives";
 import type { Initiative } from "@/lib/data";
 import {

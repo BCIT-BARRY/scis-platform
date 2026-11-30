@@ -4,7 +4,7 @@ import {
   editInitiativeAction,
   postUpdateAction,
   proposeInitiativeAction,
-  updateNeedsAction
+  updateNeedsAction,
 } from "@/app/actions/organizer";
 import {
   ActionForm,
@@ -18,9 +18,8 @@ import {
   initiativeEditSchema,
   proposalSchema,
   updateSchema,
-  needsSchema
+  needsSchema,
 } from "@/lib/validation";
-
 
 const TYPES = INITIATIVE_TYPES.map((value) => ({
   value,

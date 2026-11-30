@@ -6,7 +6,7 @@ import styles from "@/components/account/account.module.css";
 import {
   EditInitiativeForm,
   UpdateForm,
-  NeedsForm
+  NeedsForm,
 } from "@/components/organizer/OrganizerForms";
 import { STATUS_LABEL } from "@/components/organizer/status";
 import { Hl } from "@/components/site/Decor";
@@ -26,13 +26,10 @@ import {
 } from "@/lib/domain/stages";
 import { formatCents, formatDate } from "@/lib/format";
 
-
 export const metadata: Metadata = {
   title: "Manage initiative",
   robots: { index: false },
 };
-
-
 
 export default async function ManageInitiativePage({
   params,
@@ -43,7 +40,7 @@ export default async function ManageInitiativePage({
   const [updates, contributions, needs] = await Promise.all([
     updatesFor(initiative.id),
     contributionsFor(initiative.id),
-    needsFor(initiative.id)
+    needsFor(initiative.id),
   ]);
   const goal = supporterGoal(initiative.stage, thresholds);
   const progress = advancement(initiative, thresholds);
@@ -51,7 +48,6 @@ export default async function ManageInitiativePage({
     (sum, c) => sum + c.amountCents - c.refundedCents,
     0,
   );
-
 
   return (
     <AppPage
@@ -204,14 +200,12 @@ export default async function ManageInitiativePage({
             aria-labelledby="needs-heading"
           >
             <h2 id="needs-heading">What It Needs</h2>
-              <p className="small muted">
-                Shown under “What it needs now” on your public page.
-              </p>
+            <p className="small muted">
+              Shown under “What it needs now” on your public page.
+            </p>
             <NeedsForm initiativeId={initiative.id} defaults={needs} />
-  </section>
-)}
-
-
+          </section>
+        )}
       </div>
     </AppPage>
   );

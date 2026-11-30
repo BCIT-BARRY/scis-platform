@@ -13,7 +13,7 @@ import {
   initiativesOwnedBy,
   slugify,
   updatesFor,
-  saveNeeds
+  saveNeeds,
 } from "@/lib/data/initiatives";
 import { postUpdate } from "@/lib/data/participation";
 import { promoteToOrganizer } from "@/lib/data/users";
@@ -24,11 +24,8 @@ import {
   initiativeEditSchema,
   proposalSchema,
   updateSchema,
-  needsSchema
+  needsSchema,
 } from "@/lib/validation";
-
-
-
 
 const MAX_PENDING_PROPOSALS = 3;
 const UPDATE_INTERVAL_MS = 60 * 60 * 1000;

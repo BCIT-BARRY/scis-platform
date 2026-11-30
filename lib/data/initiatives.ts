@@ -1,8 +1,7 @@
 import { cache } from "react";
 import { geocodeCity } from "@/lib/maps";
 import { notifyAdmins } from "./admin";
-import { repo, type Initiative, type InitiativeFilters, } from "./index";
-
+import { repo, type Initiative, type InitiativeFilters } from "./index";
 
 export type { InitiativeFilters };
 export { matchesQuery } from "./repo";
@@ -80,4 +79,3 @@ export async function editInitiative(
   }
   return needsReview;
 }
-
