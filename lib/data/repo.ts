@@ -242,6 +242,10 @@ export interface Repo {
   setOfferStatus(id: string, status: Offer["status"]): Promise<void>;
   addUpdate(initiativeId: string, body: string): Promise<Update>;
   updatesFor(initiativeId: string): Promise<Update[]>;
+  // Organizer-written list shown on the public page. Empty means "use the default text".
+  needsFor(initiativeId: string): Promise<string[]>;
+  // Replaces the whole list, in order.
+  setNeeds(initiativeId: string, needs: string[]): Promise<void>;
   recentUpdates(limit: number): Promise<RecentUpdate[]>;
   addNotification(
     notification: Omit<Notification, "id" | "createdAt">,

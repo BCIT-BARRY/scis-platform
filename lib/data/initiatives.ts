@@ -28,6 +28,12 @@ export const initiativesOwnedBy = (userId: string) =>
 export const updatesFor = (initiativeId: string) =>
   repo.updatesFor(initiativeId);
 
+export const needsFor = (initiativeId: string) => repo.needsFor(initiativeId);
+
+export async function saveNeeds(initiative: Initiative, needs: string[]) {
+  await repo.setNeeds(initiative.id, needs);
+}
+
 export const recentUpdates = (limit: number) => repo.recentUpdates(limit);
 
 export function slugBase(name: string) {

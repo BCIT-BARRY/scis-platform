@@ -38,6 +38,7 @@ export type MemoryDb = {
   requestLog: RequestLogEntry[];
   suppressions: Set<string>;
   thresholds: Thresholds;
+  needs: Record<string, string[]>;
 };
 
 export const emptyDb = (): MemoryDb => ({
@@ -56,6 +57,7 @@ export const emptyDb = (): MemoryDb => ({
   requestLog: [],
   suppressions: new Set(),
   thresholds: { ...DEFAULT_THRESHOLDS },
+  needs: {},
 });
 
 const id = () => crypto.randomUUID();
@@ -291,6 +293,12 @@ export function memoryRepo(db: MemoryDb): Repo {
       return db.updates
         .filter((u) => u.initiativeId === initiativeId)
         .toSorted(byRecent);
+    },
+    async needsFor(initiativeId) {
+      return [...(db.needs[initiativeId] ?? [])];
+    },
+    async setNeeds(initiativeId, needs) {
+      db.needs[initiativeId] = [...needs];
     },
     async recentUpdates(limit) {
       return db.updates

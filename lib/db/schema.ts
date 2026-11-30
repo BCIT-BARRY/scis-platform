@@ -244,3 +244,15 @@ export const emailSuppressions = pgTable("email_suppressions", {
   email: text("email").primaryKey(),
   createdAt: createdAt(),
 });
+
+export const initiativeNeeds = pgTable(
+  "initiative_needs",
+  {
+    initiativeId: text("initiative_id")
+      .notNull()
+      .references(() => initiatives.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    body: text("body").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.initiativeId, t.position] })],
+);

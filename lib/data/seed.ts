@@ -429,5 +429,6 @@ export function sampleDb(): MemoryDb {
     attempts: [],
     requestLog: [],
     suppressions: new Set(),
+    needs: {},
   };
 }
