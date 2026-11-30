@@ -75,7 +75,7 @@ export async function parseFormAsync<S extends z.ZodType>(schema: S, formData: F
 
   if (values.city) {
     const location = await geocodeCity(values.city);
-    
+
     if (location == null) {
       return {
         ok: false as const,
@@ -88,7 +88,6 @@ export async function parseFormAsync<S extends z.ZodType>(schema: S, formData: F
           values,
         } satisfies FormState,
       };
-      //console.log("The city inputted is NOT a valid Canadian City :C");
     }
   }
 

@@ -6,7 +6,6 @@ import {
   RESOURCE_TOPICS,
   RESOURCE_TYPES,
 } from "@/lib/domain/catalog";
-import { geocodeCity } from "@/lib/maps";
 
 const repeatedRun = (length: number) =>
   new RegExp(String.raw`(.)\1{${length - 1}}`, "iu");

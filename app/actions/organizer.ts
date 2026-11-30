@@ -65,7 +65,7 @@ export async function editInitiativeAction(
   formData: FormData,
 ): Promise<FormState> {
   const { initiative } = await requireOwnedInitiative(initiativeId);
-  const parsed = parseForm(initiativeEditSchema, formData);
+  const parsed = await parseFormAsync(initiativeEditSchema, formData);
   if (!parsed.ok) return parsed.state;
   const review = await editInitiative(initiative, parsed.data);
   revalidatePath("/", "layout");
