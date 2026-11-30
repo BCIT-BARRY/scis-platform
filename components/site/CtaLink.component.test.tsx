@@ -6,10 +6,11 @@ test.each([
   "/organizer/initiatives/new",
   "/admin",
   "/organizer?tab=queue",
+  "/login",
   "/signup?role=organizer",
   "/dashboard",
   "/initiatives",
-])("%s renders as a link without a Coming soon tag", (href) => {
+])("route %s renders as a link", (href) => {
   render(<CtaLink href={href}>Go</CtaLink>);
 
   expect(screen.getByRole("link", { name: "Go" })).toHaveAttribute(

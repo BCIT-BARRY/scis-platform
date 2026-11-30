@@ -6,13 +6,15 @@ import styles from "@/components/account/account.module.css";
 import {
   EditInitiativeForm,
   UpdateForm,
+  NeedsForm,
 } from "@/components/organizer/OrganizerForms";
 import { STATUS_LABEL } from "@/components/organizer/status";
 import { Hl } from "@/components/site/Decor";
 import { EmptyState, ProgressBar, StagePill } from "@/components/ui/display";
 import { requireOwnedInitiative } from "@/lib/auth";
 import { getThresholds } from "@/lib/data/admin";
-import { updatesFor } from "@/lib/data/initiatives";
+import { PROPOSAL_UNDER_REVIEW } from "@/lib/domain/review";
+import { updatesFor, needsFor } from "@/lib/data/initiatives";
 import { contributionsFor } from "@/lib/data/participation";
 import {
   advancement,
@@ -20,6 +22,7 @@ import {
   STAGE_LABEL,
   supportLine,
   supporterGoal,
+  stageContext,
 } from "@/lib/domain/stages";
 import { formatCents, formatDate } from "@/lib/format";
 
@@ -34,9 +37,10 @@ export default async function ManageInitiativePage({
   const { initiative } = await requireOwnedInitiative((await params).id);
   const thresholds = await getThresholds();
   const published = initiative.status === "published";
-  const [updates, contributions] = await Promise.all([
+  const [updates, contributions, needs] = await Promise.all([
     updatesFor(initiative.id),
     contributionsFor(initiative.id),
+    needsFor(initiative.id),
   ]);
   const goal = supporterGoal(initiative.stage, thresholds);
   const progress = advancement(initiative, thresholds);
@@ -47,7 +51,7 @@ export default async function ManageInitiativePage({
 
   return (
     <AppPage
-      eyebrow="Manage initiative"
+      eyebrow="Manage Initiative"
       title={<Hl>{initiative.name}</Hl>}
       lede={initiative.city}
       actions={
@@ -76,6 +80,9 @@ export default async function ManageInitiativePage({
             <>
               <p>
                 <StagePill stage={initiative.stage} />
+              </p>
+              <p className="muted">
+                {stageContext(initiative.stage, thresholds)}
               </p>
               <p className="num">{supportLine(initiative, thresholds)}</p>
               {goal !== null && (
@@ -106,11 +113,16 @@ export default async function ManageInitiativePage({
               )}
             </>
           ) : (
-            <p>
-              <span className="pill pill-neutral">
-                {STATUS_LABEL[initiative.status]}
-              </span>
-            </p>
+            <>
+              <p>
+                <span className="pill pill-neutral">
+                  {STATUS_LABEL[initiative.status]}
+                </span>
+              </p>
+              {initiative.status === "pending" && (
+                <p>{PROPOSAL_UNDER_REVIEW}</p>
+              )}
+            </>
           )}
         </section>
 
@@ -181,6 +193,19 @@ export default async function ManageInitiativePage({
             </>
           )}
         </section>
+
+        {published && (
+          <section
+            className={`card stack ${styles.panel}`}
+            aria-labelledby="needs-heading"
+          >
+            <h2 id="needs-heading">What It Needs</h2>
+            <p className="small muted">
+              Shown under “What it needs now” on your public page.
+            </p>
+            <NeedsForm initiativeId={initiative.id} defaults={needs} />
+          </section>
+        )}
       </div>
     </AppPage>
   );

@@ -2,8 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { emailFor, signUp } from "./helpers";
 
 const main = (page: Page) => page.getByRole("main");
-const supportText = (page: Page) =>
-  page.locator("p.eyebrow", { hasText: /of \d+ supporters/ });
+const supportText = (page: Page) => page.getByTestId("support-count");
 
 async function fillSupport(
   page: Page,

@@ -2,11 +2,21 @@ export const STAGES = ["interest", "forming", "active", "funded"] as const;
 export type Stage = (typeof STAGES)[number];
 
 export const STAGE_LABEL: Record<Stage, string> = {
-  interest: "Early interest",
-  forming: "Forming",
-  active: "Active",
-  funded: "Funded",
+  interest: "Early Interest",
+  forming: "Community Formation",
+  active: "Secure Location and Fundraise",
+  funded: "Active and Operating",
 };
+
+export const stageContext = (stage: Stage, t: Thresholds) =>
+  ({
+    interest: `SCIS publishes the page and ${t.interest} local residents add their name, email, and postal code to show interest..`,
+    forming: `Grow to ${t.forming} supporters, including 100 membership commitments and 5 local champions, and confirm a final candidate site.`,
+    active:
+      "With SCIS approval and a location partner, the committee finalizes a budget, plan, insurance, renovation scope, and launch date, then raises the funds to open.",
+    funded:
+      "Doors are open. Volunteering, tool and material donations, money, and memberships stay open to everyone.",
+  })[stage];
 
 export type Thresholds = { interest: number; forming: number };
 
@@ -23,9 +33,10 @@ export function supportLine(
   thresholds: Thresholds,
 ) {
   const goal = supporterGoal(initiative.stage, thresholds);
-  return goal === null
-    ? "Open and running"
-    : `${initiative.supporters} of ${goal} supporters`;
+  if (goal !== null) return `${initiative.supporters} of ${goal} supporters`;
+  return initiative.stage === "active"
+    ? "Securing a location and funds."
+    : "Open and operating.";
 }
 
 export function nextStage(stage: Stage): Stage | null {
@@ -58,4 +69,12 @@ export function advancement(
   if (goal === null || next === null) return { kind: "none" };
   if (initiative.supporters >= goal) return { kind: "eligible", next };
   return { kind: "short", goal, remaining: goal - initiative.supporters };
+}
+
+export function nextStepText(progress: Advancement) {
+  if (progress.kind === "short") return `${progress.remaining} to go`;
+  if (progress.kind === "eligible")
+    return `Ready: request advancement to ${STAGE_LABEL[progress.next]}`;
+  if (progress.kind === "pending") return "Advancement requested";
+  return null;
 }

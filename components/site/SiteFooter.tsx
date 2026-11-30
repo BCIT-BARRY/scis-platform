@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CONTACT, PAGES, POLICIES } from "@/lib/content";
+import { PAGES, POLICIES } from "@/lib/content";
 import { siteHost, siteUrl } from "@/lib/site";
-import { AddressLink } from "./AddressLink";
 import { CloudEdge } from "./Decor";
 import styles from "./SiteFooter.module.css";
 
@@ -19,14 +18,10 @@ export function SiteFooter() {
                 width={32}
                 height={32}
               />
-              <span>Sharing &amp; Circular</span>
+              <span>Sharing &amp; Circular Innovations Society</span>
             </Link>
-            <p className={styles.strong}>community infrastructure network</p>
-            <address>
-              <AddressLink />
-              <br />
-              <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
-            </address>
+            <p className={styles.strong}>Community Infrastructure Network</p>
+            <address>Victoria, BC</address>
             <p>
               A project of the Sharing and Circular Innovations Society, a BC
               non profit serving communities across Canada.

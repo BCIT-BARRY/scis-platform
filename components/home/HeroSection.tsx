@@ -35,15 +35,15 @@ export function HeroSection() {
                 align="center"
                 className="heading-hero"
               >
-                Building a circular future <Hl size="hero">together</Hl>
+                Building a Circular Future <Hl size="hero">Together</Hl>
               </Heading>
             </Reveal>
             <Reveal appear delay={0.35} className={styles.heroButtons}>
               <Link href="/initiatives" className="btn btn-primary">
-                Browse initiatives
+                Browse Initiatives
               </Link>
               <Link href="/start" className="btn btn-outline">
-                Start an initiative
+                Start an Initiative
               </Link>
             </Reveal>
           </div>

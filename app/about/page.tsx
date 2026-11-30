@@ -31,7 +31,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHeader
-        eyebrow="About us"
+        eyebrow="About Us"
         title={
           <>
             We help communities share more and <Hl>waste less</Hl>
@@ -133,7 +133,7 @@ export default async function AboutPage() {
             </Reveal>
             <Reveal delay={0.4} className={styles.storyText}>
               <div className={styles.storyHead}>
-                <p className="eyebrow">Our story</p>
+                <p className="eyebrow">Our Story</p>
                 <Heading id="story-heading">
                   Circular innovation should not be a{" "}
                   <Hl size="hero">luxury</Hl>

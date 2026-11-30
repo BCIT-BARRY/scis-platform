@@ -8,6 +8,7 @@ import { Heading } from "@/components/site/Heading";
 import { Reveal } from "@/components/site/Reveal";
 import { getCurrentUser } from "@/lib/auth";
 import { getThresholds } from "@/lib/data/admin";
+import { PROPOSAL_REVIEW_TIME } from "@/lib/domain/review";
 import { STAGE_LABEL } from "@/lib/domain/stages";
 import sharedWorkshop from "@/public/images/photo-shared-workshop.jpg";
 import { pageMetadata } from "@/lib/site";
@@ -35,6 +36,12 @@ export default async function StartPage() {
   const thresholds = await getThresholds();
   const user = await getCurrentUser();
   const proposeHref = "/organizer/initiatives/new";
+  const propose = user
+    ? { href: proposeHref, label: "Propose an initiative" }
+    : {
+        href: `/login?next=${encodeURIComponent(proposeHref)}`,
+        label: "Log in to propose",
+      };
 
   const steps = [
     {
@@ -44,34 +51,37 @@ export default async function StartPage() {
     },
     {
       title: "SCIS reviews it",
-      sub: "about a week",
+      sub: PROPOSAL_REVIEW_TIME,
       body: "SCIS looks over your proposal and emails you with next steps.",
     },
     {
       title: `It goes live at ${STAGE_LABEL.interest}`,
       sub: `${thresholds.interest} names`,
-      body: `Approved initiatives appear on the map so neighbours can add their names. Reach ${thresholds.interest} names to ask SCIS to move to Forming.`,
+      body: `Approved initiatives appear on the map so neighbours can add their names. Reach ${thresholds.interest} names to ask SCIS to move to ${STAGE_LABEL.forming}.`,
     },
     {
       title: "Build your committee",
       sub: `${thresholds.forming} supporters`,
-      body: `At Forming you gather ${thresholds.forming} supporters, find champions, and line up a space, volunteers, and funding. SCIS verifies each step forward.`,
+      body: `At ${STAGE_LABEL.forming} you grow to ${thresholds.forming} supporters, including 100 membership commitments and 5 local champions, and confirm a final candidate site. SCIS verifies each step forward.`,
     },
   ];
 
   const needs = [
-    { title: "Manpower", body: "A head champion plus regulars who show up." },
+    {
+      title: "Supporters",
+      body: `${thresholds.forming} supporters in total, including everyone below.`,
+    },
+    {
+      title: "Memberships",
+      body: "100 supporters who commit to a membership once the space opens.",
+    },
+    {
+      title: "Champions",
+      body: "5 local champions who form the volunteer committee.",
+    },
     {
       title: "Location",
-      body: "A space the committee can realistically open in.",
-    },
-    {
-      title: "Income source",
-      body: "Memberships, contributions, or a funder.",
-    },
-    {
-      title: "Future plans",
-      body: "A management plan the committee has reviewed.",
+      body: "A final candidate site. Ideas are welcome until it is confirmed.",
     },
   ];
 
@@ -82,11 +92,11 @@ export default async function StartPage() {
       unit: "minutes",
       body: steps[0].body,
       features: [
-        "SCIS reviews it in about a week",
+        `SCIS reviews it ${PROPOSAL_REVIEW_TIME}`,
         `It goes live at ${STAGE_LABEL.interest}`,
-        `Reach ${thresholds.interest} names to ask for Forming`,
+        `Reach ${thresholds.interest} names to ask for ${STAGE_LABEL.forming}`,
       ],
-      action: { href: proposeHref, label: "Propose an initiative" },
+      action: propose,
       dark: true,
     },
     {
@@ -126,7 +136,7 @@ export default async function StartPage() {
         background="sand"
         topWidth={760}
         size="h2"
-        eyebrow="Start something"
+        eyebrow="Start Something"
         title={
           <>
             From an idea to <Hl size="tall">open doors</Hl>
@@ -230,14 +240,15 @@ export default async function StartPage() {
           <div className={pages.content}>
             <Reveal delay={0.2} className={pages.headRow}>
               <div className={pages.headLeft}>
-                <p className="eyebrow">Forming</p>
+                <p className="eyebrow">Community Formation</p>
                 <Heading id="forming-heading" className={pages.title}>
                   Prove <Hl size="tall">capacity</Hl>
                 </Heading>
               </div>
               <p className={pages.headRight}>
-                Forming is where an idea becomes a committee. SCIS verifies
-                these four things before an initiative moves to Active.
+                Community Formation is where an idea becomes a committee. SCIS
+                verifies these four things before an initiative moves to Secure
+                Location and Fundraise.
               </p>
             </Reveal>
             <Reveal delay={0.3} className={pages.panel}>
@@ -255,7 +266,7 @@ export default async function StartPage() {
       </section>
 
       <CtaProgram
-        eyebrow="Ready to propose?"
+        eyebrow="Ready to Propose?"
         title={
           <>
             Start one <Hl size="tall">nearby</Hl>
@@ -265,14 +276,14 @@ export default async function StartPage() {
         stats={[
           {
             value: String(thresholds.interest),
-            label: "names to reach Forming",
+            label: `names to reach ${STAGE_LABEL.forming}`,
           },
           {
             value: String(thresholds.forming),
-            label: "supporters to reach Active",
+            label: `supporters to reach ${STAGE_LABEL.active}`,
           },
         ]}
-        action={{ href: proposeHref, label: "Propose an initiative" }}
+        action={propose}
         more={{ href: "/how-it-works", label: "See how it works" }}
       />
     </>

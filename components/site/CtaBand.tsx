@@ -8,15 +8,15 @@ import styles from "./CtaBand.module.css";
 
 // Closing call to action shared by public pages.
 export function CtaBand({
-  eyebrow = "Join the circular movement",
+  eyebrow = "Join the Circular Movement",
   title = (
     <>
-      Share more, waste <Hl>less</Hl>
+      Share More, Waste <Hl>Less</Hl>
     </>
   ),
   lede = HERO_LEDE,
-  primary = { href: "/initiatives", label: "Browse initiatives" },
-  secondary = { href: "/start", label: "Propose an initiative" },
+  primary = { href: "/initiatives", label: "Browse Initiatives" },
+  secondary = { href: "/start", label: "Propose an Initiative" },
   tone = "sand",
 }: {
   eyebrow?: string;

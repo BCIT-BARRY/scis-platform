@@ -35,7 +35,7 @@ export function StagesSection({ stages }: { stages: readonly Stage[] }) {
               <div className={styles.stepsLeftInner}>
                 <Reveal delay={0.2} className={styles.stepsText}>
                   <Heading id="stages-heading">
-                    How it <Hl>works</Hl>
+                    How It <Hl>Works</Hl>
                   </Heading>
                   <p>
                     Four stages, reviewed by SCIS. Organizers ask to move

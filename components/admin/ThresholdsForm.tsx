@@ -10,13 +10,13 @@ export function ThresholdsForm({ defaults }: { defaults: Thresholds }) {
     <ActionForm action={saveThresholdsAction} schema={thresholdsSchema}>
       <TextField
         name="interest"
-        label="Supporters needed in Early interest"
+        label="Supporters needed in Early Interest"
         inputMode="numeric"
         defaultValue={String(defaults.interest)}
       />
       <TextField
         name="forming"
-        label="Supporters needed in Forming"
+        label="Supporters needed in Community Formation"
         inputMode="numeric"
         defaultValue={String(defaults.forming)}
       />

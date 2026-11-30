@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { toggleSaveAction } from "@/app/actions/initiatives";
 import pages from "@/components/initiatives/pages.module.css";
 import { ProgramCard } from "@/components/initiatives/ProgramCard";
 import { ProposeCta } from "@/components/initiatives/ProposeCta";
+import { SaveHeart } from "@/components/initiatives/SaveHeart";
 import { ShareButton } from "@/components/initiatives/ShareButton";
-import { StageTrack } from "@/components/initiatives/StageTrack";
+import { StageSwitcher } from "@/components/initiatives/StageSwitcher";
 import { SupportForm } from "@/components/initiatives/SupportForm";
 import { TYPE_VISUALS } from "@/components/initiatives/typeVisuals";
-import { CloudEdge, Hl } from "@/components/site/Decor";
+import { Hl } from "@/components/site/Decor";
 import { Heading } from "@/components/site/Heading";
 import { Reveal } from "@/components/site/Reveal";
 import { getCurrentUser } from "@/lib/auth";
@@ -19,6 +19,7 @@ import {
   getPublicInitiative,
   relatedInitiatives,
   updatesFor,
+  needsFor,
 } from "@/lib/data/initiatives";
 import type { Initiative } from "@/lib/data";
 import {
@@ -50,28 +51,38 @@ export async function generateMetadata({
   });
 }
 
-function needsNow(initiative: Initiative, thresholds: Thresholds) {
+function needsNow(
+  initiative: Initiative,
+  thresholds: Thresholds,
+  custom: string[],
+) {
   const goal = supporterGoal(initiative.stage, thresholds);
   const next = nextStage(initiative.stage);
+  const counting = goal !== null && next;
+
+  const defaults = counting
+    ? initiative.stage === "interest"
+      ? ["Neighbours adding their names to prove local demand."]
+      : [
+          "Champions and committee members to lead the opening.",
+          "Volunteers, donated tools and materials, and a space.",
+        ]
+    : [
+        "Volunteers with time and skills to share.",
+        "Donated tools and materials.",
+        "Contributions toward long term funding.",
+      ];
+  const body = custom.length > 0 ? custom : defaults;
+
   if (goal !== null && next) {
     const remaining = Math.max(0, goal - initiative.supporters);
     const progress =
       remaining > 0
         ? `${remaining} more ${initiative.stage === "interest" ? "names" : "supporters"} to reach ${STAGE_LABEL[next]}.`
         : `Enough support to ask SCIS to move to ${STAGE_LABEL[next]}.`;
-    return initiative.stage === "interest"
-      ? [progress, "Neighbours adding their names to prove local demand."]
-      : [
-          progress,
-          "Champions and committee members to lead the opening.",
-          "Volunteers, donated tools and materials, and a space.",
-        ];
+    return [progress, ...body];
   }
-  return [
-    "Volunteers with time and skills to share.",
-    "Donated tools and materials.",
-    "Contributions toward long term funding.",
-  ];
+  return body;
 }
 
 function Icon({ d }: { d: string }) {
@@ -109,42 +120,50 @@ export default async function InitiativePage({
   const visual = TYPE_VISUALS[initiative.type];
   const next = nextStage(initiative.stage);
   const supportTitle = counting ? "Add your name" : "Get involved";
-  const supportWords = supportTitle.split(" ");
+  const needs = await needsFor(initiative.id);
 
   return (
     <>
       <section
         data-motion="manual"
-        className={`${pages.hero} ${pages.heroDetail}`}
+        className={`${pages.hero} ${pages.heroCompact}`}
         aria-labelledby="initiative-title"
       >
         <div className="container">
           <div className={pages.col}>
             <Reveal appear delay={0.2} className={pages.full}>
-              <nav aria-label="Breadcrumb" className={pages.crumbs}>
-                <Link href="/initiatives">Initiatives</Link>
-                <span aria-hidden="true">→</span>
-                <span aria-current="page">{initiative.name}</span>
-              </nav>
+              <div className={pages.crumbRow}>
+                <nav aria-label="Breadcrumb" className={pages.crumbs}>
+                  <Link href="/initiatives">Initiatives</Link>
+                  <span aria-hidden="true">→</span>
+                  <span aria-current="page">{initiative.name}</span>
+                </nav>
+                <SaveHeart
+                  initiativeId={initiative.id}
+                  saved={saved}
+                  signedIn={Boolean(user)}
+                />
+              </div>
             </Reveal>
-            <div className={pages.detailRow}>
-              <Reveal appear delay={0.4} className={pages.detailPhoto}>
-                <span>
-                  <Image
-                    src={visual.photo}
-                    alt={visual.alt}
-                    placeholder="blur"
-                    fill
-                    priority
-                    sizes="(max-width: 809px) 350px, (max-width: 1199px) 309px, 565px"
-                  />
-                </span>
-                <span className={pages.levelBadge}>
-                  {STAGE_LABEL[initiative.stage]}
-                </span>
-              </Reveal>
-              <div className={pages.detailText}>
-                <Reveal appear delay={0.35} className={pages.detailHead}>
+            <Reveal appear delay={0.3} className={pages.compactBanner}>
+              <span>
+                <Image
+                  src={visual.photo}
+                  alt={visual.alt}
+                  placeholder="blur"
+                  fill
+                  priority
+                  sizes="(max-width: 1199px) 100vw, 1290px"
+                />
+              </span>
+              <span className={pages.levelBadge}>
+                {STAGE_LABEL[initiative.stage]}
+              </span>
+            </Reveal>
+
+            <div className={pages.compactGrid}>
+              <div className={pages.compactMain}>
+                <Reveal appear delay={0.4} className={pages.detailHead}>
                   <p className="eyebrow">
                     {initiative.city} · {INITIATIVE_TYPE_LABEL[initiative.type]}
                   </p>
@@ -153,37 +172,15 @@ export default async function InitiativePage({
                   </h1>
                   <p className={pages.ledeStart}>{initiative.description}</p>
                 </Reveal>
-                <Reveal
-                  appear
-                  delay={0.5}
-                  className={`${pages.actions} ${pages.actionsStart}`}
-                >
-                  <Link
-                    href={`/initiatives/${initiative.id}/contribute`}
-                    className="btn btn-primary"
-                  >
-                    Contribute funds
-                  </Link>
-                  <Link href="#support" className="btn btn-outline">
-                    {supportTitle}
-                  </Link>
-                </Reveal>
+
                 <aside className={pages.infoGrid} aria-label="Support progress">
-                  <Reveal
-                    appear
-                    delay={0.6}
-                    className={`${pages.info} ${pages.blue}`}
-                  >
+                  <div className={`${pages.info} ${pages.blue}`}>
                     <b className="num">{initiative.supporters}</b>
                     <span>
                       {counting ? `of ${goal} supporters` : "supporters"}
                     </span>
-                  </Reveal>
-                  <Reveal
-                    appear
-                    delay={0.7}
-                    className={`${pages.info} ${pages.leaf}`}
-                  >
+                  </div>
+                  <div className={`${pages.info} ${pages.leaf}`}>
                     <b className="num">
                       {counting
                         ? `${progressPercent(initiative.supporters, goal)}%`
@@ -194,48 +191,20 @@ export default async function InitiativePage({
                         ? `of the way to ${STAGE_LABEL[next]}`
                         : "and running"}
                     </span>
-                  </Reveal>
-                  <Reveal
-                    appear
-                    delay={0.8}
-                    className={`${pages.info} ${pages.violet}`}
-                  >
+                  </div>
+                  <div className={`${pages.info} ${pages.violet}`}>
                     <b className="num">
                       {formatDollars(initiative.raisedCents)}
                     </b>
                     <span>raised so far</span>
-                  </Reveal>
+                  </div>
                 </aside>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className={pages.cloud}>
-          <CloudEdge tone="sand" />
-        </div>
-      </section>
 
-      <section
-        data-motion="manual"
-        className={`${pages.pad} ${pages.sand}`}
-        aria-labelledby="stage-heading"
-      >
-        <div className="container">
-          <div className={pages.content}>
-            <Reveal delay={0.2} className={pages.top}>
-              <Heading
-                id="stage-heading"
-                align="center"
-                className={pages.title}
-              >
-                Initiative <Hl size="tall">stage</Hl>
-              </Heading>
-            </Reveal>
-            <Reveal delay={0.3} className={pages.full}>
-              <StageTrack current={initiative.stage} thresholds={thresholds} />
-            </Reveal>
-            <div className={`${pages.subjects} ${pages.subjects2}`}>
-              <Reveal delay={0.4}>
+                <StageSwitcher
+                  current={initiative.stage}
+                  thresholds={thresholds}
+                />
+
                 <section className={pages.wide} aria-labelledby="needs-heading">
                   <span
                     className="tile tile-blue"
@@ -247,13 +216,12 @@ export default async function InitiativePage({
                     What it needs now
                   </h2>
                   <ul className={pages.itemList}>
-                    {needsNow(initiative, thresholds).map((need) => (
+                    {needsNow(initiative, thresholds, needs).map((need) => (
                       <li key={need}>{need}</li>
                     ))}
                   </ul>
                 </section>
-              </Reveal>
-              <Reveal delay={0.5}>
+
                 <section
                   className={pages.wide}
                   aria-labelledby="updates-heading"
@@ -285,80 +253,118 @@ export default async function InitiativePage({
                     </ol>
                   )}
                 </section>
-              </Reveal>
+              </div>
+
+              <aside
+                className={pages.compactSide}
+                aria-label="Support this initiative"
+              >
+                <div className={pages.supportCard}>
+                  <p className={pages.supportCount} data-testid="support-count">
+                    {counting ? (
+                      <>
+                        <b>{initiative.supporters}</b>{" "}
+                        <span>of {goal} supporters</span>
+                      </>
+                    ) : (
+                      supportLine(initiative, thresholds)
+                    )}
+                  </p>
+                  {counting && (
+                    <div
+                      className={pages.meter}
+                      role="progressbar"
+                      aria-label="Progress to the next stage"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={progressPercent(
+                        initiative.supporters,
+                        goal,
+                      )}
+                    >
+                      <span
+                        style={{
+                          width: `${progressPercent(initiative.supporters, goal)}%`,
+                        }}
+                      />
+                    </div>
+                  )}
+                  <Link
+                    href={`/initiatives/${initiative.id}/contribute`}
+                    className="btn btn-primary btn-block"
+                  >
+                    Contribute funds
+                  </Link>
+                  <hr className={pages.rule} />
+                  <div id="support" className={pages.supportForm}>
+                    <h2 id="support-heading" className={pages.supportTitle}>
+                      {supportTitle}
+                    </h2>
+                    <p className={pages.ledeStart}>
+                      {counting
+                        ? "It takes 30 seconds and helps this initiative reach its goal."
+                        : "Add your details and the organizers will be in touch about volunteering."}
+                    </p>
+                    <div className={pages.formCard}>
+                      <SupportForm
+                        initiativeId={initiative.id}
+                        initiativeName={initiative.name}
+                        counting={counting}
+                        defaults={{
+                          name: user?.name,
+                          email: user?.email,
+                          postalCode: user?.postalCode,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  id="more-help"
+                  className={`${pages.supportCard} ${pages.moreHelp}`}
+                >
+                  <h3 className={pages.stageH3}>Other Ways to Help</h3>
+                  <ul className={pages.badges}>
+                    {OFFER_KINDS.map((kind) => (
+                      <li key={kind}>
+                        <Link
+                          href={`/initiatives/${initiative.id}/help?kind=${kind}`}
+                          className={pages.badge}
+                        >
+                          {OFFER_COPY[kind].title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <ShareButton />
+                </div>
+
+                <div className={pages.sidePhoto}>
+                  <Image
+                    src={communityMeeting}
+                    alt="Neighbours meeting around a long table"
+                    placeholder="blur"
+                    fill
+                    sizes="(max-width: 809px) 350px, 380px"
+                  />
+                </div>
+              </aside>
             </div>
           </div>
         </div>
-      </section>
 
-      <section
-        id="support"
-        data-motion="manual"
-        className={pages.pad}
-        aria-labelledby="support-heading"
-      >
-        <div className="container">
-          <div className={pages.split}>
-            <Reveal delay={0.2} className={pages.splitPhoto}>
-              <Image
-                src={communityMeeting}
-                alt="Neighbours meeting around a long table"
-                placeholder="blur"
-                fill
-                sizes="(max-width: 809px) 350px, 548px"
-              />
-            </Reveal>
-            <Reveal delay={0.4} className={pages.splitText}>
-              <div className={pages.heading}>
-                <p className="eyebrow">{supportLine(initiative, thresholds)}</p>
-                <Heading id="support-heading" className={pages.title}>
-                  {supportWords.slice(0, -1).join(" ")}{" "}
-                  <Hl size="tall">{supportWords.at(-1)}</Hl>
-                </Heading>
-              </div>
-              <p className={pages.ledeStart}>
-                {counting
-                  ? "It takes 30 seconds and helps this initiative reach its goal."
-                  : "Add your details and the organizers will be in touch about volunteering."}
-              </p>
-              <div className={`${pages.formCard} ${pages.full}`}>
-                <SupportForm
-                  initiativeId={initiative.id}
-                  initiativeName={initiative.name}
-                  counting={counting}
-                  defaults={{
-                    name: user?.name,
-                    email: user?.email,
-                    postalCode: user?.postalCode,
-                  }}
-                />
-              </div>
-              <div className={pages.moreHelp}>
-                <h3 className={pages.stageH3}>Other ways to help</h3>
-                <ul className={pages.badges}>
-                  {OFFER_KINDS.map((kind) => (
-                    <li key={kind}>
-                      <Link
-                        href={`/initiatives/${initiative.id}/help?kind=${kind}`}
-                        className={pages.badge}
-                      >
-                        {OFFER_COPY[kind].title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <ShareButton />
-                {user && (
-                  <form action={toggleSaveAction.bind(null, initiative.id)}>
-                    <button type="submit" className="btn btn-outline btn-sm">
-                      {saved ? "Saved to your dashboard" : "Save for later"}
-                    </button>
-                  </form>
-                )}
-              </div>
-            </Reveal>
-          </div>
-        </div>
+        <nav className={pages.mobileBar} aria-label="Quick actions">
+          <a href="#support" className="btn btn-outline">
+            {supportTitle}
+          </a>
+          <Link
+            href={`/initiatives/${initiative.id}/contribute`}
+            className="btn btn-primary"
+          >
+            Contribute funds
+          </Link>
+        </nav>
       </section>
 
       {related.length > 0 && (
@@ -379,7 +385,7 @@ export default async function InitiativePage({
                   <Hl size="tall">initiatives</Hl>
                 </Heading>
               </Reveal>
-              <div className={`${pages.cards} ${pages.cards3}`}>
+              <div className={pages.cardsCentered}>
                 {related.map((item, index) => (
                   <Reveal
                     key={item.id}

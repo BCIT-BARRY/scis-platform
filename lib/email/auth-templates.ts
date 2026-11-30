@@ -49,7 +49,7 @@ export const AUTH_TEMPLATES: Record<string, Spec> = {
     subject: "Confirm your Sharing & Circular account",
     preheader: "Confirm your email address to finish creating your account.",
     eyebrow: "Welcome",
-    heading: "Welcome to Sharing & Circular.",
+    heading: "Welcome to the Sharing & Circular Innovations Society Platform!",
     paragraphs: [
       "Confirm that {{ .Email }} is your address to finish creating your account.",
     ],
@@ -188,7 +188,7 @@ export const authTemplateHtml = (name: string) => {
     action: spec.action,
     linkFallback: spec.linkFallback,
     signoff: spec.welcome
-      ? ["With thanks,", "The Sharing & Circular team"]
+      ? ["With thanks,", "The Team at Sharing & Circular Innovations Society"]
       : undefined,
     hero: spec.welcome ? "warm" : "calm",
     footer: [

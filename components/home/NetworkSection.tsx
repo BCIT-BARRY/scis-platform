@@ -30,9 +30,9 @@ export function NetworkSection() {
           <div className={styles.networkRight}>
             <Reveal delay={0.2} className={styles.networkHeading}>
               <div className={styles.networkTitle}>
-                <p className="eyebrow">For organizations</p>
+                <p className="eyebrow">For Organizations</p>
                 <Heading id="network-heading">
-                  Stronger as a <Hl>network</Hl>
+                  Stronger as a <Hl>Network</Hl>
                 </Heading>
               </div>
               <p>
@@ -53,7 +53,7 @@ export function NetworkSection() {
                 href="/signup?role=organizer"
                 className="btn btn-primary"
               >
-                List your organization
+                List Your Organization
               </CtaLink>
             </Reveal>
           </div>

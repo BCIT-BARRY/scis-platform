@@ -150,6 +150,10 @@ export const updateSchema = z.object({
   body: freeText(2000, { empty: "Write an update first", multiline: true }),
 });
 
+export const needsSchema = z.object({
+  needs: z.string().max(1500, "Keep this under 1,500 characters."),
+});
+
 export const initiativeEditSchema = proposalSchema.pick({
   name: true,
   city: true,

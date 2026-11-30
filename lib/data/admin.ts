@@ -1,5 +1,6 @@
 import { sendEmail } from "@/lib/email";
 import { geocodeCity } from "@/lib/maps";
+import { PROPOSAL_REVIEW_TIME } from "@/lib/domain/review";
 import { nextStage, STAGE_LABEL, type Thresholds } from "@/lib/domain/stages";
 import {
   repo,
@@ -40,7 +41,7 @@ export async function saveThresholds(actor: User, thresholds: Thresholds) {
   await audit(
     actor,
     "Changed stage thresholds",
-    `Early interest ${thresholds.interest}, Forming ${thresholds.forming}`,
+    `Early Interest ${thresholds.interest}, Community Formation ${thresholds.forming}`,
   );
 }
 
@@ -88,7 +89,7 @@ export async function createProposal(
     subject: `We received your proposal: ${initiative.name}`,
     eyebrow: "Proposal received",
     heading: "We got your proposal.",
-    text: `Thank you for proposing ${initiative.name}. SCIS reviews every proposal and replies by email within about a week.`,
+    text: `Thank you for proposing ${initiative.name}. SCIS reviews every proposal and replies by email ${PROPOSAL_REVIEW_TIME}.`,
     category: "account",
     action: { label: "Open your dashboard", href: "/dashboard" },
   });
@@ -99,8 +100,10 @@ export async function decideProposal(
   actor: User,
   initiative: Initiative,
   decision: "approve" | "reject",
+  reason?: string,
 ) {
   assertAdmin(actor);
+  const note = reason ? ` Reason from the SCIS team: ${reason}` : "";
   await repo.updateInitiative(initiative.id, {
     status: decision === "approve" ? "published" : "rejected",
   });
@@ -111,8 +114,14 @@ export async function decideProposal(
   );
   const text =
     decision === "approve"
-      ? `${initiative.name} is live at Early interest. Share it to start gathering names.`
-      : `SCIS reviewed ${initiative.name} and is not publishing it yet. Reply to this email for next steps.`;
+      ? `${initiative.name} is live at Early Interest. Share it to start gathering names.`
+      : [
+          `SCIS reviewed ${initiative.name} and is not publishing it yet.`,
+          reason && `Reason from the SCIS team: ${reason}`,
+        ]
+          .filter(Boolean)
+          .join("\n");
+  console.log(JSON.stringify(text));
   await notify(initiative.ownerId, text, "/organizer");
   const approved = decision === "approve";
   await sendEmail({
@@ -125,7 +134,7 @@ export async function decideProposal(
       ? "Your initiative is live."
       : "A decision on your proposal.",
     text: approved
-      ? `${initiative.name} is now live at Early interest. Share it with neighbours to start gathering names.`
+      ? `${initiative.name} is now live at Early Interest. Share it with neighbours to start gathering names.`
       : `SCIS reviewed ${initiative.name} and is not publishing it yet. Reply to this email and we will talk through next steps.`,
     category: "notice",
     ...(approved
@@ -135,6 +144,9 @@ export async function decideProposal(
             href: `/initiatives/${initiative.id}`,
           },
         }
+      : {}),
+    ...(!approved && reason
+      ? { details: [{ label: "Reason", value: reason }] }
       : {}),
   });
 }

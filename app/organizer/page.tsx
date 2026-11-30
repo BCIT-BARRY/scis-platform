@@ -3,10 +3,11 @@ import Link from "next/link";
 import { AppPage } from "@/components/account/AppPage";
 import styles from "@/components/account/account.module.css";
 import { Hl } from "@/components/site/Decor";
-import { EmptyState, StagePill } from "@/components/ui/display";
+import { OrganizerInitiatives } from "@/components/organizer/OrganizerInitiatives";
+import { EmptyState } from "@/components/ui/display";
 import { requireUser } from "@/lib/auth";
+import { getThresholds } from "@/lib/data/admin";
 import { initiativesOwnedBy } from "@/lib/data/initiatives";
-import { STATUS_LABEL } from "@/components/organizer/status";
 
 export const metadata: Metadata = {
   title: "Organizer area",
@@ -15,11 +16,14 @@ export const metadata: Metadata = {
 
 export default async function OrganizerPage() {
   const user = await requireUser(["organizer"], "/organizer");
-  const initiatives = await initiativesOwnedBy(user.id);
+  const [initiatives, thresholds] = await Promise.all([
+    initiativesOwnedBy(user.id),
+    getThresholds(),
+  ]);
 
   return (
     <AppPage
-      eyebrow="Organizer area"
+      eyebrow="Organizer Area"
       title={
         <>
           Your <Hl>initiatives</Hl>
@@ -51,25 +55,10 @@ export default async function OrganizerPage() {
             Propose an initiative and it shows up here.
           </EmptyState>
         ) : (
-          <ul className="rows">
-            {initiatives.map((initiative) => (
-              <li key={initiative.id}>
-                <div>
-                  <Link href={`/organizer/initiatives/${initiative.id}/manage`}>
-                    <strong>{initiative.name}</strong>
-                  </Link>
-                  <p className="small muted">{initiative.city}</p>
-                </div>
-                {initiative.status === "published" ? (
-                  <StagePill stage={initiative.stage} />
-                ) : (
-                  <span className="pill pill-neutral">
-                    {STATUS_LABEL[initiative.status]}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <OrganizerInitiatives
+            initiatives={initiatives}
+            thresholds={thresholds}
+          />
         )}
       </section>
     </AppPage>

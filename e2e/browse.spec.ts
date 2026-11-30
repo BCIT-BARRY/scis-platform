@@ -104,7 +104,7 @@ test.describe("initiative list", () => {
     await page.goto("/initiatives");
     await page
       .getByRole("navigation", { name: "Stage" })
-      .getByRole("link", { name: "Active" })
+      .getByRole("link", { name: "Secure Location and Fundraise" })
       .click();
 
     await expect(page).toHaveURL(/\/initiatives\?stage=active$/);
@@ -206,6 +206,52 @@ test.describe("initiative page", () => {
     ).toBeVisible();
   });
 
+  test("keeps the support actions together in the side card", async ({
+    page,
+  }) => {
+    await page.goto("/initiatives/fernwood-tool-library");
+    const side = page.getByRole("complementary", {
+      name: "Support this initiative",
+    });
+
+    await expect(
+      side.getByRole("link", { name: "Contribute funds" }),
+    ).toBeVisible();
+    await expect(
+      side.getByRole("heading", { name: "Add your name" }),
+    ).toBeVisible();
+    await expect(
+      side.getByRole("heading", { name: "Other ways to help" }),
+    ).toBeVisible();
+  });
+
+  test("hovering a stage shows its description until the pointer leaves", async ({
+    page,
+  }) => {
+    await page.goto("/initiatives/esquimalt-tool-share");
+    const note = page.locator("#stage-note");
+
+    await expect(note).toContainText("Early Interest:");
+    await page.getByRole("button", { name: /Active and Operating/ }).hover();
+    await expect(note).toContainText("Active and Operating:");
+    await expect(note).toContainText("Open for volunteering, donations");
+
+    await page.getByRole("heading", { level: 1 }).hover();
+    await expect(note).toContainText("Early Interest:");
+  });
+
+  test("focusing a stage with the keyboard shows its description", async ({
+    page,
+  }) => {
+    await page.goto("/initiatives/esquimalt-tool-share");
+
+    await page.getByRole("button", { name: /Community Formation/ }).focus();
+
+    await expect(page.locator("#stage-note")).toContainText(
+      "Memberships, local champions",
+    );
+  });
+
   test("offers three other ways to help", async ({ page }) => {
     await page.goto("/initiatives/fernwood-tool-library");
     const ways = page
@@ -252,7 +298,7 @@ test.describe("initiative page", () => {
     );
   });
 
-  test("a signed out visitor sees no Save for later button", async ({
+  test("a signed out visitor's Save for later heart leads to log in and back", async ({
     page,
   }) => {
     await page.goto("/initiatives/fernwood-tool-library");
@@ -260,6 +306,11 @@ test.describe("initiative page", () => {
     await expect(
       page.getByRole("button", { name: "Save for later" }),
     ).toHaveCount(0);
+    await page.getByRole("link", { name: "Save for later" }).click();
+
+    await expect(page).toHaveURL(
+      /\/login\?next=%2Finitiatives%2Ffernwood-tool-library$/,
+    );
   });
 
   test("an unknown initiative is a 404", async ({ page }) => {
@@ -386,10 +437,12 @@ test.describe("site navigation", () => {
   for (const [label, path, heading] of NAV) {
     test(`the header ${label} link opens ${path}`, async ({ page }) => {
       await page.goto("/");
-      await page
-        .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: label, exact: true })
-        .click();
+      const nav = page.getByRole("navigation", { name: "Main" });
+      // Resources is a dropdown, so open it before clicking its link
+      if (label === "Resources") {
+        await nav.getByRole("button", { name: "Resources" }).click();
+      }
+      await nav.getByRole("link", { name: label, exact: true }).click();
 
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       if (heading) {
@@ -399,6 +452,15 @@ test.describe("site navigation", () => {
       }
     });
   }
+
+  test("the Resources menu also lists How It Works", async ({ page }) => {
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await nav.getByRole("button", { name: "Resources" }).click();
+    await nav.getByRole("link", { name: "How It Works", exact: true }).click();
+
+    await expect(page).toHaveURL(/\/how-it-works$/);
+  });
 
   test("the mobile menu opens, lists the pages and closes on navigation", async ({
     page,
@@ -497,15 +559,15 @@ test.describe("start, incubator and membership", () => {
     }
   });
 
-  test("proposing links to the proposal form", async ({ page }) => {
+  test("a signed out visitor logs in to propose and returns to the form", async ({
+    page,
+  }) => {
     await page.goto("/start");
-    const propose = main(page).getByRole("link", {
-      name: "Propose an initiative",
-    });
+    const propose = main(page).getByRole("link", { name: "Log in to propose" });
 
     await expect(propose.first()).toHaveAttribute(
       "href",
-      "/organizer/initiatives/new",
+      "/login?next=%2Forganizer%2Finitiatives%2Fnew",
     );
     await expect(main(page).getByText("Coming soon")).toHaveCount(0);
   });

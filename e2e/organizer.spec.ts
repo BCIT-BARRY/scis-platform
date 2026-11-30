@@ -46,7 +46,7 @@ test("a new organizer signs up, proposes and edits an initiative", async ({
     .getByRole("link", { name: "Propose an initiative" })
     .first()
     .click();
-  await page.getByLabel("Type").selectOption({ label: "Repair café" });
+  await page.getByLabel("Type").selectOption({ label: "Repair Café" });
   await page.getByLabel("Initiative name").fill("Oak Bay Repair Hub");
   await page.getByLabel("City").fill("Oak Bay, BC");
   await page.getByLabel("Description").fill("Fix things together.");
@@ -58,7 +58,12 @@ test("a new organizer signs up, proposes and edits an initiative", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Oak Bay Repair Hub" }),
   ).toBeVisible();
-  await expect(page.getByText("Under review")).toBeVisible();
+  await expect(page.getByText("Under review", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(
+      "Your proposal is now under review. SCIS replies by email within 14 days.",
+    ),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Post update" })).toHaveCount(
     0,
   );
@@ -75,6 +80,12 @@ test("a new organizer signs up, proposes and edits an initiative", async ({
   await expect(
     page.getByRole("link", { name: "Oak Bay Repair Café" }),
   ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Initiatives you run" })
+      .getByRole("listitem")
+      .filter({ hasText: "Oak Bay Repair Café" }),
+  ).toContainText("Under review");
 });
 
 test("a supporter who proposes becomes an organizer", async ({ page }) => {
@@ -102,6 +113,12 @@ test("a supporter who proposes becomes an organizer", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Organizer area" }),
   ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Initiatives you run" })
+      .getByRole("listitem")
+      .filter({ hasText: "Gorge Makers" }),
+  ).toContainText("Under review");
 });
 
 test("a fourth pending proposal is refused", async ({ page }) => {
@@ -182,9 +199,18 @@ test("an organizer sees advancement status and requests advancement", async ({
   }
   await visitor.close();
 
-  await page.reload();
+  const row = page
+    .getByRole("region", { name: "Initiatives you run" })
+    .getByRole("listitem")
+    .filter({ hasText: "Saanich Repair Café" });
+  await page.goto("/organizer");
+  await expect(row).toContainText(
+    "Ready: request advancement to Community Formation",
+  );
+
+  await page.goto("/organizer/initiatives/saanich-repair-cafe/manage");
   await page
-    .getByRole("button", { name: "Request advancement to Forming" })
+    .getByRole("button", { name: "Request advancement to Community Formation" })
     .click();
   await expect(
     page.getByText("Advancement requested. SCIS is reviewing it."),
@@ -192,6 +218,9 @@ test("an organizer sees advancement status and requests advancement", async ({
   await expect(
     page.getByRole("button", { name: /Request advancement/ }),
   ).toHaveCount(0);
+
+  await page.goto("/dashboard");
+  await expect(row).toContainText("Advancement requested");
 });
 
 test("an organizer exports contributions as CSV", async ({ page, browser }) => {
