@@ -4,6 +4,7 @@ import {
   editInitiativeAction,
   postUpdateAction,
   proposeInitiativeAction,
+  updateNeedsAction
 } from "@/app/actions/organizer";
 import {
   ActionForm,
@@ -17,7 +18,9 @@ import {
   initiativeEditSchema,
   proposalSchema,
   updateSchema,
+  needsSchema
 } from "@/lib/validation";
+
 
 const TYPES = INITIATIVE_TYPES.map((value) => ({
   value,
@@ -99,6 +102,32 @@ export function UpdateForm({ initiativeId }: { initiativeId: string }) {
     >
       <TextArea name="body" label="Update" maxLength={2000} rows={4} />
       <SubmitButton pendingLabel="Posting…">Post update</SubmitButton>
+    </ActionForm>
+  );
+}
+
+export function NeedsForm({
+  initiativeId,
+  defaults,
+}: {
+  initiativeId: string;
+  defaults: string[];
+}) {
+  return (
+    <ActionForm
+      action={updateNeedsAction.bind(null, initiativeId)}
+      schema={needsSchema}
+      aria-label="Edit what the initiative needs"
+    >
+      <TextArea
+        name="needs"
+        label="What it needs (one per line)"
+        required={false}
+        maxLength={1500}
+        rows={6}
+        defaultValue={defaults.join("\n")}
+      />
+      <SubmitButton pendingLabel="Saving…">Save needs</SubmitButton>
     </ActionForm>
   );
 }

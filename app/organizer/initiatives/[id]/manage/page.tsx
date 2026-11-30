@@ -6,6 +6,7 @@ import styles from "@/components/account/account.module.css";
 import {
   EditInitiativeForm,
   UpdateForm,
+  NeedsForm
 } from "@/components/organizer/OrganizerForms";
 import { STATUS_LABEL } from "@/components/organizer/status";
 import { Hl } from "@/components/site/Decor";
@@ -13,7 +14,7 @@ import { EmptyState, ProgressBar, StagePill } from "@/components/ui/display";
 import { requireOwnedInitiative } from "@/lib/auth";
 import { getThresholds } from "@/lib/data/admin";
 import { PROPOSAL_UNDER_REVIEW } from "@/lib/domain/review";
-import { updatesFor } from "@/lib/data/initiatives";
+import { updatesFor, needsFor } from "@/lib/data/initiatives";
 import { contributionsFor } from "@/lib/data/participation";
 import {
   advancement,
@@ -25,10 +26,13 @@ import {
 } from "@/lib/domain/stages";
 import { formatCents, formatDate } from "@/lib/format";
 
+
 export const metadata: Metadata = {
   title: "Manage initiative",
   robots: { index: false },
 };
+
+
 
 export default async function ManageInitiativePage({
   params,
@@ -36,9 +40,10 @@ export default async function ManageInitiativePage({
   const { initiative } = await requireOwnedInitiative((await params).id);
   const thresholds = await getThresholds();
   const published = initiative.status === "published";
-  const [updates, contributions] = await Promise.all([
+  const [updates, contributions, needs] = await Promise.all([
     updatesFor(initiative.id),
     contributionsFor(initiative.id),
+    needsFor(initiative.id)
   ]);
   const goal = supporterGoal(initiative.stage, thresholds);
   const progress = advancement(initiative, thresholds);
@@ -46,6 +51,7 @@ export default async function ManageInitiativePage({
     (sum, c) => sum + c.amountCents - c.refundedCents,
     0,
   );
+
 
   return (
     <AppPage
@@ -191,6 +197,21 @@ export default async function ManageInitiativePage({
             </>
           )}
         </section>
+
+        {published && (
+          <section
+            className={`card stack ${styles.panel}`}
+            aria-labelledby="needs-heading"
+          >
+            <h2 id="needs-heading">What It Needs</h2>
+              <p className="small muted">
+                Shown under “What it needs now” on your public page.
+              </p>
+            <NeedsForm initiativeId={initiative.id} defaults={needs} />
+  </section>
+)}
+
+
       </div>
     </AppPage>
   );

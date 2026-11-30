@@ -19,6 +19,7 @@ import {
   getPublicInitiative,
   relatedInitiatives,
   updatesFor,
+  needsFor
 } from "@/lib/data/initiatives";
 import type { Initiative } from "@/lib/data";
 import {
@@ -50,28 +51,38 @@ export async function generateMetadata({
   });
 }
 
-function needsNow(initiative: Initiative, thresholds: Thresholds) {
+function needsNow(
+  initiative: Initiative,
+  thresholds: Thresholds,
+  custom: string[],
+) {
   const goal = supporterGoal(initiative.stage, thresholds);
   const next = nextStage(initiative.stage);
+  const counting = goal !== null && next;
+
+  const defaults = counting
+    ? initiative.stage === "interest"
+      ? ["Neighbours adding their names to prove local demand."]
+      : [
+          "Champions and committee members to lead the opening.",
+          "Volunteers, donated tools and materials, and a space.",
+        ]
+    : [
+        "Volunteers with time and skills to share.",
+        "Donated tools and materials.",
+        "Contributions toward long term funding.",
+      ];
+  const body = custom.length > 0 ? custom : defaults;
+
   if (goal !== null && next) {
     const remaining = Math.max(0, goal - initiative.supporters);
     const progress =
       remaining > 0
         ? `${remaining} more ${initiative.stage === "interest" ? "names" : "supporters"} to reach ${STAGE_LABEL[next]}.`
         : `Enough support to ask SCIS to move to ${STAGE_LABEL[next]}.`;
-    return initiative.stage === "interest"
-      ? [progress, "Neighbours adding their names to prove local demand."]
-      : [
-          progress,
-          "Champions and committee members to lead the opening.",
-          "Volunteers, donated tools and materials, and a space.",
-        ];
+    return [progress, ...body];
   }
-  return [
-    "Volunteers with time and skills to share.",
-    "Donated tools and materials.",
-    "Contributions toward long term funding.",
-  ];
+  return body;
 }
 
 function Icon({ d }: { d: string }) {
@@ -109,6 +120,7 @@ export default async function InitiativePage({
   const visual = TYPE_VISUALS[initiative.type];
   const next = nextStage(initiative.stage);
   const supportTitle = counting ? "Add your name" : "Get involved";
+  const needs = await needsFor(initiative.id);
 
   return (
     <>
@@ -204,7 +216,7 @@ export default async function InitiativePage({
                     What it needs now
                   </h2>
                   <ul className={pages.itemList}>
-                    {needsNow(initiative, thresholds).map((need) => (
+                    {needsNow(initiative, thresholds, needs).map((need) => (
                       <li key={need}>{need}</li>
                     ))}
                   </ul>

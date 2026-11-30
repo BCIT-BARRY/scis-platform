@@ -435,6 +435,26 @@ export function postgresRepo(): Repo {
         .where(eq(t.updates.initiativeId, initiativeId))
         .orderBy(desc(t.updates.createdAt));
     },
+    async needsFor(initiativeId) {
+      const rows = await db
+        .select({ body: t.initiativeNeeds.body })
+        .from(t.initiativeNeeds)
+        .where(eq(t.initiativeNeeds.initiativeId, initiativeId))
+        .orderBy(t.initiativeNeeds.position);
+      return rows.map((r) => r.body);
+    },
+    async setNeeds(initiativeId, needs) {
+      await db.transaction(async (tx) => {
+        await tx
+          .delete(t.initiativeNeeds)
+          .where(eq(t.initiativeNeeds.initiativeId, initiativeId));
+        if (needs.length > 0) {
+          await tx.insert(t.initiativeNeeds).values(
+            needs.map((body, position) => ({ initiativeId, position, body })),
+          );
+        }
+      });
+    },
     async recentUpdates(limit) {
       const rows = await db
         .select({ update: t.updates, initiativeName: t.initiatives.name })
