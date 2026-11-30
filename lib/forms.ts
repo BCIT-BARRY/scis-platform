@@ -50,8 +50,6 @@ export function fieldErrors(error: z.ZodError) {
 
 export function parseForm<S extends z.ZodType>(schema: S, formData: FormData) {
   const values = formValues(formData);
-  console.log(values)
-  console.log(blocked(values))
   
   if (process.env.NODE_ENV !== "test" && looksAutomated(formData)) {
     return { ok: false as const, state: blocked(values) };
