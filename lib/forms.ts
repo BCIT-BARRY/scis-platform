@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { geocodeCity } from "@/lib/maps";
 
 export type FormState = {
   status: "idle" | "error" | "success";
@@ -49,6 +50,9 @@ export function fieldErrors(error: z.ZodError) {
 
 export function parseForm<S extends z.ZodType>(schema: S, formData: FormData) {
   const values = formValues(formData);
+  console.log(values)
+  console.log(blocked(values))
+  
   if (process.env.NODE_ENV !== "test" && looksAutomated(formData)) {
     return { ok: false as const, state: blocked(values) };
   }
@@ -65,3 +69,29 @@ export function parseForm<S extends z.ZodType>(schema: S, formData: FormData) {
     } satisfies FormState,
   };
 }
+
+export async function parseFormAsync<S extends z.ZodType>(schema: S, formData: FormData) {
+  const values = formValues(formData);
+
+  if (values.city) {
+    const location = await geocodeCity(values.city);
+    
+    if (location == null) {
+      return {
+        ok: false as const,
+        state: {
+          status: "error",
+          message: "Please fix the highlighted fields.",
+          errors: {
+            city: "Please enter a valid Canadian City."
+          },
+          values,
+        } satisfies FormState,
+      };
+      //console.log("The city inputted is NOT a valid Canadian City :C");
+    }
+  }
+
+  return parseForm(schema, formData)
+}
+

@@ -17,7 +17,7 @@ import {
 import { postUpdate } from "@/lib/data/participation";
 import { promoteToOrganizer } from "@/lib/data/users";
 import { advancement } from "@/lib/domain/stages";
-import { blocked, parseForm, type FormState } from "@/lib/forms";
+import { blocked, parseForm, parseFormAsync, type FormState } from "@/lib/forms";
 import { throttled } from "@/lib/throttle";
 import {
   initiativeEditSchema,
@@ -38,7 +38,7 @@ export async function proposeInitiativeAction(
     ["supporter", "organizer"],
     "/organizer/initiatives/new",
   );
-  const parsed = parseForm(proposalSchema, formData);
+  const parsed = await parseFormAsync(proposalSchema, formData);
   if (!parsed.ok) return parsed.state;
   if (await throttled("propose", user.email)) return blocked(parsed.values);
   const pending = (await initiativesOwnedBy(user.id)).filter(

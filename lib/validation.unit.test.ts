@@ -110,7 +110,6 @@ describe("free text", () => {
       description: "One line\nNext line",
     });
   });
-
   test.each([
     ["name", "", "Please give your initiative a name"],
     ["name", ZERO_WIDTH, "Please give your initiative a name"],
@@ -118,7 +117,7 @@ describe("free text", () => {
     ["name", "Wooooow", "Remove the repeated characters"],
     ["name", "a".repeat(101), "Keep this under 100 characters"],
     ["city", "Vic!!!!", "Remove the repeated characters"],
-    ["city", "Nowhere", undefined],
+    ["city", "Nowhere", "Please enter a valid Canadian City."],
     ["description", "!".repeat(10), "Use some letters"],
     ["description", `ok${"!".repeat(10)}`, "Remove the repeated characters"],
     ["description", "Wow!!!!!!!!!", undefined],
