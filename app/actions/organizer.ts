@@ -17,7 +17,12 @@ import {
 import { postUpdate } from "@/lib/data/participation";
 import { promoteToOrganizer } from "@/lib/data/users";
 import { advancement } from "@/lib/domain/stages";
-import { blocked, parseForm, parseFormAsync, type FormState } from "@/lib/forms";
+import {
+  blocked,
+  parseForm,
+  parseFormAsync,
+  type FormState,
+} from "@/lib/forms";
 import { throttled } from "@/lib/throttle";
 import {
   initiativeEditSchema,

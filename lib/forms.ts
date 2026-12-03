@@ -50,7 +50,7 @@ export function fieldErrors(error: z.ZodError) {
 
 export function parseForm<S extends z.ZodType>(schema: S, formData: FormData) {
   const values = formValues(formData);
-  
+
   if (process.env.NODE_ENV !== "test" && looksAutomated(formData)) {
     return { ok: false as const, state: blocked(values) };
   }
@@ -68,11 +68,17 @@ export function parseForm<S extends z.ZodType>(schema: S, formData: FormData) {
   };
 }
 
-export async function parseFormAsync<S extends z.ZodType>(schema: S, formData: FormData) {
+export async function parseFormAsync<S extends z.ZodType>(
+  schema: S,
+  formData: FormData,
+) {
   const values = formValues(formData);
 
   if (values.city) {
     const location = await geocodeCity(values.city);
+
+    console.log(values.city)
+    console.log(await geocodeCity("Victoria, BC"));
 
     if (location == null) {
       return {
@@ -81,7 +87,7 @@ export async function parseFormAsync<S extends z.ZodType>(schema: S, formData: F
           status: "error",
           message: "Please fix the highlighted fields.",
           errors: {
-            city: "Please enter a valid Canadian City."
+            city: "Please enter a valid Canadian City.",
           },
           values,
         } satisfies FormState,
@@ -89,6 +95,5 @@ export async function parseFormAsync<S extends z.ZodType>(schema: S, formData: F
     }
   }
 
-  return parseForm(schema, formData)
+  return parseForm(schema, formData);
 }
-
