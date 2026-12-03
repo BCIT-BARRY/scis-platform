@@ -1,7 +1,6 @@
 export const geocodingKey = process.env.GOOGLE_MAPS_API_KEY;
 
 export async function geocodeCity(city: string) {
-  
   if (process.env.E2E_TESTING === "true") {
     const validCities = new Map([
       ["oak bay, bc", { lat: 48.4284, lng: -123.3656 }],
