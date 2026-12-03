@@ -57,6 +57,20 @@
       "when": 1793407499903,
       "tag": "0007_request_log",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796037841433,
+      "tag": "0008_shocking_monster_badoon",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796037955936,
+      "tag": "0009_add_initiative_needs",
+      "breakpoints": true
     }
   ]
 }

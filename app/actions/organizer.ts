@@ -13,6 +13,7 @@ import {
   initiativesOwnedBy,
   slugify,
   updatesFor,
+  saveNeeds,
 } from "@/lib/data/initiatives";
 import { postUpdate } from "@/lib/data/participation";
 import { promoteToOrganizer } from "@/lib/data/users";
@@ -28,6 +29,7 @@ import {
   initiativeEditSchema,
   proposalSchema,
   updateSchema,
+  needsSchema,
 } from "@/lib/validation";
 
 const MAX_PENDING_PROPOSALS = 3;
@@ -118,4 +120,51 @@ export async function requestAdvancementAction(initiativeId: string) {
   if (!eligible) return;
   await requestAdvancement(initiative);
   revalidatePath(manageHref(initiative.id));
+}
+
+const MAX_NEEDS = 8;
+const MAX_NEED_LENGTH = 140;
+
+export async function updateNeedsAction(
+  initiativeId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { initiative } = await requireOwnedInitiative(initiativeId);
+  if (initiative.status !== "published") {
+    return {
+      status: "error",
+      message: "Only a published initiative can list needs.",
+    };
+  }
+  const parsed = parseForm(needsSchema, formData);
+  if (!parsed.ok) return parsed.state;
+
+  const needs = parsed.data.needs
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (needs.length > MAX_NEEDS) {
+    return {
+      status: "error",
+      message: `List ${MAX_NEEDS} needs or fewer.`,
+      values: parsed.values,
+    };
+  }
+  if (needs.some((n) => n.length > MAX_NEED_LENGTH)) {
+    return {
+      status: "error",
+      message: `Keep each need under ${MAX_NEED_LENGTH} characters.`,
+      values: parsed.values,
+    };
+  }
+
+  await saveNeeds(initiative, needs);
+  revalidatePath("/", "layout");
+  return {
+    status: "success",
+    message: "Saved. Your public page is updated.",
+    values: parsed.values,
+  };
 }

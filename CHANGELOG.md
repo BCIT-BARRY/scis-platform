@@ -4,6 +4,53 @@ All notable changes to the SCIS Platform will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-11-30 @ 09:53 PDT
+
+### Added
+
+- Admin overview tiles for proposals, advancement requests and live initiatives now link to the matching section of the initiatives review page
+- Admins on admin dashboard now have a button to access admin overview
+- When admins reject an initiative proposal, they now have a popup to disclose the reason for rejection in a text area
+- Added additional context for organizers in Manage Initiatives
+- Functionality for organizers to display custom "What It Needs" on the initiative's public page
+- If empty from organizers, defaults back to original template based on status of initiative
+- Created a new sql and json file inside drizzle/
+- All changes stored on a "initiatives_needs" table
+- Explore menu in the header listing pages not shown in the main navigation
+- Resources menu in the header with How It Works underneath
+- Four stage cards on How It Works describing what each stage requires
+- Requirement hints for each stage on initiative pages
+- The Organizer area and the Dashboard show each initiative's supporter progress and next step, including when advancement can be requested
+- A pending proposal's manage page says the proposal is under review and that SCIS replies by email within 14 days
+- Other Ways to Help button next to the main buttons on initiative pages, which jumps to the volunteer and tool donation options
+
+### Changed
+
+- When users receive a rejection for the proposal, the message shows up now (Temporarily removed a line about "Check your email for next steps.", Format for notification msg on dashboard can is not formatted properly yet)
+- Initiative pages are more compact: a shorter banner, the title and description right below it, and a support card that stays in view beside the page with Contribute funds, Add your name and Other ways to help.
+- The initiative stage is now a single row. The description underneath follows the stage you hover, focus or tap, and goes back to the current stage when you leave.
+- On phones, Add your name and Contribute funds stay in a bar at the bottom of the screen while you read the initiative.
+- Email link confirmation page now appears as a card with clearer wording
+- Email header now shows the seal with the full name, Sharing & Circular Innovations Society
+- Confirmation email heading now reads Welcome to the Sharing & Circular Innovations Society Platform
+- Welcome email sign-off now reads The Team at Sharing & Circular Innovations Society
+- Email footer now shows Victoria, BC instead of the street address
+- Header and footer now show the full name, Sharing & Circular Innovations Society, on two lines
+- Headings, buttons, labels and eyebrow tags now use Title Case across the site
+- Initiative stages are now Early Interest, Community Formation, Secure Location and Fundraise, and Active and Operating
+- Home and Start pages describe the stages as planned, including supporter, membership, champion and location requirements
+- Admin threshold labels, audit log entries and approval messages use the new stage names
+- The Start page and the proposal received email give the 14 day review time instead of about a week
+- SCIS Platform 1.0.0 is the first production release
+- Save for later is now a heart button at the top of every initiative page, and signed out visitors are sent to log in and returned to the initiative
+- Start page proposal buttons now read Log in to propose for signed out visitors and return them to the proposal form after login
+
+### Fixed
+
+- Email footer no longer links to a map of the street address
+- Site footer now displays Victoria, BC without a phone number
+- Links to organizer and admin pages are no longer shown as Coming soon, including proposal buttons and notification links
+
 ## [0.6.0] - 2026-10-30 @ 18:07 PDT
 
 ### Added
@@ -246,6 +293,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Initial SCIS platform page
 - SCIS site and Open Graph metadata
 
+[1.0.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.6.0...1.0.0
 [0.6.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/BCIT-BARRY/scis-platform/compare/0.3.0...0.4.0
