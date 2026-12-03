@@ -33,6 +33,7 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: false,
     env: {
+      E2E_TESTING: "true",
       SEED_SAMPLE_DATA: "true",
       FORM_MIN_FILL_MS: "0",
       THROTTLE_IP_MAX: "1000",
