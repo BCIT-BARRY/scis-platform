@@ -132,6 +132,30 @@ test("an invalid proposal creates nothing and keeps the role", async () => {
   }
 });
 
+test("an invalid city rejects the proposal", async () => {
+  const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+    json: async () => ({
+      results: [],
+    }),
+  } as Response);
+
+  try {
+    const result = await proposeInitiativeAction(
+      initialFormState,
+      form(proposal),
+    );
+
+    expect(result).toMatchObject({
+      status: "error",
+      errors: {
+        city: "Please enter a valid Canadian City.",
+      },
+    });
+  } finally {
+    fetchMock.mockRestore();
+  }
+});
+
 test("editing saves the details", async () => {
   const fetchMock = MockFetcher();
 
