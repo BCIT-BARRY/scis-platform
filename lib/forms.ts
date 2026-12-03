@@ -77,9 +77,6 @@ export async function parseFormAsync<S extends z.ZodType>(
   if (values.city) {
     const location = await geocodeCity(values.city);
 
-    console.log(values.city)
-    console.log(await geocodeCity("Victoria, BC"));
-
     if (location == null) {
       return {
         ok: false as const,

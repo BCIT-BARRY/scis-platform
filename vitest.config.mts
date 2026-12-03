@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } },
   test: {
     env: { THROTTLE_IP_MAX: "1000" },
+    setupFiles: ["./vitest.googlesetup.ts"],
+    unstubEnvs: true,
     projects: [
       {
         extends: true,
