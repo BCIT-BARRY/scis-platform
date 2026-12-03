@@ -33,6 +33,23 @@ const form = (fields: Record<string, string>) => {
   return data;
 };
 
+const MockFetcher = () => {
+  return vi.spyOn(globalThis, "fetch").mockResolvedValue({
+    json: async () => ({
+      results: [
+        {
+          geometry: {
+            location: {
+              lat: 48.4284207,
+              lng: -123.3656444,
+            },
+          },
+        },
+      ],
+    }),
+  } as Response);
+};
+
 const proposal = {
   name: "Oak Bay Tool Share",
   type: "tool",
@@ -73,67 +90,115 @@ beforeEach(async () => {
 });
 
 test("a proposal becomes a pending initiative and promotes a supporter", async () => {
-  await expect(
-    proposeInitiativeAction(initialFormState, form(proposal)),
-  ).rejects.toThrow(
-    "redirect:/organizer/initiatives/oak-bay-tool-share/manage",
-  );
+  const fetchMock = MockFetcher();
 
-  const [created] = await repo.initiativesOwnedBy(session.user!.id);
-  expect(created).toMatchObject({
-    id: "oak-bay-tool-share",
-    status: "pending",
-    stage: "interest",
-    city: "Victoria, BC",
-  });
-  expect((await repo.getUser(session.user!.id))?.role).toBe("organizer");
+  try {
+    await expect(
+      proposeInitiativeAction(initialFormState, form(proposal)),
+    ).rejects.toThrow(
+      "redirect:/organizer/initiatives/oak-bay-tool-share/manage",
+    );
+
+    const [created] = await repo.initiativesOwnedBy(session.user!.id);
+    expect(created).toMatchObject({
+      id: "oak-bay-tool-share",
+      status: "pending",
+      stage: "interest",
+      city: "Victoria, BC",
+    });
+    expect((await repo.getUser(session.user!.id))?.role).toBe("organizer");
+  } finally {
+    fetchMock.mockRestore();
+  }
 });
 
 test("an invalid proposal creates nothing and keeps the role", async () => {
-  const state = await proposeInitiativeAction(
-    initialFormState,
-    form({ ...proposal, name: " ", type: "" }),
-  );
+  const fetchMock = MockFetcher();
 
-  expect(state.errors).toMatchObject({
-    name: "Please give your initiative a name",
-    type: "Please choose a type",
-  });
-  expect(await repo.initiativesOwnedBy(session.user!.id)).toEqual([]);
-  expect((await repo.getUser(session.user!.id))?.role).toBe("supporter");
+  try {
+    const state = await proposeInitiativeAction(
+      initialFormState,
+      form({ ...proposal, name: " ", type: "" }),
+    );
+
+    expect(state.errors).toMatchObject({
+      name: "Please give your initiative a name",
+      type: "Please choose a type",
+    });
+    expect(await repo.initiativesOwnedBy(session.user!.id)).toEqual([]);
+    expect((await repo.getUser(session.user!.id))?.role).toBe("supporter");
+  } finally {
+    fetchMock.mockRestore();
+  }
+});
+
+test("an invalid city rejects the proposal", async () => {
+  const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+    json: async () => ({
+      results: [],
+    }),
+  } as Response);
+
+  try {
+    const result = await proposeInitiativeAction(
+      initialFormState,
+      form(proposal),
+    );
+
+    expect(result).toMatchObject({
+      status: "error",
+      errors: {
+        city: "Please enter a valid Canadian City.",
+      },
+    });
+  } finally {
+    fetchMock.mockRestore();
+  }
 });
 
 test("editing saves the details", async () => {
-  session.initiative = await ownedInitiative({});
-  const state = await editInitiativeAction(
-    session.initiative.id,
-    initialFormState,
-    form({ name: "Renamed", city: "Sidney, BC", description: "New text." }),
-  );
+  const fetchMock = MockFetcher();
 
-  expect(state.status).toBe("success");
-  expect(await repo.getInitiative(session.initiative.id)).toMatchObject({
-    name: "Renamed",
-    city: "Sidney, BC",
-    description: "New text.",
-  });
+  try {
+    session.initiative = await ownedInitiative({});
+    const state = await editInitiativeAction(
+      session.initiative.id,
+      initialFormState,
+      form({ name: "Renamed", city: "Sidney, BC", description: "New text." }),
+    );
+
+    expect(state.status).toBe("success");
+    expect(await repo.getInitiative(session.initiative.id)).toMatchObject({
+      name: "Renamed",
+      city: "Sidney, BC",
+      description: "New text.",
+    });
+  } finally {
+    fetchMock.mockRestore();
+  }
 });
 
 test("a fourth pending proposal is refused and keeps the role", async () => {
-  for (const name of ["One", "Two", "Three"]) {
-    await expect(
-      proposeInitiativeAction(initialFormState, form({ ...proposal, name })),
-    ).rejects.toThrow("redirect:");
+  const fetchMock = MockFetcher();
+
+  try {
+    for (const name of ["One", "Two", "Three"]) {
+      await expect(
+        proposeInitiativeAction(initialFormState, form({ ...proposal, name })),
+      ).rejects.toThrow("redirect:");
+    }
+    session.user = (await repo.getUser(session.user!.id))!;
+
+    const state = await proposeInitiativeAction(
+      initialFormState,
+      form({ ...proposal, name: "Four" }),
+    );
+
+    expect(state.message).toContain("3 proposals under review");
+    expect(await repo.initiativesOwnedBy(session.user.id)).toHaveLength(3);
+  } finally {
+    fetchMock.mockRestore();
   }
-  session.user = (await repo.getUser(session.user!.id))!;
-
-  const state = await proposeInitiativeAction(
-    initialFormState,
-    form({ ...proposal, name: "Four" }),
-  );
-
-  expect(state.message).toContain("3 proposals under review");
-  expect(await repo.initiativesOwnedBy(session.user.id)).toHaveLength(3);
 });
 
 test("a proposal refused by the cap does not promote a supporter", async () => {
@@ -150,50 +215,62 @@ test("a proposal refused by the cap does not promote a supporter", async () => {
 });
 
 test("editing a published initiative keeps it live and flags it for staff", async () => {
-  const admin = await repo.createUser({
-    name: "Staff",
-    email: `staff${crypto.randomUUID()}@example.test`,
-    role: "admin",
-    postalCode: "",
-  });
-  session.initiative = await ownedInitiative({});
-  const state = await editInitiativeAction(
-    session.initiative.id,
-    initialFormState,
-    form({ name: "Renamed", city: "Victoria, BC", description: "" }),
-  );
+  const fetchMock = MockFetcher();
 
-  expect(state.message).toBe("Saved. SCIS staff will review your changes.");
-  expect(await repo.getInitiative(session.initiative.id)).toMatchObject({
-    status: "published",
-    flagged: true,
-  });
-  expect((await repo.notificationsFor(admin.id)).map((n) => n.text)).toContain(
-    "Edited after publishing: Renamed.",
-  );
+  try {
+    const admin = await repo.createUser({
+      name: "Staff",
+      email: `staff${crypto.randomUUID()}@example.test`,
+      role: "admin",
+      postalCode: "",
+    });
+    session.initiative = await ownedInitiative({});
+    const state = await editInitiativeAction(
+      session.initiative.id,
+      initialFormState,
+      form({ name: "Renamed", city: "Victoria, BC", description: "" }),
+    );
+
+    expect(state.message).toBe("Saved. SCIS staff will review your changes.");
+    expect(await repo.getInitiative(session.initiative.id)).toMatchObject({
+      status: "published",
+      flagged: true,
+    });
+    expect(
+      (await repo.notificationsFor(admin.id)).map((n) => n.text),
+    ).toContain("Edited after publishing: Renamed.");
+  } finally {
+    fetchMock.mockRestore();
+  }
 });
 
 test("editing a pending initiative or leaving the text alone is not flagged", async () => {
-  session.initiative = await ownedInitiative({ status: "pending" });
-  await editInitiativeAction(
-    session.initiative.id,
-    initialFormState,
-    form({ name: "Renamed", city: "Sidney, BC", description: "" }),
-  );
-  expect((await repo.getInitiative(session.initiative.id))?.flagged).toBe(
-    false,
-  );
+  const fetchMock = MockFetcher();
 
-  session.initiative = await ownedInitiative({});
-  const same = await editInitiativeAction(
-    session.initiative.id,
-    initialFormState,
-    form({ name: "Owned Initiative", city: "Victoria, BC", description: "" }),
-  );
-  expect(same.message).toBe("Saved.");
-  expect((await repo.getInitiative(session.initiative.id))?.flagged).toBe(
-    false,
-  );
+  try {
+    session.initiative = await ownedInitiative({ status: "pending" });
+    await editInitiativeAction(
+      session.initiative.id,
+      initialFormState,
+      form({ name: "Renamed", city: "Sidney, BC", description: "" }),
+    );
+    expect((await repo.getInitiative(session.initiative.id))?.flagged).toBe(
+      false,
+    );
+
+    session.initiative = await ownedInitiative({});
+    const same = await editInitiativeAction(
+      session.initiative.id,
+      initialFormState,
+      form({ name: "Owned Initiative", city: "Victoria, BC", description: "" }),
+    );
+    expect(same.message).toBe("Saved.");
+    expect((await repo.getInitiative(session.initiative.id))?.flagged).toBe(
+      false,
+    );
+  } finally {
+    fetchMock.mockRestore();
+  }
 });
 
 test("a second update within an hour is refused", async () => {

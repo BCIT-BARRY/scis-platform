@@ -110,7 +110,6 @@ describe("free text", () => {
       description: "One line\nNext line",
     });
   });
-
   test.each([
     ["name", "", "Please give your initiative a name"],
     ["name", ZERO_WIDTH, "Please give your initiative a name"],
