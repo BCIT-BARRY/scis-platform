@@ -86,6 +86,23 @@ Production requires `RESEND_API_KEY`, `EMAIL_DOMAIN` (a domain verified in Resen
 - The hosted project sends them over Resend SMTP from `no-reply@EMAIL_DOMAIN`.
 - Local config limits auth emails to one per 60 seconds and requires 8 character passwords, matching the app.
 
+### Payments
+
+Uses a Stripe sandbox while developing. No real money moves.
+
+```bash
+stripe login
+stripe listen --forward-to localhost:3000/api/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,invoice.paid,charge.refunded
+```
+
+- Set `STRIPE_SECRET_KEY` (`sk_test_...`, Stripe Dashboard, Developers, API keys) and the `whsec_...` that `stripe listen` prints as `STRIPE_WEBHOOK_SECRET` in `.env.local`.
+- Restart `pnpm dev` after changing `.env.local`. Keep `stripe listen` running while testing.
+- Test card: `4242 4242 4242 4242`, any future date, any CVC.
+- Without `STRIPE_SECRET_KEY`, contributions are recorded as pledges and no card is charged.
+- Without `STRIPE_WEBHOOK_SECRET`, one time payments still record from the receipt page, but monthly renewals and refunds do not.
+- Comment out `STRIPE_SECRET_KEY` before `pnpm test:e2e`. The E2E tests expect pledge mode.
+- Production needs live keys and a live webhook with the same four events at `https://<site>/api/stripe/webhook`.
+
 ## Branches
 
 - `dev`: default branch, PR target, `Validate` quality gate.
